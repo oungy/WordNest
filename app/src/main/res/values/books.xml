@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="browse_books">Browse wordbooks</string>
+    <string name="browse_books">Browse books</string>
     <string name="browse_detail">Preview each book and choose what to keep in your dictionary.</string>
     <string name="book_detail">About this book</string>
-    <string name="series_grades">Graded English</string>
-    <string name="series_local">Everyday collections</string>
     <string name="series_import">Your imports</string>
     <string name="pack_progress">Learned %1$d / %2$d</string>
     <string name="pack_info">Version %1$d · %2$s</string>
@@ -35,4 +33,9 @@
     </plurals>
     <string name="book_word_content">Book contents</string>
     <string name="book_source_help">Sources &amp; pronunciation</string>
+    <string name="books_college">College</string>
+    <string name="college_intro">Graded reading and communication practice for college learners.</string>
+    <string name="clear_book_search">Clear book search</string>
+    <string name="show_all_books">Show all books</string>
+    <string name="current_book_count">%1$s and more · %2$d books</string>
 </resources>

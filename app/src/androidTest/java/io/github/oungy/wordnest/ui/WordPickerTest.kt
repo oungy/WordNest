@@ -1,5 +1,6 @@
 package io.github.oungy.wordnest.ui
 
+import android.graphics.Rect
 import android.view.WindowManager
 import androidx.lifecycle.ViewModelProvider
 import io.github.oungy.wordnest.data.local.settings.AppearancePreferences
@@ -93,11 +94,20 @@ class WordPickerTest {
                 }
                 find("aisle")
                 instrumentation.uiAutomation.waitForIdle(300, 6_000)
+                fun titlePosition(): Int {
+                    instrumentation.uiAutomation.waitForIdle(300, 6_000)
+                    val title = context.getString(R.string.new_target)
+                    val label = descendants(checkNotNull(instrumentation.uiAutomation.rootInActiveWindow))
+                        .first { it.isVisibleToUser && it.text?.toString() == title }
+                    return Rect().also { label.getBoundsInScreen(it) }.top
+                }
+                val initialTop = titlePosition()
                 clickText(context.getString(R.string.source_today))
                 clickText("schedule")
                 find("1 / 12")
                 scenario.onActivity { day.value = day.value.plusDays(1) }
                 find(context.getString(R.string.empty_source), timeoutMillis = 5_000)
+                assertEquals("Filtering must not move the picker header", initialTop, titlePosition())
                 clickText("1 / 12")
                 assertEquals(listOf("schedule"), picked.get())
             }

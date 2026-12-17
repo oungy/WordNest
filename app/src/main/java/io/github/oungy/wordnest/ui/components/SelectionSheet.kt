@@ -15,8 +15,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.*
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -31,7 +29,6 @@ internal data class SelectionOption(
     val title: String,
     val description: String,
     val enabled: Boolean = true,
-    val progress: String? = null,
 )
 
 @Composable
@@ -40,29 +37,15 @@ internal fun SelectionSheet(
     options: List<SelectionOption>,
     selection: List<String>,
     canConfirm: Boolean,
-    useGlass: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (Set<String>) -> Unit,
-    searchLabel: String = stringResource(R.string.search_books),
-    emptyLabel: String = stringResource(R.string.no_books_found),
+    searchLabel: String,
+    emptyLabel: String,
     error: String? = null,
-    footer: String? = null,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     val inputMode = LocalInputModeManager.current
-    // Saving thousands of UUID strings can overflow the Activity's state bundle.
-    // Positions are compact, and can only be restored against the same ID sequence.
-    val saver = remember(options) {
-        val ids = options.map { it.id }
-        val signature = ids.hashCode()
-        Saver<Set<String>, IntArray>(
-            save = { chosen -> (listOf(signature) + ids.indices.filter { ids[it] in chosen }).toIntArray() },
-            restore = { encoded ->
-                if (encoded.firstOrNull() != signature) null
-                else encoded.drop(1).mapNotNull { ids.getOrNull(it) }.toSet()
-            },
-        )
-    }
+    val saver = selectionSaver(options.map { it.id })
     var draft by rememberSaveable(stateSaver = saver) { mutableStateOf(selection.toSet()) }
     var query by rememberSaveable { mutableStateOf("") }
     val search = query.trim()
@@ -74,36 +57,39 @@ internal fun SelectionSheet(
     val state = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var target by remember { mutableStateOf<String?>(null) }
-    fun moveTo(index: Int, request: Boolean = true) {
+    fun moveTo(index: Int) {
         val option = visible.getOrNull(index) ?: return
-        if (request) target = option.id
-        scope.launch { state.scrollToItem(index) }
+        target = option.id
+        scope.launch { state.scrollToItem(index + 1) }
     }
 
-    WordNestSheet(
-        title = title,
-        useGlass = useGlass,
-        onDismiss = onDismiss,
-        onExpanded = {
-            val first = visible.indexOfFirst { it.enabled && it.id in draft }
-            moveTo(if (first < 0) visible.indexOfFirst { it.enabled } else first,
-                request = inputMode.inputMode == InputMode.Keyboard)
-        },
-    ) {
-        OutlinedTextField(
-            value = query, onValueChange = { query = it.take(128); target = null; state.requestScrollToItem(0) },
-            modifier = Modifier.fillMaxWidth(), label = { FieldLabel(searchLabel, stringResource(R.string.short_search)) },
-            shape = ControlShape, singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+    WordNestPicker(title, onDismiss, actions = {
+        StudyButton(
+            label = stringResource(R.string.selection_count, draft.size),
+            modifier = Modifier.fillMaxWidth(),
+            enabled = canConfirm && (draft.isNotEmpty() || selection.isNotEmpty()),
+            onClick = { keyboard?.hide(); onConfirm(draft.toSet()) },
         )
-        if (visible.isEmpty()) Caption(emptyLabel, Modifier.padding(vertical = 12.dp))
-        LazyColumn(
-            Modifier.fillMaxWidth().heightIn(max = with(LocalDensity.current) {
-                LocalWindowInfo.current.containerSize.height.toDp() * .44f
-            }),
-            state = state, verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
+    }) {
+        LaunchedEffect(Unit) {
+            if (inputMode.inputMode == InputMode.Keyboard) {
+                val first = visible.indexOfFirst { it.enabled && it.id in draft }
+                if (first >= 0) moveTo(first)
+            }
+        }
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = state,
+            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            item {
+                OutlinedTextField(
+                    value = query, onValueChange = { query = it.take(128); target = null; state.requestScrollToItem(0) },
+                    modifier = Modifier.fillMaxWidth(), label = { FieldLabel(searchLabel, stringResource(R.string.short_search)) },
+                    shape = ControlShape, singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+                )
+                if (visible.isEmpty()) Caption(emptyLabel, Modifier.padding(vertical = 12.dp))
+                if (error != null) Notice(error, true)
+            }
             itemsIndexed(visible, key = { _, it -> it.id }) { index, option ->
                 val requester = remember { FocusRequester() }
                 LaunchedEffect(target, option.id) {
@@ -114,8 +100,7 @@ internal fun SelectionSheet(
                 }
                 ChoiceRow(
                     title = option.title,
-                    description = listOfNotNull(option.description.takeIf { it.isNotBlank() }, option.progress)
-                        .joinToString("\n").ifBlank { null },
+                    description = option.description.ifBlank { null },
                     enabled = option.enabled,
                     multiple = true,
                     selected = option.id in draft,
@@ -135,13 +120,19 @@ internal fun SelectionSheet(
                 )
             }
         }
-        if (footer != null) Caption(footer)
-        if (error != null) Notice(error, true)
-        StudyButton(
-            label = stringResource(R.string.selection_count, draft.size),
-            modifier = Modifier.fillMaxWidth(),
-            enabled = canConfirm && (draft.isNotEmpty() || selection.isNotEmpty()),
-            onClick = { keyboard?.hide(); onConfirm(draft.toSet()) },
-        )
     }
+}
+
+// Saving thousands of UUID strings can overflow the Activity's state bundle.
+// Positions are compact, and can only be restored against the same ID sequence.
+@Composable
+internal fun selectionSaver(ids: List<String>) = remember(ids) {
+    val signature = ids.hashCode()
+    Saver<Set<String>, IntArray>(
+        save = { chosen -> (listOf(signature) + ids.indices.filter { ids[it] in chosen }).toIntArray() },
+        restore = { encoded ->
+            if (encoded.firstOrNull() != signature) null
+            else encoded.drop(1).mapNotNull { ids.getOrNull(it) }.toSet()
+        },
+    )
 }

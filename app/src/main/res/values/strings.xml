@@ -10,13 +10,12 @@
     <string name="reduce_transparency">Reduce transparency</string>
     <string name="reduce_transparency_description">Use solid panels and navigation.</string>
     <string name="settings_save_failed">Couldn’t save the setting. Try again.</string>
-    <string name="choose_book">Choose wordbooks</string>
-    <string name="search_books">Search wordbooks</string>
+    <string name="choose_book">Choose books</string>
+    <string name="search_books">Search books</string>
     <string name="no_books_found">No wordbooks match this search.</string>
     <string name="cancel">Cancel</string>
     <string name="apply_selection">Done</string>
     <string name="today">Today</string>
-    <string name="words_learned">Learned %1$d of %2$d</string>
     <string name="book_name_separator">", "</string>
     <string name="next_plan_settings">Finish the queued words first. Your next words will come from your new selection.</string>
     <string name="selected_books_complete">You’ve finished your study books</string>

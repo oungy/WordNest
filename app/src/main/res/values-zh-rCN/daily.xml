@@ -23,10 +23,7 @@
     <string name="practice_score">答对 %1$d / %2$d 词</string>
     <string name="practice_finished">加练完成</string>
     <string name="practice_none">今天作答后即可开始拼写加练。</string>
-    <string name="book_level">分级英语 · %1$s</string>
-    <string name="book_available">%1$d 个词条 · 已内置</string>
     <string name="book_atlas">Word Atlas 贡献者 · CC BY 4.0 · AI 文本改编</string>
-    <string name="book_personal">个人导入 · 版本 %1$d</string>
     <string name="selection_count">完成 · %1$d</string>
     <string name="import_book">导入词表</string>
     <string name="ask_word">问问这个词</string>

@@ -59,7 +59,7 @@ internal fun DataScreen(
                 DataMessage.CannotRestore -> R.string.backup_failed
             }), message !in listOf(DataMessage.Imported, DataMessage.Exported, DataMessage.Restored))
             if (message == DataMessage.Imported) StudyButton(stringResource(R.string.open_books),
-                onBooks, Modifier.fillMaxWidth(), icon = Glyph.Books)
+                onBooks, Modifier.fillMaxWidth().bookPickerTrigger(), icon = Glyph.Books)
         }
         state.issue?.let { error ->
             val message = stringResource(when (error.issue) {

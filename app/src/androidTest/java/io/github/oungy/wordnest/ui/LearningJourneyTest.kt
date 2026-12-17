@@ -217,7 +217,10 @@ class LearningJourneyTest {
         val minimum = 48 * context.resources.displayMetrics.density - 1
         waitFor("full-height $label") {
             val area = Rect()
-            button(label)?.getBoundsInScreen(area)
+            // Accessibility treats the current tab as selected rather than clickable.
+            generateSequence(node(label)) { it.parent }.firstOrNull {
+                it.refresh() && (it.isClickable || it.isSelected)
+            }?.getBoundsInScreen(area)
             area.height() >= minimum
         }
     }
@@ -301,5 +304,66 @@ class LearningJourneyTest {
         assertEquals(1, state.dailyLimit)
         assertEquals(1, state.plan?.goal)
         assertEquals(2, state.pendingCount)
+    }
+
+    @Test fun selectionPersistsAcrossSearchAndCategoriesUntilCancelledOrApplied() = exercise { db ->
+        clickText("在学词书")
+        waitFor("category buttons") { node("大学") != null }
+        automation.waitForIdle(300, 4_000)
+        assertReachable("全部")
+        assertReachable("大学")
+        clickText("大学")
+        clickText("学习与交流")
+        assertReachable("完成 · 2")
+        val input = nodes().first { it.isEditable }
+        assertTrue(input.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
+            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "b2")
+        }))
+        waitFor("matching book") { nodes().none { it.text?.contains("学习与交流") == true } && nodes().any { it.text?.contains("新闻与讨论") == true } }
+        clickText("新闻与讨论")
+        clickText("全部")
+        assertReachable("完成 · 3")
+        val flags = automation.serviceInfo.flags
+        try {
+            automation.serviceInfo = automation.serviceInfo.apply {
+                this.flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+            }
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
+            waitFor("book focus restored") { button("在学词书")?.isFocused == true }
+            assertEquals(listOf(CampusPackId), runBlocking { db.studyDao().selectedPackIds() })
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ENTER)
+        } finally {
+            automation.serviceInfo = automation.serviceInfo.apply { this.flags = flags }
+        }
+        find("完成 · 1")
+        clickText("大学")
+        clickText("学习与交流")
+        clickText("完成 · 2")
+        waitFor("selection saved") { runBlocking { db.studyDao().selectedPackIds().size == 2 } }
+        assertEquals(setOf(CampusPackId, "atlas-B1"), runBlocking { db.studyDao().selectedPackIds().toSet() })
+    }
+
+    @Test fun shelfKeepsItsFilterAndReturnsFocusToManageBooks() = exercise(initialBooks = setOf("atlas-B1")) { db ->
+        clickText("词本")
+        clickText("浏览词书")
+        clickText("大学")
+        find("适合大学阶段")
+        clickText("学习与交流")
+        clickText("管理在学词书")
+        waitFor("book dialog") { node("大学") != null && node("完成 · 1") != null }
+        val flags = automation.serviceInfo.flags
+        try {
+            automation.serviceInfo = automation.serviceInfo.apply {
+                this.flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+            }
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
+            waitFor("manage focus") { button("管理在学词书")?.isFocused == true }
+            back()
+            waitFor("college restored") { nodes().any { it.text?.contains("适合大学阶段") == true } }
+            assertTrue(nodes().none { it.text?.contains("A1 ·") == true })
+        } finally {
+            automation.serviceInfo = automation.serviceInfo.apply { this.flags = flags }
+        }
+        assertEquals(listOf("atlas-B1"), runBlocking { db.studyDao().selectedPackIds() })
     }
 }

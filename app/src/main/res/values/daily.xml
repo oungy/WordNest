@@ -23,10 +23,7 @@
     <string name="practice_score">Correct · %1$d / %2$d</string>
     <string name="practice_finished">Practice complete</string>
     <string name="practice_none">Answer a word today to start spelling practice.</string>
-    <string name="book_level">English in context · %1$s</string>
-    <string name="book_available">Included offline · %1$d</string>
     <string name="book_atlas">Word Atlas contributors · CC BY 4.0 · Adapted AI text</string>
-    <string name="book_personal">Imported · version %1$d</string>
     <string name="selection_count">Done · %1$d</string>
     <string name="import_book">Import word list</string>
     <string name="ask_word">Ask about this word</string>

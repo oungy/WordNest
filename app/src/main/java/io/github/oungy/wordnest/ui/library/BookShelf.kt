@@ -1,10 +1,7 @@
 package io.github.oungy.wordnest.ui.library
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -12,22 +9,14 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import io.github.oungy.wordnest.R
@@ -49,95 +38,17 @@ private fun entries(count: Int) = pluralStringResource(R.plurals.pack_count, cou
 
 @Composable
 internal fun BookShelf(
-    modifier: Modifier, dashboard: StudyDashboard, scroll: LazyListState,
+    modifier: Modifier, dashboard: StudyDashboard, scroll: LazyListState, filter: ShelfFilter,
     focus: @Composable (String) -> Modifier, back: () -> Unit, onImport: () -> Unit, open: (String) -> Unit,
 ) {
-    val options = bookOptions(dashboard)
-    val sections = listOf(
-        R.string.series_import to options.filter { it.id.startsWith("personal-") },
-        R.string.series_grades to options.filter { it.id in atlasSizes },
-        R.string.series_local to options.filterNot { it.id in atlasSizes || it.id.startsWith("personal-") },
-    )
+    val books = rememberBooks(dashboard)
     Column(modifier.fillMaxSize().padding(horizontal = 20.dp)) {
         Spacer(Modifier.height(14.dp))
-        PageTitle(stringResource(R.string.browse_books), back = back) {
+        PageTitle(stringResource(R.string.browse_books), back = back, maxLines = 2) {
             SymbolButton(Glyph.Download, stringResource(R.string.import_book), onImport)
         }
-        LazyColumn(Modifier.weight(1f), state = scroll, contentPadding = PaddingValues(vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            for ((label, entries) in sections) {
-                if (entries.isEmpty()) continue
-                item { SectionLabel(stringResource(label)) }
-                items(entries, key = { it.id }) { book ->
-                    val installed = dashboard.packs.firstOrNull { it.id == book.id }
-                    val active = book.id in dashboard.selectedPackIds
-                    Surface(modifier = focus(book.id), shape = PanelShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                        Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open(book.id) }.padding(15.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Cover(book.id)
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text(book.title, style = MaterialTheme.typography.titleMedium)
-                                Caption(book.description)
-                                val status = when {
-                                    active -> stringResource(R.string.pack_activated) + "  ·  "
-                                    installed != null -> stringResource(R.string.pack_installed) + "  ·  "
-                                    else -> ""
-                                }
-                                Caption(status + if (installed == null) entries(atlasSizes.getValue(book.id))
-                                    else stringResource(R.string.pack_progress, installed.learned, installed.total),
-                                    color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Mark(Glyph.Next, 16.dp, MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-            }
-            item { Caption(stringResource(R.string.book_atlas)) }
-        }
-    }
-}
-
-@Composable
-private fun Cover(id: String) {
-    val colors = MaterialTheme.colorScheme
-    val shade = when (id) {
-        "atlas-A1" -> Color(0xff277267)
-        "atlas-A2" -> Color(0xff436779)
-        "atlas-B1" -> Color(0xff9A5A39)
-        "atlas-B2" -> Color(0xff645982)
-        "atlas-C1" -> Color(0xff804a56)
-        "atlas-C2" -> Color(0xff294655)
-        else -> if (LocalNight.current) colors.primaryContainer else colors.primary
-    }
-    Box(
-        Modifier.width(60.dp).heightIn(min = 78.dp).clip(RoundedCornerShape(4.dp, 11.dp, 11.dp, 4.dp))
-            .background(shade).drawWithCache {
-                val w = size.width
-                val h = size.height
-                fun hill(height: Float, slope: Float) = Path().apply {
-                    moveTo(0f, h * height)
-                    cubicTo(w * .3f, h * (.65f + slope), w * .5f, h * (.8f - slope), w, h * (.8f + slope))
-                    lineTo(w, h)
-                    lineTo(0f, h)
-                    close()
-                }
-                val back = hill(.75f, .12f)
-                val front = hill(.93f, -.2f)
-                val spine = Brush.horizontalGradient(listOf(Color.Black.copy(.23f), Color.White.copy(.13f),
-                    Color.Transparent), 0f, 8.dp.toPx())
-                onDrawBehind {
-                    drawCircle(Color(0xffffdb9c), w * .079f, Offset(w * .72f, h * .52f))
-                    drawPath(back, Color.White.copy(.28f))
-                    drawPath(front, Color.Black.copy(.22f))
-                    drawRect(spine)
-                }
-            }.padding(start = 11.dp, top = 8.dp, bottom = 25.dp),
-    ) {
-        if (id in atlasSizes) Text(id.substringAfter('-'), color = Color.White,
-            style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Serif,
-                fontWeight = FontWeight.Bold), maxLines = 1)
-        else Mark(if (id.startsWith("personal-")) Glyph.Pen else Glyph.Leaf, 18.dp, Color.White)
+        Spacer(Modifier.height(8.dp))
+        BookCollection(books, filter, scroll, Modifier.weight(1f), focus = focus, open = open)
     }
 }
 
@@ -148,7 +59,12 @@ internal fun BookBrowser(
     query: String, changeQuery: (String) -> Unit, filter: PackFilter, changeFilter: (PackFilter) -> Unit,
     back: () -> Unit, manage: () -> Unit, openWord: (String) -> Unit,
 ) {
-    val title = packTitle(id, dashboard)
+    val book = rememberBooks(dashboard).firstOrNull { it.id == id }
+    if (book == null) {
+        LaunchedEffect(id) { back() }
+        return
+    }
+    val title = book.label
     val installed = dashboard.packs.firstOrNull { it.id == id }
     val active = id in dashboard.selectedPackIds
     val chinese = LocalConfiguration.current.locales[0]?.language == "zh"
@@ -193,7 +109,7 @@ internal fun BookBrowser(
             }
         }
     }
-    val size = installed?.total ?: atlasSizes[id] ?: 0
+    val size = book.total
     Column(modifier.fillMaxSize().padding(horizontal = 20.dp)) {
         Spacer(Modifier.height(14.dp))
         PageTitle(title, back = back, maxLines = 2)
@@ -202,16 +118,16 @@ internal fun BookBrowser(
             item {
                 Tile {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Cover(id)
+                        BookCover(book, if (tightLayout()) 68.dp else 96.dp)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(stringResource(R.string.pack_progress, installed?.learned ?: 0, size),
                                 style = MaterialTheme.typography.titleMedium)
-                            LinearProgressIndicator(
-                                progress = { (installed?.learned ?: 0).toFloat() / size.coerceAtLeast(1) },
-                                modifier = Modifier.fillMaxWidth(), trackColor = MaterialTheme.colorScheme.outlineVariant)
+                            BookProgress(book)
                             Caption(stringResource(R.string.pack_info, installed?.contentVersion ?: 1, entries(size)))
                         }
                     }
+                    if (book.college) Caption(stringResource(R.string.college_intro))
+                    if (book.level == null) Text(book.title, style = MaterialTheme.typography.titleMedium)
                     ActionRow(stringResource(R.string.book_source_help), { showSource = true },
                         Modifier.focusRequester(sourceFocus), icon = Glyph.Read)
                     if (installed == null && id in atlasSizes) {
@@ -222,7 +138,7 @@ internal fun BookBrowser(
                     if (size > 0) {
                         StudyButton(stringResource(if (active) R.string.pack_study else R.string.pack_start), {
                             if (active) manage() else study.selectPacks(dashboard.selectedPackIds.toSet() + id)
-                        }, Modifier.fillMaxWidth(), enabled = !state.busy, icon = Glyph.Books)
+                        }, Modifier.fillMaxWidth().bookPickerTrigger(), enabled = !state.busy, icon = Glyph.Books)
                         if (dashboard.pendingCount > 0) Caption(stringResource(R.string.next_plan_settings))
                     }
                 }

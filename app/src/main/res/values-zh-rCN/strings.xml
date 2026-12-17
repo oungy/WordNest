@@ -16,7 +16,6 @@
     <string name="cancel">取消</string>
     <string name="apply_selection">完成</string>
     <string name="today">今日</string>
-    <string name="words_learned">已学 %1$d / %2$d</string>
     <string name="book_name_separator">、</string>
     <string name="next_plan_settings">已排好的词会保留，学完后接着学新选的词书。</string>
     <string name="selected_books_complete">在学词书已学完</string>

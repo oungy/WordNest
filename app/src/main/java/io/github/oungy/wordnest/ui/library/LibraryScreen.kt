@@ -53,6 +53,7 @@ internal fun LibraryScreen(
     var browsing by rememberSaveable { mutableStateOf(false) }
     var packId by rememberSaveable { mutableStateOf<String?>(null) }
     val shelfScroll = rememberLazyListState()
+    val shelfFilter = rememberShelfFilter()
     val packScroll = key(packId) { rememberLazyListState() }
     var packQuery by rememberSaveable(packId) { mutableStateOf("") }
     var packFilter by rememberSaveable(packId) { mutableStateOf(PackFilter.All) }
@@ -228,7 +229,7 @@ internal fun LibraryScreen(
             if (dashboard != null) {
                 val id = packId
                 if (id == null) {
-                    BookShelf(modifier, dashboard, shelfScroll, focusTarget, ::back, onImport) { packId = it }
+                    BookShelf(modifier, dashboard, shelfScroll, shelfFilter, focusTarget, ::back, onImport) { packId = it }
                 } else BookBrowser(
                     modifier, id, state, dashboard, study, snapshot.words, packScroll, focusTarget,
                     packQuery, { packQuery = it }, packFilter, { packFilter = it }, ::back, onBooks,
@@ -353,7 +354,7 @@ internal fun LibraryScreen(
                 options = remember(snapshot.words, chinese) { snapshot.words.map {
                     SelectionOption(it.word.id, it.word.spelling, label(it.word))
                 } },
-                selection = bookWordIds.toList(), canConfirm = !writing, useGlass = useGlass,
+                selection = bookWordIds.toList(), canConfirm = !writing,
                 onDismiss = onDismiss, onConfirm = { ids -> write { setWords(book.id, ids) } },
                 searchLabel = stringResource(R.string.library_search_words),
                 emptyLabel = stringResource(R.string.library_no_matches), error = saveError,
@@ -363,7 +364,7 @@ internal fun LibraryScreen(
             SelectionSheet(
                 title = stringResource(R.string.library_edit_memberships),
                 options = snapshot.notebooks.map { SelectionOption(it.id, it.name, "") },
-                selection = wordNotebookIds.toList(), canConfirm = !writing, useGlass = useGlass,
+                selection = wordNotebookIds.toList(), canConfirm = !writing,
                 onDismiss = onDismiss, onConfirm = { ids -> write { setNotebooks(entry.word.id, ids) } },
                 searchLabel = stringResource(R.string.library_search_notebooks),
                 emptyLabel = stringResource(R.string.library_no_matching_notebooks), error = saveError,

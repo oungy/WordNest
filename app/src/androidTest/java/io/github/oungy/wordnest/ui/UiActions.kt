@@ -21,9 +21,10 @@ internal fun find(label: String, click: Boolean = false, timeoutMillis: Long = 1
         for (match in nodes) {
             // UiAutomation may cache the old disabled label after Compose has already
             // inserted the selected chip. Read dynamic text and enabled state afresh.
-            if (match.text != null || match.contentDescription != null) match.refresh()
-            if (!match.isVisibleToUser) continue
-            if (match.text?.contains(label) != true && match.contentDescription?.contains(label) != true) continue
+            // Refresh matching nodes only. A binder call for each entry can exhaust
+            // the timeout before a long, rapidly changing list is traversed even once.
+            fun matches() = match.text?.contains(label) == true || match.contentDescription?.contains(label) == true
+            if (!matches() || !match.refresh() || !match.isVisibleToUser || !matches()) continue
             if (!click) return
             var node: AccessibilityNodeInfo? = match
             while (node != null) {

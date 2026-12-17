@@ -21,7 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.oungy.wordnest.R
 import io.github.oungy.wordnest.data.local.study.StudyDashboard
-import io.github.oungy.wordnest.data.wordpacks.atlasSizes
+import io.github.oungy.wordnest.ui.library.rememberBooks
+import io.github.oungy.wordnest.ui.library.CurrentBooks
 import io.github.oungy.wordnest.ui.components.*
 import io.github.oungy.wordnest.ui.theme.LocalNight
 import io.github.oungy.wordnest.ui.theme.LocalOptions
@@ -57,7 +58,9 @@ internal fun TodayScreen(
             else StudyButton(stringResource(R.string.try_again), onReload, enabled = !state.busy)
             return@Column
         }
-        val books = dashboard.selectedPackIds.map { packTitle(it, dashboard) }
+        val catalog = rememberBooks(dashboard).associateBy { it.id }
+        val books = dashboard.selectedPackIds.mapNotNull { catalog[it] }
+        fun shortBookName(id: String) = catalog[id]?.let { it.level ?: it.title }.orEmpty()
         val activity = dashboard.todayActivity
         val empty = !dashboard.canLearn && books.isEmpty()
         val large = LocalDensity.current.fontScale > 1.35f
@@ -117,9 +120,9 @@ internal fun TodayScreen(
         }
         if (dashboard.waitingForBookChange) {
             val separator = stringResource(R.string.book_name_separator)
-            val original = dashboard.pendingPackIds.map { shortBookName(it, dashboard) }.joinToString(separator)
+            val original = dashboard.pendingPackIds.map { shortBookName(it) }.joinToString(separator)
             val remaining = pluralStringResource(R.plurals.queue_left, dashboard.pendingCount, original, dashboard.pendingCount)
-            val next = dashboard.followingPackIds.map { shortBookName(it, dashboard) }
+            val next = dashboard.followingPackIds.map { shortBookName(it) }
             Notice(if (next.isEmpty()) stringResource(R.string.plan_cleared, remaining)
                 else stringResource(R.string.plan_changed, remaining, next.joinToString(separator)))
         }
@@ -144,14 +147,7 @@ internal fun TodayScreen(
             }
         }
         Tile(inset = 0.dp, gap = 0.dp) {
-            val first = dashboard.packs.firstOrNull { it.id == dashboard.selectedPackIds.firstOrNull() }
-            val detail = when (books.size) {
-                0 -> stringResource(R.string.today_none)
-                1 -> books[0] + if (first == null) "" else " · " + first.learned + "/" + first.total
-                else -> books.joinToString(stringResource(R.string.book_name_separator))
-            }
-            ActionRow(stringResource(R.string.today_books), { onAction(TodayAction.Books) },
-                request(TodayAction.Books), detail = detail, icon = Glyph.Books, enabled = !state.busy)
+            CurrentBooks(books, request(TodayAction.Books), !state.busy) { onAction(TodayAction.Books) }
             Line()
             ActionRow(stringResource(R.string.today_goal), { onAction(TodayAction.Goal) },
                 request(TodayAction.Goal), icon = Glyph.Goal, enabled = !state.busy,
@@ -221,33 +217,4 @@ internal fun StudyStatus(error: StudyError?) {
         null -> return
     }
     Notice(stringResource(resource), error != StudyError.DayChanged)
-}
-
-@Composable
-internal fun bookOptions(dashboard: StudyDashboard): List<SelectionOption> {
-    val descriptions = listOf(R.string.level_a1, R.string.level_a2, R.string.level_b1,
-        R.string.level_b2, R.string.level_c1, R.string.level_c2)
-    val ids = (atlasSizes.keys + dashboard.packs.map { it.id }).distinct()
-    return ids.map { id ->
-        val pack = dashboard.packs.firstOrNull { it.id == id }
-        SelectionOption(
-            id, packTitle(id, dashboard),
-            description = when {
-                id in atlasSizes -> stringResource(descriptions[atlasSizes.keys.indexOf(id)])
-                else -> stringResource(R.string.book_personal, pack?.contentVersion ?: 1)
-            },
-            progress = if (pack != null) stringResource(R.string.words_learned, pack.learned, pack.total)
-                else stringResource(R.string.book_available, atlasSizes.getValue(id)),
-        )
-    }
-}
-
-@Composable
-private fun shortBookName(id: String, dashboard: StudyDashboard) =
-    if (id in atlasSizes) id.substringAfter('-') else packTitle(id, dashboard)
-
-@Composable
-internal fun packTitle(id: String, dashboard: StudyDashboard): String = when {
-    id in atlasSizes -> stringResource(R.string.book_level, id.substringAfter('-'))
-    else -> dashboard.packs.firstOrNull { it.id == id }?.title ?: id
 }

@@ -32,6 +32,7 @@ import io.github.oungy.wordnest.ui.learning.*
 import io.github.oungy.wordnest.ui.reading.ReadingScreen
 import io.github.oungy.wordnest.ui.reading.PassageEditor
 import io.github.oungy.wordnest.ui.library.DefinitionSheet
+import io.github.oungy.wordnest.ui.library.StudyBookPicker
 import io.github.oungy.wordnest.domain.reading.ReceivedText
 import io.github.oungy.wordnest.ui.settings.*
 import io.github.oungy.wordnest.ui.theme.*
@@ -139,7 +140,8 @@ internal fun WordNestNavHost(
         }
     }
 
-    CompositionLocalProvider(LocalGlass provides glass, LocalSheetVisibility provides { sheetOpen = it }) {
+    CompositionLocalProvider(LocalGlass provides glass, LocalSheetVisibility provides { sheetOpen = it },
+        LocalBookPickerOpen provides (panel == TodayAction.Books)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             val incoming = received
             if (incoming != null && incoming !is ReceivedText.Word) {
@@ -273,12 +275,8 @@ internal fun WordNestNavHost(
             }
             if (dashboard != null) {
                 when (panel) {
-                    TodayAction.Books, TodayAction.Learn -> SelectionSheet(
-                        title = stringResource(R.string.choose_book), options = bookOptions(dashboard),
-                        footer = if (dashboard.pendingCount > 0) {
-                            stringResource(R.string.next_plan_settings) + "\n" + stringResource(R.string.book_atlas)
-                        } else stringResource(R.string.book_atlas),
-                        selection = dashboard.selectedPackIds, canConfirm = !state.busy, useGlass = glass,
+                    TodayAction.Books, TodayAction.Learn -> StudyBookPicker(
+                        dashboard = dashboard, canConfirm = !state.busy,
                         onDismiss = ::dismissPanel, onConfirm = { ids ->
                             if (!study.state.value.busy) { study.selectPacks(ids); dismissPanel() }
                         },

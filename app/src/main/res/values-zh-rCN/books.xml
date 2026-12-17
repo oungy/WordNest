@@ -3,8 +3,6 @@
     <string name="browse_books">浏览词书</string>
     <string name="browse_detail">先看内容，再决定加入词库还是开始学习。</string>
     <string name="book_detail">词书信息</string>
-    <string name="series_grades">分级英语</string>
-    <string name="series_local">主题词书</string>
     <string name="series_import">个人导入</string>
     <string name="pack_progress">已学 %1$d / %2$d</string>
     <string name="pack_info">内容版本 %1$d · %2$s</string>
@@ -34,4 +32,9 @@
     </plurals>
     <string name="book_word_content">书内单词</string>
     <string name="book_source_help">来源与发音</string>
+    <string name="books_college">大学</string>
+    <string name="college_intro">适合大学阶段的分级阅读与表达练习。</string>
+    <string name="clear_book_search">清除词书搜索</string>
+    <string name="show_all_books">查看全部词书</string>
+    <string name="current_book_count">%1$s 等 %2$d 本</string>
 </resources>

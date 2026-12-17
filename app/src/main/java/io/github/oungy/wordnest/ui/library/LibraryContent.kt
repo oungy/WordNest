@@ -80,7 +80,7 @@ internal fun LibraryHome(
     }
     SectionLabel(stringResource(R.string.library_local_dictionary))
     Tile(inset = 0.dp, gap = 0.dp) {
-        ActionRow(stringResource(R.string.choose_book), onBooks, focusTarget("books"), icon = Glyph.Books)
+        ActionRow(stringResource(R.string.choose_book), onBooks, focusTarget("books").bookPickerTrigger(), icon = Glyph.Books)
         Line()
         ActionRow(stringResource(R.string.import_book), onImport, focusTarget("import"), icon = Glyph.Download)
     }
