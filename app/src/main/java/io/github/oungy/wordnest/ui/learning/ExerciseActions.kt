@@ -117,7 +117,7 @@ internal fun ExerciseSummary(
             Mark(Glyph.Check, if (tight) 28.dp else 36.dp, MaterialTheme.colorScheme.primary)
             Text(title, style = if (tight) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall)
             if (!canContinue) {
-                Caption(if (review) stringResource(R.string.now_reviewed, session.reviewed)
+                Caption(if (review) stringResource(R.string.now_reviewed, dashboard.reviewedToday)
                     else stringResource(R.string.saved_today, completed))
             }
             val main = Modifier.fillMaxWidth().focusRequester(first)

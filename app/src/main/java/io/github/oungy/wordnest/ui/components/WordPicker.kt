@@ -24,7 +24,8 @@ import kotlinx.coroutines.delay
 
 @Composable
 internal fun WordPicker(
-    database: StudyDatabase, initial: List<StudyWord>, onDismiss: () -> Unit, accept: (List<StudyWord>) -> Unit,
+    database: StudyDatabase, initial: List<StudyWord>, onDismiss: () -> Unit,
+    today: LocalDate = LocalDate.now(), accept: (List<StudyWord>) -> Unit,
 ) {
     val dao = database.libraryDao()
     val keyboard = LocalSoftwareKeyboardController.current
@@ -32,7 +33,9 @@ internal fun WordPicker(
     var source by rememberSaveable { mutableStateOf("*") }
     var selected by rememberSaveable { mutableStateOf<List<String>>(initial.map { it.id }) }
     var notebooks by remember { mutableStateOf(emptyList<Notebook>()) }
-    var limit by remember(query, source) { mutableIntStateOf(60) }
+    // Refresh only the dated filter. Chosen IDs belong to the user's draft, even across midnight.
+    val filterDay = if (source == "today") today.toEpochDay() else 0L
+    var limit by remember(query, source, filterDay) { mutableIntStateOf(60) }
     var failed by remember { mutableStateOf(false) }
     val list = rememberLazyListState()
     LaunchedEffect(dao) { notebooks = dao.notebooks() }
@@ -40,14 +43,14 @@ internal fun WordPicker(
         val indexed = database.studyDao().wordsById(selected).associateBy { it.id }
         value = selected.mapNotNull { indexed[it] }
     }
-    val visible by produceState<List<StudyWord>?>(null, query, source, limit) {
+    val visible by produceState<List<StudyWord>?>(null, query, source, limit, filterDay) {
         if (limit == 60) {
             if (query.isNotBlank()) delay(120)
             // No LazyColumn is attached while the first page is loading.
             list.requestScrollToItem(0)
         }
         try {
-            value = dao.pick(source, query.trim(), LocalDate.now().toEpochDay(), limit + 1)
+            value = dao.pick(source, query.trim(), filterDay, limit + 1)
             failed = false
         } catch (_: android.database.SQLException) { failed = true }
     }

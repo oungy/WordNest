@@ -36,7 +36,8 @@ class LearningJourneyTest {
 
     private fun exercise(
         dark: Boolean = false, longCard: Boolean = false, review: Boolean = false, goal: Int = 1,
-        language: String = "zh-CN", action: (StudyDatabase) -> Unit,
+        language: String = "zh-CN", initialBooks: Set<String> = setOf(CampusPackId),
+        replacement: Set<String>? = null, action: (StudyDatabase) -> Unit,
     ) {
         val name = "learning-journey.db"
         context.deleteDatabase(name)
@@ -46,14 +47,18 @@ class LearningJourneyTest {
                 val date = if (review) LocalDate.now().minusDays(1) else LocalDate.now()
                 val repo = StudyRepository(db, context.assets) { date }
                 repo.setDailyLimit(goal)
-                repo.selectPacks(setOf(CampusPackId))
+                repo.selectPacks(initialBooks)
                 val word = repo.ensurePlan(date).nextNewWord!!
+                if (replacement != null) repo.selectPacks(replacement)
                 if (longCard) db.studyDao().putWords(listOf(word.copy(
                     chineseDefinition = "日程表，时间安排。".repeat(120),
                     phrases = "at the end｜词卡末尾",
                 )))
                 if (review) {
-                    repo.rate(date, StudyMode.New, word.id, Rating.Forgot)
+                    repeat(goal) {
+                        val due = repo.ensurePlan(date).nextNewWord!!
+                        repo.rate(date, StudyMode.New, due.id, Rating.Forgot)
+                    }
                     repo.selectPacks(emptySet())
                 }
             }
@@ -186,6 +191,23 @@ class LearningJourneyTest {
         assertEquals(0, state.dueCount)
     }
 
+    @Test fun endOfReviewCountsAllOfTodaysSessions() = exercise(goal = 3, review = true) { _ ->
+        clickText("复习")
+        repeat(2) {
+            clickText("查看释义")
+            clickText("记得")
+        }
+        find("2 / 3")
+        back()
+        clickText("复习")
+        clickText("查看释义")
+        clickText("记得")
+        find("返回今日")
+        waitFor("all reviews today") { node("今天已复习 3 词") != null }
+        clickText("返回今日")
+        find("今天已复习 3 词")
+    }
+
     private fun button(label: String): AccessibilityNodeInfo? =
         generateSequence(node(label)) { it.parent }.firstOrNull { it.refresh() && it.isClickable }
 
@@ -235,6 +257,20 @@ class LearningJourneyTest {
         val snapshot = runBlocking { StudyRepository(db, context.assets).dashboard(LocalDate.now()) }
         assertEquals(1, snapshot.newCompleted)
     }
+
+    @Test fun changedBookNoticeNamesOnlyBooksThatContributedPendingCards() =
+        exercise(initialBooks = setOf("foundations", "everyday"), replacement = setOf(CampusPackId)) {
+            waitFor("only the source of the one queued word") {
+                node("基础高频词 还剩 1 词，接着学 校园与项目协作。") != null
+            }
+        }
+
+    @Test fun changedBookNoticeExcludesCardsAlreadyInTheOriginalQueue() =
+        exercise(goal = 200, initialBooks = setOf("foundations", "everyday"), replacement = setOf("everyday")) {
+            waitFor("all sixteen unique words already queued") {
+                node("基础高频词、日常场景词汇 还剩 16 词，学完后可再选书。") != null
+            }
+        }
 
     @Test fun invalidGoalCannotBeAppliedAndValidEditUpdatesThePendingPlan() = exercise(goal = 3) { db ->
         clickText("每日目标")

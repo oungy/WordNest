@@ -62,6 +62,8 @@ internal data class DueCard(@Embedded val word: StudyWord, val intervalDays: Int
 
 internal data class PlanProgress(val pending: Int, val completed: Int)
 
+internal data class PendingBook(val packId: String, val extra: Boolean)
+
 internal data class ActivityDay(val day: Long, val total: Int, val reviews: Int)
 
 @Dao
@@ -191,8 +193,15 @@ internal interface StudyDao {
     @Insert
     suspend fun insertSources(sources: List<DailyPlanSource>)
 
-    @Query("SELECT * FROM daily_plan_sources WHERE day = :day AND wordId = :id")
-    suspend fun source(day: Long, id: String): DailyPlanSource?
+    @Query("""
+        SELECT source.packId, source.extra FROM daily_plan_sources AS source
+        JOIN daily_plan_words AS queued ON queued.day = source.day AND queued.wordId = source.wordId
+        WHERE source.day = :day
+          AND NOT EXISTS (SELECT 1 FROM review_states AS review WHERE review.wordId = source.wordId)
+        GROUP BY source.packId, source.extra
+        ORDER BY MIN(queued.position)
+    """)
+    suspend fun pendingSources(day: Long): List<PendingBook>
 
     @Query("SELECT EXISTS(SELECT 1 FROM daily_plan_sources WHERE day = :day)")
     suspend fun hasSources(day: Long): Boolean

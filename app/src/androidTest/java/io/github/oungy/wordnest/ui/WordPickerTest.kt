@@ -7,10 +7,15 @@ import io.github.oungy.wordnest.data.local.settings.PreferencesStore
 import io.github.oungy.wordnest.ui.learning.StudyViewModel
 import androidx.activity.compose.setContent
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.mutableStateOf
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.oungy.wordnest.MainActivity
+import io.github.oungy.wordnest.R
+import io.github.oungy.wordnest.data.local.study.CampusPackId
+import io.github.oungy.wordnest.data.local.study.StudyMode
+import io.github.oungy.wordnest.domain.Rating
 import io.github.oungy.wordnest.data.local.study.StudyDatabase
 import io.github.oungy.wordnest.data.local.study.StudyRepository
 import io.github.oungy.wordnest.ui.components.WordPicker
@@ -53,6 +58,46 @@ class WordPickerTest {
                 chooseFirstAisle()
                 instrumentation.waitForIdleSync()
                 assertEquals(listOf("aisle"), picked.get())
+            }
+        } finally {
+            database.close()
+            context.deleteDatabase(name)
+        }
+    }
+
+    @Test fun todayReloadsAcrossMidnightWithoutDroppingAnExplicitSelection() {
+        val context = instrumentation.targetContext
+        val name = "word-picker-day-test.db"
+        context.deleteDatabase(name)
+        val database = StudyDatabase.open(context, name)
+        val day = mutableStateOf(LocalDate.of(2026, 12, 17))
+        val picked = AtomicReference<List<String>>()
+        try {
+            runBlocking {
+                val repo = StudyRepository(database, context.assets) { day.value }
+                repo.selectPacks(setOf(CampusPackId))
+                val card = repo.ensurePlan(day.value).nextNewWord!!
+                repo.rate(day.value, StudyMode.New, card.id, Rating.Remembered)
+            }
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                scenario.onActivity { activity ->
+                    activity.setContent {
+                        WordNestTheme {
+                            WordPicker(database, emptyList(), {}, day.value) { rows ->
+                                picked.set(rows.map { it.spelling })
+                            }
+                        }
+                    }
+                }
+                find("aisle")
+                instrumentation.uiAutomation.waitForIdle(300, 6_000)
+                clickText(context.getString(R.string.source_today))
+                clickText("schedule")
+                find("1 / 12")
+                scenario.onActivity { day.value = day.value.plusDays(1) }
+                find(context.getString(R.string.empty_source), timeoutMillis = 5_000)
+                clickText("1 / 12")
+                assertEquals(listOf("schedule"), picked.get())
             }
         } finally {
             database.close()

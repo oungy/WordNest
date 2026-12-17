@@ -68,8 +68,7 @@ internal fun TodayScreen(
             return@Column
         }
         val books = dashboard.selectedPackIds.map { packTitle(it, dashboard) }
-        val day = dashboard.day.toEpochDay()
-        val activity = dashboard.activity.firstOrNull { it.day == day }
+        val activity = dashboard.todayActivity
         val empty = !dashboard.canLearn && books.isEmpty()
         val large = LocalDensity.current.fontScale > 1.35f
         val landscape = LocalOptions.current.landscape
@@ -130,14 +129,12 @@ internal fun TodayScreen(
             val separator = stringResource(R.string.book_name_separator)
             val original = dashboard.pendingPackIds.map { shortBookName(it, dashboard) }.joinToString(separator)
             val remaining = pluralStringResource(R.plurals.queue_left, dashboard.pendingCount, original, dashboard.pendingCount)
-            val next = dashboard.selectedPackIds.filter { id ->
-                dashboard.packs.any { it.id == id && it.learned < it.total }
-            }.map { shortBookName(it, dashboard) }
+            val next = dashboard.followingPackIds.map { shortBookName(it, dashboard) }
             Notice(if (next.isEmpty()) stringResource(R.string.plan_cleared, remaining)
                 else stringResource(R.string.plan_changed, remaining, next.joinToString(separator)))
         }
         val due = dashboard.dueCount
-        val reviewed = activity?.reviews ?: 0
+        val reviewed = dashboard.reviewedToday
         Tile(inset = 0.dp, gap = 0.dp) {
             ActionRow(
                 title = stringResource(R.string.review_title),

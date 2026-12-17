@@ -183,6 +183,26 @@ class PersonalDataTest {
         assertEquals("a", study.dashboard(clockDay.plusDays(1)).nextDueWord?.id)
     }
 
+    @Test fun reselectingTheOriginalBooksAfterClearingALegacyPlanRestartsRotation() = runBlocking {
+        val backups = BackupRepository(db)
+        val fixture = InstrumentationRegistry.getInstrumentation().context.assets.open("backup-1-study.json")
+        val preview = backups.preview(fixture, file)
+        backups.restore(file, preview)
+        clockDay = LocalDate.ofEpochDay(100)
+        study.selectPacks(emptySet())
+        study.selectPacks(setOf("one", "two"))
+        db.close()
+        val reopened = StudyDatabase.open(context, name)
+        try {
+            val resumed = StudyRepository(reopened, context.assets) { clockDay }.ensurePlan(clockDay)
+            assertEquals(1, resumed.newCompleted)
+            assertEquals("c", resumed.nextNewWord?.id)
+            assertEquals(listOf("one"), resumed.pendingPackIds)
+        } finally {
+            reopened.close()
+        }
+    }
+
     @Test fun backupKeepsAnExtraCardAndItsRotationButDoesNotExportTheBreakFlag() = runBlocking {
         study.selectPacks(setOf("foundations", "everyday", CampusPackId))
         study.setDailyLimit(1)

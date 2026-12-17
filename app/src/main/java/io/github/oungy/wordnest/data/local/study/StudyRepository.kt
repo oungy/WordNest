@@ -25,6 +25,7 @@ internal data class StudyDashboard(
     val planPackIds: List<String>,
     val pendingPackIds: List<String>,
     val waitingForBookChange: Boolean,
+    val followingPackIds: List<String>,
     val pendingCount: Int,
     val newCompleted: Int,
     val nextNewWord: StudyWord?,
@@ -33,6 +34,8 @@ internal data class StudyDashboard(
     val activity: List<ActivityDay>,
     val todayIds: Set<String>,
 ) {
+    val todayActivity: ActivityDay? get() = activity.firstOrNull { it.day == day.toEpochDay() }
+    val reviewedToday: Int get() = todayActivity?.reviews ?: 0
     val nextDueWord: StudyWord? get() = nextDueCard?.word
     val canLearn: Boolean get() = nextNewWord != null ||
         packs.any { it.id in selectedPackIds && it.learned < it.total }
@@ -61,6 +64,13 @@ internal class StudyRepository(
         for (id in packIds) dao.installLevel(assets, id)
         require(packIds.all { dao.hasPack(it) })
         if (dao.selectedPackIds().toSet() == packIds) return@withTransaction
+        // A 1.0.0 plan has no sources. Preserve its original attribution before resetting
+        // rotation, so reselecting the same books cannot revive the discarded turn.
+        val date = currentDay().toEpochDay()
+        if (!dao.hasSources(date)) {
+            val original = dao.planPackIds(date)
+            if (original.isNotEmpty()) dao.insertSources(legacySources(date, original))
+        }
         dao.clearPackSelection()
         dao.insertSelection(packIds.map(::SelectedStudyPack))
     }
@@ -124,9 +134,14 @@ internal class StudyRepository(
         if (selected.size == 1 || dao.hasSources(date)) return null
         val order = dao.planPackIds(date)
         if (order.toSet() != selected.toSet()) return null
+        return legacySources(date, order).lastOrNull()?.packId
+    }
+
+    private suspend fun legacySources(date: Long, order: List<String>): List<DailyPlanSource> {
         val books = order.map { dao.legacyCandidates(date, it) }
-        val last = selectNewWords(books, DailyLimits.last).lastOrNull() ?: return null
-        return order[last.bookIndex]
+        return selectNewWords(books, DailyLimits.last).map {
+            DailyPlanSource(date, it.wordId, order[it.bookIndex], extra = false)
+        }
     }
 
     suspend fun rate(day: LocalDate, mode: StudyMode, wordId: String, rating: Rating): StudyAnswer =
@@ -164,7 +179,13 @@ internal class StudyRepository(
         } else stored
         val original = if (plan == null) emptyList() else dao.planPackIds(date)
         val next = if (progress.pending > 0) dao.nextNewWord(date) else null
-        val extra = next?.let { dao.source(date, it.id) }?.takeIf { it.extra }
+        val sources = if (next == null) emptyList() else dao.pendingSources(date)
+        val extra = sources.firstOrNull()?.takeIf { it.extra }
+        val changed = when {
+            next == null -> false
+            extra != null -> dao.lastBook(date) == null && selected.singleOrNull() != extra.packId
+            else -> original.toSet() != selected.toSet()
+        }
         return StudyDashboard(
             day = day,
             packs = dao.packProgress(),
@@ -174,14 +195,13 @@ internal class StudyRepository(
             planPackIds = original,
             pendingPackIds = when {
                 next == null -> emptyList()
-                extra != null -> listOf(extra.packId)
-                else -> original
+                sources.isEmpty() -> original // Legacy plans may lack per-card attribution.
+                else -> sources.map { it.packId }
             },
-            waitingForBookChange = when {
-                next == null -> false
-                extra != null -> dao.lastBook(date) == null && selected.singleOrNull() != extra.packId
-                else -> original.toSet() != selected.toSet()
-            },
+            waitingForBookChange = changed,
+            followingPackIds = if (changed) selected.filter {
+                dao.unlearnedPackWords(it, 1, date).isNotEmpty()
+            } else emptyList(),
             pendingCount = progress.pending,
             newCompleted = progress.completed,
             nextNewWord = next,
