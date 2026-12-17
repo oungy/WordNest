@@ -4,13 +4,13 @@ import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
 
-private fun descendants(root: AccessibilityNodeInfo): Sequence<AccessibilityNodeInfo> = sequence {
+internal fun descendants(root: AccessibilityNodeInfo): Sequence<AccessibilityNodeInfo> = sequence {
     yield(root)
     for (i in 0 until root.childCount) root.getChild(i)?.let { yieldAll(descendants(it)) }
 }
 
-internal fun find(label: String, click: Boolean = false) {
-    val end = SystemClock.uptimeMillis() + 12_000
+internal fun find(label: String, click: Boolean = false, timeoutMillis: Long = 12_000) {
+    val end = SystemClock.uptimeMillis() + timeoutMillis
     val instrumentation = InstrumentationRegistry.getInstrumentation()
     val automation = instrumentation.uiAutomation
     var attempts = 0

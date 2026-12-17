@@ -1,0 +1,267 @@
+package io.github.oungy.wordnest.ui
+
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.graphics.Rect
+import android.os.Bundle
+import android.os.SystemClock
+import android.view.KeyEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.activity.compose.setContent
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import io.github.oungy.wordnest.MainActivity
+import io.github.oungy.wordnest.data.local.settings.AppearancePreferences
+import io.github.oungy.wordnest.data.local.settings.PreferencesStore
+import io.github.oungy.wordnest.data.local.study.CampusPackId
+import io.github.oungy.wordnest.data.local.study.StudyDatabase
+import io.github.oungy.wordnest.data.local.study.StudyMode
+import io.github.oungy.wordnest.data.local.study.StudyRepository
+import io.github.oungy.wordnest.domain.Rating
+import io.github.oungy.wordnest.ui.learning.StudyViewModel
+import io.github.oungy.wordnest.ui.theme.WordNestTheme
+import java.time.LocalDate
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class LearningJourneyTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+    private val automation get() = instrumentation.uiAutomation
+
+    private fun exercise(
+        dark: Boolean = false, longCard: Boolean = false, review: Boolean = false, goal: Int = 1,
+        language: String = "zh-CN", action: (StudyDatabase) -> Unit,
+    ) {
+        val name = "learning-journey.db"
+        context.deleteDatabase(name)
+        val db = StudyDatabase.open(context, name)
+        try {
+            runBlocking {
+                val date = if (review) LocalDate.now().minusDays(1) else LocalDate.now()
+                val repo = StudyRepository(db, context.assets) { date }
+                repo.setDailyLimit(goal)
+                repo.selectPacks(setOf(CampusPackId))
+                val word = repo.ensurePlan(date).nextNewWord!!
+                if (longCard) db.studyDao().putWords(listOf(word.copy(
+                    chineseDefinition = "日程表，时间安排。".repeat(120),
+                    phrases = "at the end｜词卡末尾",
+                )))
+                if (review) {
+                    repo.rate(date, StudyMode.New, word.id, Rating.Forgot)
+                    repo.selectPacks(emptySet())
+                }
+            }
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                scenario.onActivity { activity ->
+                    val factory = object : ViewModelProvider.Factory {
+                        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                            checkNotNull(modelClass.cast(StudyViewModel(activity.application, db)))
+                    }
+                    val study = ViewModelProvider(activity, factory)["study-test", StudyViewModel::class.java]
+                    val prefs = PreferencesStore(activity)
+                    study.refresh()
+                    activity.setContent {
+                        WordNestTheme(darkTheme = dark) {
+                            WordNestApp(AppearancePreferences(language = language, reduceTransparency = dark), prefs, study)
+                        }
+                    }
+                }
+                action(db)
+            }
+        } finally {
+            if (db.isOpen) db.close()
+            context.deleteDatabase(name)
+        }
+    }
+
+    private fun nodes(): List<AccessibilityNodeInfo> {
+        val root = automation.rootInActiveWindow ?: automation.windows.firstOrNull { it.isFocused }?.root
+        return root?.let(::descendants)?.filter { it.isVisibleToUser }?.toList().orEmpty()
+    }
+
+    private fun node(text: String) = nodes().firstOrNull {
+        it.text?.toString() == text || it.contentDescription?.toString() == text
+    }
+
+    private fun waitFor(label: String, condition: () -> Boolean) {
+        val deadline = SystemClock.uptimeMillis() + 5_000
+        while (!condition()) {
+            check(SystemClock.uptimeMillis() < deadline) {
+                "Missing $label, visible=" + nodes().map { node ->
+                    listOf(node.text?.take(22), node.contentDescription?.take(22), node.isClickable, node.isFocused)
+                }
+            }
+            SystemClock.sleep(100)
+        }
+    }
+
+    private fun location(label: String): Rect {
+        waitFor(label) { node(label) != null }
+        return Rect().also { node(label)!!.getBoundsInScreen(it) }
+    }
+
+    private fun back() = instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+
+    @Test fun restAndReenterAllowsTheSecondAndThirdWordWithoutAnotherReminder() = exercise { db ->
+        clickText("开始学习")
+        clickText("查看释义")
+        clickText("记得")
+        waitFor("rest") { node("先休息") != null }
+        clickText("先休息")
+        clickText("继续学习")
+        find("deadline")
+        clickText("查看释义")
+        clickText("不认识")
+        waitFor("next card") { node("查看释义") != null && node("先休息") == null }
+        back()
+        find("超出目标 1")
+        clickText("继续学习")
+        clickText("查看释义")
+        clickText("模糊")
+        waitFor("fourth card") { node("查看释义") != null }
+        val today = LocalDate.now()
+        val state = runBlocking { StudyRepository(db, context.assets).dashboard(today) }
+        assertEquals(3, state.newCompleted)
+        assertEquals(3, state.todayIds.size)
+    }
+
+    @Test fun continueFromTheBreakAndFromHomeUseTheSameQueue() = exercise { _ ->
+        clickText("开始学习")
+        clickText("查看释义")
+        clickText("记得")
+        clickText("继续学习")
+        find("deadline")
+        back()
+        clickText("继续学习")
+        find("deadline")
+    }
+
+    @Test fun longCardKeepsActionsInPlaceAndAskRestoresTheReadingPosition() =
+        exercise(dark = true, longCard = true, goal = 2) { _ ->
+            clickText("开始学习")
+            val reveal = location("查看释义")
+            clickText("查看释义")
+            val rating = location("不认识")
+            val ask = location("问问这个词")
+            assertTrue(kotlin.math.abs(reveal.centerY() - rating.centerY()) < rating.height())
+            assertTrue(ask.top > rating.bottom)
+            assertNull(node("忘记"))
+            assertFalse(nodes().any { it.text?.contains("天后") == true })
+            val scroll = nodes().first { it.isScrollable }
+            assertTrue(scroll.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD))
+            waitFor("scrolled past word") { node("schedule") == null }
+            assertEquals(ask, location("问问这个词"))
+            assertEquals(rating, location("不认识"))
+            // At 320 dp and 200% font this fixture spans dozens of viewports.
+            find("词卡末尾", timeoutMillis = 60_000)
+            automation.waitForIdle(250, 4_000)
+            clickText("问问这个词")
+            find("查看上下文")
+            back()
+            waitFor("restored last phrase") { nodes().any { it.text?.contains("词卡末尾") == true } }
+            assertEquals(ask, location("问问这个词"))
+            waitFor("ask focus") { button("问问这个词")?.isFocused == true }
+            clickText("模糊")
+            waitFor("next word at top") { node("deadline") != null }
+            assertNotNull(node("查看释义"))
+        }
+
+    @Test fun reviewUsesForgotAndKeepsItsOwnCountWithNoSelectedBooks() = exercise(review = true) { db ->
+        clickText("复习")
+        clickText("查看释义")
+        location("忘记")
+        assertNull(node("不认识"))
+        assertFalse(nodes().any { it.text?.contains("天后") == true })
+        clickText("忘记")
+        clickText("返回今日")
+        find("今天已复习 1 词")
+        val state = runBlocking { StudyRepository(db, context.assets).dashboard(LocalDate.now()) }
+        assertEquals(0, state.newCompleted)
+        assertEquals(0, state.dueCount)
+    }
+
+    private fun button(label: String): AccessibilityNodeInfo? =
+        generateSequence(node(label)) { it.parent }.firstOrNull { it.refresh() && it.isClickable }
+
+    private fun assertReachable(label: String) {
+        val minimum = 48 * context.resources.displayMetrics.density - 1
+        waitFor("full-height $label") {
+            val area = Rect()
+            button(label)?.getBoundsInScreen(area)
+            area.height() >= minimum
+        }
+    }
+
+    @Test fun goalAndBreakActionsAreReachableWithoutScrollingAtLargeText() = exercise(language = "en") { _ ->
+        clickText("Daily goal")
+        waitFor("goal field") { nodes().any { it.isEditable } }
+        automation.waitForIdle(300, 4_000)
+        assertReachable("Done")
+        val flags = automation.serviceInfo.flags
+        try {
+            // API 26 may keep the dismissed dialog as the active accessibility window.
+            automation.serviceInfo = automation.serviceInfo.apply {
+                this.flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+            }
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
+            waitFor("goal focus restored") { button("Daily goal")?.isFocused == true }
+        } finally {
+            automation.serviceInfo = automation.serviceInfo.apply { this.flags = flags }
+        }
+        clickText("Start learning")
+        clickText("Show meaning")
+        clickText("Know")
+        assertReachable("Continue learning")
+        assertReachable("Take a break")
+    }
+
+    @Test fun failedAnswerKeepsTheRevealedCardForRetry() = exercise { db ->
+        val sql = db.openHelper.writableDatabase
+        sql.execSQL("CREATE TRIGGER fail_rate BEFORE INSERT ON learning_events BEGIN SELECT RAISE(ABORT, 'full'); END")
+        clickText("开始学习")
+        clickText("查看释义")
+        clickText("不认识")
+        find("保存失败")
+        assertNotNull(node("不认识"))
+        sql.execSQL("DROP TRIGGER fail_rate")
+        clickText("不认识")
+        find("先休息")
+        val snapshot = runBlocking { StudyRepository(db, context.assets).dashboard(LocalDate.now()) }
+        assertEquals(1, snapshot.newCompleted)
+    }
+
+    @Test fun invalidGoalCannotBeAppliedAndValidEditUpdatesThePendingPlan() = exercise(goal = 3) { db ->
+        clickText("每日目标")
+        find("新词数量")
+        automation.waitForIdle(300, 4_000)
+        fun setGoal(text: String) {
+            val input = nodes().first { it.isEditable }
+            val args = Bundle().apply {
+                putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
+            }
+            assertTrue(input.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args))
+        }
+        setGoal("0")
+        waitFor("invalid goal") { nodes().any { it.text?.contains("整数") == true } }
+        assertFalse(requireNotNull(button("完成")).isEnabled)
+        setGoal("1")
+        clickText("完成")
+        find("/  1")
+        clickText("开始学习")
+        find("schedule")
+        clickText("查看释义")
+        clickText("不认识")
+        clickText("继续学习")
+        find("deadline")
+        val state = runBlocking { StudyRepository(db, context.assets).dashboard(LocalDate.now()) }
+        assertEquals(1, state.dailyLimit)
+        assertEquals(1, state.plan?.goal)
+        assertEquals(2, state.pendingCount)
+    }
+}

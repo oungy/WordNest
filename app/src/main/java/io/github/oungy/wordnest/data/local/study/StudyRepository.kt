@@ -24,7 +24,8 @@ internal data class StudyDashboard(
     val plan: DailyPlan?,
     val planPackIds: List<String>,
     val pendingPackIds: List<String>,
-    val newTotal: Int,
+    val waitingForBookChange: Boolean,
+    val pendingCount: Int,
     val newCompleted: Int,
     val nextNewWord: StudyWord?,
     val nextDueCard: DueCard?,
@@ -33,7 +34,6 @@ internal data class StudyDashboard(
     val todayIds: Set<String>,
 ) {
     val nextDueWord: StudyWord? get() = nextDueCard?.word
-    val pendingCount: Int get() = newTotal - newCompleted
     val canLearn: Boolean get() = nextNewWord != null ||
         packs.any { it.id in selectedPackIds && it.learned < it.total }
 }
@@ -177,7 +177,12 @@ internal class StudyRepository(
                 extra != null -> listOf(extra.packId)
                 else -> original
             },
-            newTotal = progress.completed + progress.pending,
+            waitingForBookChange = when {
+                next == null -> false
+                extra != null -> dao.lastBook(date) == null && selected.singleOrNull() != extra.packId
+                else -> original.toSet() != selected.toSet()
+            },
+            pendingCount = progress.pending,
             newCompleted = progress.completed,
             nextNewWord = next,
             nextDueCard = dao.nextDueCard(date),

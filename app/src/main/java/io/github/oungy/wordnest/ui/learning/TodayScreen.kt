@@ -70,61 +70,77 @@ internal fun TodayScreen(
         val books = dashboard.selectedPackIds.map { packTitle(it, dashboard) }
         val day = dashboard.day.toEpochDay()
         val activity = dashboard.activity.firstOrNull { it.day == day }
-        val hasWords = dashboard.newCompleted < dashboard.newTotal
-        val scheduled = dashboard.plan
-        val empty = scheduled == null && books.isEmpty()
+        val empty = !dashboard.canLearn && books.isEmpty()
         val large = LocalDensity.current.fontScale > 1.35f
         val landscape = LocalOptions.current.landscape
         val foreground = if (!landscape) MaterialTheme.colorScheme.onPrimaryContainer else if (LocalNight.current) Color(0xFFE8F9F0) else Color(0xFF133F34)
+        val learned = dashboard.newCompleted
+        val goal = dashboard.dailyLimit
         Box(Modifier.fillMaxWidth().clip(PanelShape)) {
             if (landscape) LakeArt(Modifier.matchParentSize())
             else Box(Modifier.matchParentSize().background(MaterialTheme.colorScheme.primaryContainer))
             Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.new_today), style = MaterialTheme.typography.titleSmall, color = foreground)
-                when {
-                    empty -> Text(stringResource(R.string.choose_first), style = MaterialTheme.typography.headlineSmall,
+                Text(stringResource(R.string.new_study_title), style = MaterialTheme.typography.titleSmall, color = foreground)
+                if (empty && learned == 0) {
+                    Text(stringResource(R.string.choose_first), style = MaterialTheme.typography.headlineSmall,
                         color = foreground, modifier = Modifier.fillMaxWidth(if (large) 0.83f else 0.65f))
-                    dashboard.newTotal == 0 -> Text(stringResource(R.string.selected_books_complete),
-                        Modifier.fillMaxWidth(.66f), style = MaterialTheme.typography.titleMedium, color = foreground)
-                    else -> {
+                } else {
+                    if (learned > goal) {
+                        Text(stringResource(R.string.goal_extra, learned, learned - goal),
+                            style = MaterialTheme.typography.headlineSmall, color = foreground)
+                    } else {
                         FlowRow(itemVerticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(dashboard.newCompleted.toString(), fontSize = 51.sp, lineHeight = 57.sp,
+                            Text(learned.toString(), fontSize = 51.sp, lineHeight = 57.sp,
                                 fontWeight = FontWeight.SemiBold, letterSpacing = (-1.8).sp, color = foreground)
-                            Text("/  " + dashboard.newTotal, style = MaterialTheme.typography.headlineSmall,
-                                color = foreground.copy(alpha = .8f))
+                            Text("/  $goal", style = MaterialTheme.typography.headlineSmall,
+                                color = foreground.copy(alpha = .85f))
+                            if (learned == goal) {
+                                Text(stringResource(R.string.goal_achieved), color = foreground,
+                                    style = MaterialTheme.typography.titleMedium)
+                            }
                         }
+                    }
+                    LinearProgressIndicator(
+                        progress = { (learned.toFloat() / goal).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth(if (landscape) .66f else 1f),
+                        color = foreground, trackColor = foreground.copy(alpha = .14f),
+                        drawStopIndicator = {},
+                    )
+                    if (!dashboard.canLearn) {
+                        Text(stringResource(if (empty) R.string.no_study_books else R.string.selected_books_complete),
+                            style = MaterialTheme.typography.titleMedium, color = foreground)
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                if (scheduled != null && !hasWords) {
-                    Text(stringResource(R.string.new_study_complete), style = MaterialTheme.typography.titleMedium,
-                        color = foreground)
-                } else {
-                    StudyButton(
-                        stringResource(when {
-                            !hasWords -> R.string.choose_book
-                            dashboard.newCompleted > 0 -> R.string.continue_study
-                            else -> R.string.start_study
-                        }),
-                        { onAction(TodayAction.Learn) },
-                        request(TodayAction.Learn),
-                        enabled = !state.busy, icon = if (hasWords) Glyph.Arrow else Glyph.Books,
-                    )
-                }
+                StudyButton(
+                    stringResource(when {
+                        empty -> R.string.choose_book
+                        !dashboard.canLearn -> R.string.select_another
+                        learned > 0 -> R.string.continue_study
+                        else -> R.string.start_study
+                    }),
+                    { onAction(TodayAction.Learn) },
+                    request(TodayAction.Learn),
+                    enabled = !state.busy, icon = if (dashboard.canLearn) Glyph.Arrow else Glyph.Books,
+                )
             }
         }
-        if (scheduled != null && (scheduled.goal != dashboard.dailyLimit ||
-                dashboard.planPackIds.toSet() != dashboard.selectedPackIds.toSet())) {
-            val original = dashboard.planPackIds.map { packTitle(it, dashboard) }
-            Notice(stringResource(R.string.today_plan_books, original.joinToString(stringResource(R.string.book_name_separator))) +
-                " · " + stringResource(R.string.next_plan_settings))
+        if (dashboard.waitingForBookChange) {
+            val separator = stringResource(R.string.book_name_separator)
+            val original = dashboard.pendingPackIds.map { shortBookName(it, dashboard) }.joinToString(separator)
+            val remaining = pluralStringResource(R.plurals.queue_left, dashboard.pendingCount, original, dashboard.pendingCount)
+            val next = dashboard.selectedPackIds.filter { id ->
+                dashboard.packs.any { it.id == id && it.learned < it.total }
+            }.map { shortBookName(it, dashboard) }
+            Notice(if (next.isEmpty()) stringResource(R.string.plan_cleared, remaining)
+                else stringResource(R.string.plan_changed, remaining, next.joinToString(separator)))
         }
         val due = dashboard.dueCount
         val reviewed = activity?.reviews ?: 0
         Tile(inset = 0.dp, gap = 0.dp) {
             ActionRow(
-                title = stringResource(if (due > 0) R.string.start_review else R.string.review_title),
+                title = stringResource(R.string.review_title),
                 onClick = { onAction(TodayAction.Review) }, modifier = request(TodayAction.Review),
                 icon = Glyph.Review, warm = true,
                 detail = when {
@@ -239,6 +255,10 @@ internal fun bookOptions(dashboard: StudyDashboard): List<SelectionOption> {
         )
     }
 }
+
+@Composable
+private fun shortBookName(id: String, dashboard: StudyDashboard) =
+    if (id in atlasSizes) id.substringAfter('-') else packTitle(id, dashboard)
 
 @Composable
 internal fun packTitle(id: String, dashboard: StudyDashboard): String = when {

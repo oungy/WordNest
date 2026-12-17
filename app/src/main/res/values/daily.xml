@@ -3,7 +3,6 @@
     <string name="settings">Settings</string>
     <string name="reading">Reading</string>
     <string name="tutor">Tutor</string>
-    <string name="new_today">New words today</string>
     <string name="choose_first">Pick your first book</string>
     <string name="today_books">Study books</string>
     <string name="today_goal">Daily goal</string>
@@ -39,10 +38,7 @@
     <string name="usage_tip">Usage</string>
     <string name="collocations">Phrases</string>
     <string name="uk_us">UK %1$s   US %2$s</string>
-    <string name="days_later">%1$d d</string>
-    <string name="end_new">You have finished today’s new words.</string>
     <string name="end_review">All due words reviewed.</string>
-    <string name="study_saved">Saved on this device</string>
     <string name="try_another">Try again</string>
     <string name="source_today">Today’s words</string>
     <string name="empty_source">No matching words here. Try another list or search.</string>

@@ -24,23 +24,36 @@
     <string name="today">今日</string>
     <string name="words_learned">已学 %1$d / %2$d</string>
     <string name="book_name_separator">、</string>
-    <string name="today_plan_books">今日计划来自 %1$s</string>
-    <string name="next_plan_settings">更改将在下一天的计划中生效。</string>
-    <string name="selected_books_complete">所选词书的新词已全部学完。</string>
-    <string name="new_study_title">新词学习</string>
+    <string name="next_plan_settings">已排好的词会保留，学完后接着学新选的词书。</string>
+    <string name="selected_books_complete">在学词书已学完</string>
+    <string name="new_study_title">学习</string>
     <string name="start_study">开始学习</string>
     <string name="continue_study">继续学习</string>
-    <string name="new_study_complete">今日计划已完成</string>
-    <string name="review_title">到期复习</string>
+    <string name="review_title">复习</string>
     <string name="no_reviews_due">暂无到期词汇</string>
     <plurals name="reviews_due">
         <item quantity="other">%d 个词待复习</item>
     </plurals>
-    <string name="start_review">开始复习</string>
     <string name="daily_goal">每日新词目标</string>
     <string name="daily_goal_input">新词数量</string>
     <string name="daily_goal_range">请输入 %1$d 至 %2$d 之间的整数。</string>
-    <string name="words_recorded">已记录 %1$d / %2$d</string>
+    <string name="words_recorded">%1$d / %2$d</string>
+    <string name="rating_unknown">不认识</string>
+    <string name="goal_hint">%1$d–%2$d 词，修改立即生效。达标后可以继续学。</string>
+    <string name="goal_achieved">目标已达成</string>
+    <string name="goal_extra">已学 %1$d · 超出目标 %2$d</string>
+    <string name="rest_now">先休息</string>
+    <string name="select_another">选择其他词书</string>
+    <string name="no_study_books">还没有在学词书</string>
+    <string name="plan_changed">%1$s，接着学 %2$s。</string>
+    <string name="plan_cleared">%1$s，学完后可再选书。</string>
+    <string name="saved_today">今天已学 %1$d 词</string>
+    <plurals name="break_message">
+        <item quantity="other">今天已学 %1$d 个词，休息一下吧。</item>
+    </plurals>
+    <plurals name="queue_left">
+        <item quantity="other">%1$s 还剩 %2$d 词</item>
+    </plurals>
     <string name="recall_prompt">先回想一下，它是什么意思？</string>
     <string name="show_example_hint">看例句提示</string>
     <string name="hide_example_hint">收起例句提示</string>
@@ -52,7 +65,6 @@
     <string name="pronunciation_unavailable">请在系统文字转语音设置中安装离线英语语音，即可播放。</string>
     <string name="pronunciation_failed">播放失败，请重试。</string>
     <string name="reveal_definition">查看释义</string>
-    <string name="rate_prompt">刚才回忆得怎么样？</string>
     <string name="rating_forgot">忘记</string>
     <string name="rating_unsure">模糊</string>
     <string name="rating_remembered">记得</string>

@@ -36,6 +36,7 @@ internal data class ExerciseSession(
     val day: LocalDate,
     val reviewTotal: Int = 0,
     val reviewed: Int = 0,
+    val offerBreak: Boolean = false,
 )
 
 internal data class StudyUiState(
@@ -153,36 +154,52 @@ internal class StudyViewModel(
 
     fun start(mode: StudyMode) = runAction(StudyError.Load) {
         val day = LocalDate.now()
+        val previous = state.value.session
+        if (previous != null && previous.day != day) {
+            publish(repository.dashboard(day))
+            return@runAction
+        }
         val dashboard = when (mode) {
             StudyMode.New -> repository.ensurePlan(day)
             StudyMode.Review -> repository.dashboard(day)
         }
-        publish(dashboard)
+        if (day != dashboard.day) {
+            mutableState.update { it.copy(session = null, dashboard = dashboard, error = StudyError.DayChanged) }
+            return@runAction
+        }
         val available = when (mode) {
             StudyMode.New -> dashboard.nextNewWord != null
             StudyMode.Review -> dashboard.nextDueWord != null
         }
-        if (available) {
-            val reviewTotal = if (mode == StudyMode.Review) dashboard.dueCount else 0
-            mutableState.update { it.copy(session = ExerciseSession(mode, day, reviewTotal)) }
+        val reviewTotal = if (mode == StudyMode.Review) dashboard.dueCount else 0
+        mutableState.update {
+            // Back can close the break screen while a new card is being read.
+            val next = if (available && it.session === previous) ExerciseSession(mode, day, reviewTotal) else null
+            it.copy(dashboard = dashboard, session = next)
         }
     }
 
     fun rate(wordId: String, rating: Rating) = runAction(StudyError.Save) {
         val session = state.value.session ?: return@runAction
+        if (session.offerBreak) return@runAction
         val day = LocalDate.now()
         if (day != session.day) {
             publish(repository.dashboard(day))
             return@runAction
         }
         val result = repository.rate(day, session.mode, wordId, rating)
+        if (result.dashboard.day != session.day) {
+            publish(result.dashboard)
+            return@runAction
+        }
         mutableState.update {
-            val reviewed = if (result.accepted && session.mode == StudyMode.Review && it.session == session) {
-                session.copy(reviewed = session.reviewed + 1)
-            } else {
-                it.session
+            val next = when {
+                !result.accepted || it.session !== session -> it.session
+                session.mode == StudyMode.Review -> session.copy(reviewed = session.reviewed + 1)
+                result.offerBreak -> session.copy(offerBreak = true)
+                else -> session
             }
-            it.copy(dashboard = result.dashboard, session = reviewed)
+            it.copy(dashboard = result.dashboard, session = next)
         }
     }
 

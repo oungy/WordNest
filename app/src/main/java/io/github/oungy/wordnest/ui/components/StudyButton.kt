@@ -22,6 +22,7 @@ internal fun StudyButton(
     primary: Boolean = true,
     icon: Glyph? = null,
     destructive: Boolean = false,
+    compact: Boolean = false,
 ) {
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
@@ -43,7 +44,8 @@ internal fun StudyButton(
             containerColor = fill, contentColor = ink, disabledContainerColor = colors.surfaceVariant,
             disabledContentColor = colors.onSurfaceVariant.copy(alpha = 0.7f),
         ),
-        contentPadding = PaddingValues(horizontal = 17.dp, vertical = 12.dp),
+        contentPadding = if (compact) PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+            else PaddingValues(horizontal = 17.dp, vertical = 12.dp),
         border = if (focused) BorderStroke(2.dp, ink) else null,
         interactionSource = source,
     ) {
@@ -51,6 +53,8 @@ internal fun StudyButton(
             Mark(icon, 19.dp)
             Spacer(Modifier.width(8.dp))
         }
-        Text(label, textAlign = TextAlign.Center)
+        Text(label, textAlign = TextAlign.Center, style = if (compact && tightLayout()) {
+            MaterialTheme.typography.labelMedium
+        } else MaterialTheme.typography.labelLarge)
     }
 }

@@ -64,7 +64,7 @@ class StudyRepositoryTest {
         assertEquals(1, saved.plan?.goal)
         assertEquals(listOf("foundations", "everyday"), saved.planPackIds)
         assertEquals(1, saved.newCompleted)
-        assertEquals(3, saved.newTotal)
+        assertEquals(2, saved.pendingCount)
         assertEquals("route-noun", saved.nextNewWord?.id)
         assertEquals(listOf(1, 1, 0), saved.packs.map { it.learned })
         assertTrue(saved.nextDueWord == null)
@@ -74,7 +74,7 @@ class StudyRepositoryTest {
         clockDay = tomorrow
         assertEquals("notice-verb", repository.dashboard(tomorrow).nextDueWord?.id)
         val nextPlan = repository.ensurePlan(tomorrow)
-        assertEquals(1, nextPlan.newTotal)
+        assertEquals(1, nextPlan.pendingCount)
         assertEquals(listOf("everyday"), nextPlan.planPackIds)
         assertEquals("route-noun", nextPlan.nextNewWord?.id)
     }
@@ -164,16 +164,19 @@ class StudyRepositoryTest {
         repository.setDailyLimit(200)
         var snapshot = repository.ensurePlan(today)
         assertNotNull(snapshot.plan)
-        assertEquals(snapshot.packs.first().total, snapshot.newTotal)
-        repeat(snapshot.newTotal) {
+        val available = snapshot.packs.first().total
+        assertEquals(available, snapshot.pendingCount)
+        repeat(available) {
             snapshot = repository.rate(today, StudyMode.New, snapshot.nextNewWord!!.id, Rating.Remembered).dashboard
         }
-        assertEquals(snapshot.newTotal, snapshot.newCompleted)
+        assertEquals(0, snapshot.pendingCount)
+        assertEquals(available, snapshot.newCompleted)
+        assertFalse(snapshot.canLearn)
         clockDay = today.plusDays(1)
         val next = repository.ensurePlan(clockDay)
         assertNull(next.plan)
-        assertEquals(0, next.newTotal)
-        assertEquals(snapshot.newTotal, next.packs.first().learned)
+        assertEquals(0, next.pendingCount)
+        assertEquals(available, next.packs.first().learned)
     }
 
     @Test
@@ -283,6 +286,7 @@ class StudyRepositoryTest {
         val expected = listOf("notice-verb", "route-noun", "schedule-noun", "steady-adjective")
         for (id in expected) {
             val offered = repository.ensurePlan(today)
+            assertFalse(offered.waitingForBookChange)
             assertEquals(id, offered.nextNewWord?.id)
             assertTrue(repository.rate(today, StudyMode.New, id, Rating.Remembered).accepted)
             database.close()
@@ -309,7 +313,8 @@ class StudyRepositoryTest {
             assertEquals(ordered[index], card.nextNewWord?.id)
             card = repository.rate(today, StudyMode.New, ordered[index], Rating.Forgot).dashboard
             if (index == 9) {
-                assertEquals(10, card.newTotal - card.newCompleted)
+                assertTrue(card.waitingForBookChange)
+                assertEquals(10, card.pendingCount)
                 assertEquals(listOf("atlas-B1"), card.pendingPackIds)
                 assertEquals(ordered, planWords(today))
                 repository.setDailyLimit(25)
@@ -324,6 +329,7 @@ class StudyRepositoryTest {
         }
         assertEquals(25, card.newCompleted)
         assertEquals(listOf("atlas-B2"), card.pendingPackIds)
+        assertFalse(card.waitingForBookChange)
         assertEquals(listOf("atlas-B1"), card.planPackIds)
         assertEquals(ordered + nextBook.take(5), planWords(today).take(25))
     }

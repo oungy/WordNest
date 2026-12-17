@@ -126,11 +126,10 @@ internal fun WordNestNavHost(
             else -> tab = Destination.Today
         }
     }
-    LaunchedEffect(returnFocus, state.busy, windowFocused, showNav) {
+    LaunchedEffect(returnFocus, state.busy, windowFocused, showNav, panel, tab) {
         val target = returnFocus ?: return@LaunchedEffect
         if (windowFocused && !state.busy && showNav && panel == null && tab == Destination.Today && dashboard != null) {
             val exists = when (target) {
-                TodayAction.Learn -> dashboard.plan == null || dashboard.newTotal > dashboard.newCompleted
                 TodayAction.Review -> dashboard.dueCount > 0
                 TodayAction.Practice -> dashboard.activity.any { it.day == dashboard.day.toEpochDay() }
                 else -> true
@@ -204,17 +203,22 @@ internal fun WordNestNavHost(
                             practice -> PracticeScreen(page, study, ::endPractice)
                             session != null && dashboard != null -> {
                                 val reviewing = session.mode == StudyMode.Review
-                                val word = if (reviewing) dashboard.nextDueWord else dashboard.nextNewWord
+                                val word = when {
+                                    session.offerBreak -> null
+                                    reviewing -> dashboard.nextDueWord
+                                    else -> dashboard.nextNewWord
+                                }
                                 val speech = if (word == null) null else rememberOfflinePronunciation()
                                 key(session.mode, session.day, word?.id) {
                                     ExerciseScreen(
-                                        modifier = width.verticalScroll(rememberScrollState()).then(padding),
-                                        session = session, word = word,
-                                        interval = if (reviewing) dashboard.nextDueCard?.intervalDays else null,
-                                        completed = if (reviewing) session.reviewed else dashboard.newCompleted,
-                                        total = if (reviewing) session.reviewTotal else dashboard.newTotal,
+                                        modifier = width.fillMaxHeight(),
+                                        session = session, word = word, dashboard = dashboard,
                                         busy = state.busy, error = state.error, speech = speech, study = study,
                                         onBack = ::endSession, onAsk = { ask(wordContext(listOf(it))) },
+                                        onChooseBooks = {
+                                            endSession()
+                                            panel = TodayAction.Learn
+                                        },
                                     )
                                 }
                             }
@@ -229,7 +233,7 @@ internal fun WordNestNavHost(
                             else -> TodayScreen(page, state, focus, { action ->
                                 when (action) {
                                     TodayAction.Learn -> {
-                                        if (dashboard != null && dashboard.newTotal > dashboard.newCompleted) {
+                                        if (dashboard?.canLearn == true) {
                                             study.start(StudyMode.New)
                                         } else panel = TodayAction.Learn
                                     }
@@ -271,7 +275,9 @@ internal fun WordNestNavHost(
                 when (panel) {
                     TodayAction.Books, TodayAction.Learn -> SelectionSheet(
                         title = stringResource(R.string.choose_book), options = bookOptions(dashboard),
-                        footer = stringResource(R.string.book_atlas),
+                        footer = if (dashboard.pendingCount > 0) {
+                            stringResource(R.string.next_plan_settings) + "\n" + stringResource(R.string.book_atlas)
+                        } else stringResource(R.string.book_atlas),
                         selection = dashboard.selectedPackIds, canConfirm = !state.busy, useGlass = glass,
                         onDismiss = ::dismissPanel, onConfirm = { ids ->
                             if (!study.state.value.busy) { study.selectPacks(ids); dismissPanel() }

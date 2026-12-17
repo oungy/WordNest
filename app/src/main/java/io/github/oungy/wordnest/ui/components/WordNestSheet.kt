@@ -87,11 +87,6 @@ internal fun WordNestSheet(
         keyboard?.hide()
         onDismiss()
     }
-    LaunchedEffect(sheetState) {
-        snapshotFlow { sheetState.currentValue }.first { it == SheetValue.Expanded }
-        sheetFocus.requestFocus()
-        onExpanded()
-    }
     // Modal windows install their own Android locals. Keep the app's language override
     // inside the sheet, including dynamically composed rows and validation messages.
     val localized = LocalContext.current
@@ -105,6 +100,12 @@ internal fun WordNestSheet(
         scrimColor = Color.Black.copy(alpha = 0.39f),
     ) {
         CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides configuration) {
+            // Handle Escape as soon as the dialog is attached, even during the opening animation.
+            LaunchedEffect(sheetState) {
+                sheetFocus.requestFocus()
+                snapshotFlow { sheetState.currentValue }.first { it == SheetValue.Expanded }
+                onExpanded()
+            }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()

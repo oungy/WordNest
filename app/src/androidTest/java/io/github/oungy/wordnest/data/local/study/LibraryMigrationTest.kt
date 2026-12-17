@@ -35,7 +35,7 @@ class LibraryMigrationTest {
             assertEquals(listOf("foundations"), dashboard.selectedPackIds)
             assertEquals(2, dashboard.dailyLimit)
             assertEquals(listOf("foundations"), dashboard.planPackIds)
-            assertEquals(2, dashboard.newTotal)
+            assertEquals(1, dashboard.pendingCount)
             assertEquals(1, dashboard.newCompleted)
             assertEquals("w2", dashboard.nextNewWord?.id)
             assertEquals(PackProgress("campus-and-projects", 0, 24), dashboard.packs.last())

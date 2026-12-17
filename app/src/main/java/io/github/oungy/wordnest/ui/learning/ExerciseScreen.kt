@@ -1,14 +1,15 @@
 package io.github.oungy.wordnest.ui.learning
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.res.stringResource
@@ -24,9 +25,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.oungy.wordnest.R
 import io.github.oungy.wordnest.data.local.study.*
-import io.github.oungy.wordnest.domain.Rating
 import io.github.oungy.wordnest.domain.reading.targetPattern
-import io.github.oungy.wordnest.domain.reviewInterval
 import io.github.oungy.wordnest.ui.components.*
 import io.github.oungy.wordnest.ui.library.Usage
 import io.github.oungy.wordnest.ui.library.definitionForLocale
@@ -37,99 +36,112 @@ internal fun ExerciseScreen(
     modifier: Modifier,
     session: ExerciseSession,
     word: StudyWord?,
-    interval: Int?,
-    completed: Int,
-    total: Int,
+    dashboard: StudyDashboard,
     busy: Boolean,
     error: StudyError?,
     speech: OfflinePronunciation?,
     study: StudyViewModel,
     onBack: () -> Unit,
     onAsk: (StudyWord) -> Unit,
+    onChooseBooks: () -> Unit,
 ) {
+    val review = session.mode == StudyMode.Review
+    val completed = if (review) session.reviewed else dashboard.newCompleted
+    val total = if (review) session.reviewTotal else dashboard.dailyLimit
+    if (word == null) {
+        ExerciseSummary(modifier, session, dashboard, busy, error, onBack, onChooseBooks, study::start)
+        return
+    }
+
     val tutor by study.tutor.state.collectAsStateWithLifecycle()
+    val saved by remember(word.id) { study.database.libraryDao().isSaved(word.id) }
+        .collectAsStateWithLifecycle(initialValue = false)
     val colors = MaterialTheme.colorScheme
     val inputMode = LocalInputModeManager.current
-    val actionFocus = remember { FocusRequester() }
-    val ratingFocus = remember { FocusRequester() }
+    val mainFocus = remember { FocusRequester() }
+    val askFocus = remember { FocusRequester() }
+    val scroll = rememberScrollState()
     var revealed by rememberSaveable { mutableStateOf(false) }
     var played by rememberSaveable { mutableStateOf(false) }
+    var returningFromAsk by rememberSaveable { mutableStateOf(false) }
+    var focused by remember(revealed) { mutableStateOf(false) }
     val autoSpeak = LocalOptions.current.autoSpeak
-    val review = session.mode == StudyMode.Review
     DisposableEffect(speech) { onDispose { speech?.stop() } }
     LaunchedEffect(autoSpeak, speech?.status) {
-        if (!played && autoSpeak && word != null && speech?.status == PronunciationStatus.Ready) {
+        if (!played && autoSpeak && speech?.status == PronunciationStatus.Ready) {
             played = true
             speech.play(word.spelling, SpeechPart.Word)
         }
     }
     LaunchedEffect(revealed, busy) {
-        if (!busy && inputMode.inputMode == InputMode.Keyboard) {
-            (if (revealed && word != null) ratingFocus else actionFocus).requestFocus()
+        if (busy || focused) return@LaunchedEffect
+        if (returningFromAsk && revealed && !tutor.busy) {
+            askFocus.requestFocus()
+        } else if (inputMode.inputMode == InputMode.Keyboard) {
+            mainFocus.requestFocus()
         }
+        returningFromAsk = false
+        focused = true
+    }
+    LaunchedEffect(error) {
+        if (error != null) scroll.scrollTo(0)
     }
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        if (word == null) {
-            Tile {
-                Mark(Glyph.Check, 38.dp, colors.primary)
-                Text(stringResource(if (review) R.string.end_review else R.string.end_new),
-                    style = MaterialTheme.typography.headlineMedium)
-                Caption(stringResource(R.string.study_saved) + " · " + completed + " / " + total)
-                StudyButton(stringResource(R.string.back_to_today), onBack,
-                    Modifier.fillMaxWidth().focusRequester(actionFocus))
+    BoxWithConstraints(modifier) {
+        val compact = maxHeight < 390.dp
+        val side = if (maxWidth < 360.dp) 12.dp else 20.dp
+        Column(Modifier.fillMaxSize().padding(horizontal = side)) {
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = if (compact) 2.dp else 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SymbolButton(Glyph.Back, stringResource(R.string.go_back), onBack)
+                val title = stringResource(if (review) R.string.review_title else R.string.new_study_title)
+                val count = when {
+                    completed <= total -> stringResource(R.string.words_recorded, completed, total)
+                    compact || tightLayout() -> "$completed  ·  +${completed - total}"
+                    else -> stringResource(R.string.goal_extra, completed, completed - total)
+                }
+                if (compact) {
+                    Text("$title   ·   $count", Modifier.weight(1f), textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.titleSmall)
+                } else {
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(title, style = MaterialTheme.typography.titleMedium)
+                        Text(count, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant)
+                    }
+                }
+                SymbolButton(Glyph.Heart, stringResource(if (saved) R.string.library_unsave else R.string.library_save_word),
+                    { study.saveWord(word.id, !saved) }, enabled = !busy, selected = saved)
             }
-            return@Column
-        }
-        val saved by remember(word.id) { study.database.libraryDao().isSaved(word.id) }
-            .collectAsStateWithLifecycle(initialValue = false)
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SymbolButton(Glyph.Back, stringResource(R.string.go_back), onBack)
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(stringResource(if (review) R.string.review_title else R.string.new_study_title),
-                    style = MaterialTheme.typography.titleMedium)
-                Caption(stringResource(R.string.words_recorded, completed, total))
-            }
-            SymbolButton(Glyph.Heart, stringResource(if (saved) R.string.library_unsave else R.string.library_save_word),
-                { study.saveWord(word.id, !saved) }, enabled = !busy, selected = saved)
-        }
-        LinearProgressIndicator(
-            progress = { if (total <= 0) 0f else (completed.toFloat() / total).coerceIn(0f, 1f) },
-            modifier = Modifier.fillMaxWidth(), trackColor = colors.surfaceVariant,
-        )
-        StudyStatus(error)
-        WordCard(word, revealed, busy, speech)
-        if (!revealed) {
-            StudyButton(stringResource(R.string.reveal_definition), { revealed = true },
-                Modifier.fillMaxWidth().focusRequester(actionFocus), enabled = !busy)
-        } else {
-            Caption(stringResource(R.string.rate_prompt))
-            val stacked = with(LocalDensity.current) {
-                fontScale > 1.3f || LocalWindowInfo.current.containerSize.width.toDp() < 350.dp
-            }
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Rating.entries.forEach { rating ->
-                    val first = rating == Rating.Forgot
-                    val last = rating == Rating.Remembered
-                    val label = stringResource(when (rating) {
-                        Rating.Forgot -> R.string.rating_forgot
-                        Rating.Unsure -> R.string.rating_unsure
-                        Rating.Remembered -> R.string.rating_remembered
-                    })
-                    val delay = stringResource(R.string.days_later, reviewInterval(rating, interval))
-                    StudyButton(if (stacked) "$label  ·  $delay" else "$label\n$delay",
-                        { speech?.stop(); study.rate(word.id, rating) },
-                        (if (stacked) Modifier.fillMaxWidth() else Modifier.weight(1f))
-                            .then(if (first) Modifier.focusRequester(ratingFocus) else Modifier),
-                        enabled = !busy, primary = last, destructive = first)
+            LinearProgressIndicator(
+                progress = { (completed.toFloat() / total.coerceAtLeast(1)).coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth(), trackColor = colors.surfaceVariant, drawStopIndicator = {},
+            )
+            Column(
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(vertical = if (compact) 8.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                StudyStatus(error)
+                WordCard(word, revealed, busy, speech)
+                if (revealed && (word.phrases.isNotBlank() || word.tip.isNotBlank() || word.reference.isNotEmpty())) {
+                    Tile { Usage(word, speech) }
                 }
             }
-            StudyButton(stringResource(if (tutor.busy) R.string.ai_in_progress else R.string.ask_word), { onAsk(word) },
-                Modifier.fillMaxWidth(), enabled = !busy && !tutor.busy, primary = false, icon = Glyph.Ai)
-            if (word.phrases.isNotBlank() || word.tip.isNotBlank() || word.reference.isNotEmpty()) {
-                Tile { Usage(word, speech) }
-            }
+            ExerciseActions(
+                revealed = revealed, review = review, compact = compact, busy = busy, asking = tutor.busy,
+                mainFocus = mainFocus, askFocus = askFocus,
+                reveal = { revealed = true },
+                rate = { rating ->
+                    speech?.stop()
+                    study.rate(word.id, rating)
+                },
+                ask = {
+                    returningFromAsk = true
+                    onAsk(word)
+                },
+            )
         }
     }
 }

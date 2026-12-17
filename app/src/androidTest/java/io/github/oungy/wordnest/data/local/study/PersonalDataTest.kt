@@ -122,7 +122,7 @@ class PersonalDataTest {
             val id = today.nextNewWord!!.id
             learned += id
             today = study.rate(day, StudyMode.New, id, Rating.Forgot).dashboard
-            assertEquals(6, today.newTotal)
+            assertEquals(5 - i, today.pendingCount)
             assertEquals(i + 1, today.newCompleted)
             assertFalse(study.rate(day, StudyMode.New, id, Rating.Forgot).accepted)
         }

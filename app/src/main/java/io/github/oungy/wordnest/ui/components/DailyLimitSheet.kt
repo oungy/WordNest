@@ -44,7 +44,7 @@ internal fun DailyLimitSheet(
         }
     }
     WordNestSheet(
-        title = stringResource(R.string.daily_goal),
+        title = stringResource(if (tightLayout()) R.string.today_goal else R.string.daily_goal),
         useGlass = useGlass,
         onDismiss = onDismiss,
         onExpanded = {
@@ -56,7 +56,12 @@ internal fun DailyLimitSheet(
             onValueChange = { draft = it.take(8) },
             modifier = Modifier.fillMaxWidth().focusRequester(inputFocus),
             label = { FieldLabel(stringResource(R.string.daily_goal_input)) },
-            supportingText = { Text(stringResource(R.string.daily_goal_range, DailyLimits.first, DailyLimits.last)) },
+            supportingText = {
+                Text(stringResource(
+                    if (selected == null) R.string.daily_goal_range else R.string.goal_hint,
+                    DailyLimits.first, DailyLimits.last,
+                ))
+            },
             shape = ControlShape,
             singleLine = true,
             isError = selected == null && draft.isNotEmpty(),

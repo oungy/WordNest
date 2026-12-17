@@ -223,7 +223,7 @@ internal fun BookBrowser(
                         StudyButton(stringResource(if (active) R.string.pack_study else R.string.pack_start), {
                             if (active) manage() else study.selectPacks(dashboard.selectedPackIds.toSet() + id)
                         }, Modifier.fillMaxWidth(), enabled = !state.busy, icon = Glyph.Books)
-                        if (dashboard.plan != null) Caption(stringResource(R.string.next_plan_settings))
+                        if (dashboard.pendingCount > 0) Caption(stringResource(R.string.next_plan_settings))
                     }
                 }
             }

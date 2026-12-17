@@ -3,7 +3,6 @@
     <string name="settings">设置</string>
     <string name="reading">阅读</string>
     <string name="tutor">问答</string>
-    <string name="new_today">今日新词</string>
     <string name="choose_first">从一本词书开始</string>
     <string name="today_books">在学词书</string>
     <string name="today_goal">每日目标</string>
@@ -39,10 +38,7 @@
     <string name="usage_tip">用法提示</string>
     <string name="collocations">常用搭配</string>
     <string name="uk_us">英 %1$s   美 %2$s</string>
-    <string name="days_later">%1$d 天后</string>
-    <string name="end_new">今天的新词已学完。</string>
     <string name="end_review">到期的词已经复习完了。</string>
-    <string name="study_saved">进度已保存到本机</string>
     <string name="try_another">再练一次</string>
     <string name="source_today">今日词汇</string>
     <string name="empty_source">这里还没有匹配的词，试试切换范围或搜索。</string>

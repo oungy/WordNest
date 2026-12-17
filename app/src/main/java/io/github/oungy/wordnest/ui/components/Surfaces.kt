@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -154,6 +155,7 @@ internal fun ActionRow(
     var focused by remember { mutableStateOf(false) }
     Row(
         modifier.fillMaxWidth().heightIn(min = 56.dp)
+            .focusProperties { canFocus = enabled }
             .clip(RoundedCornerShape(17.dp)).onFocusChanged { focused = it.isFocused }
             .then(if (focused) Modifier.border(2.dp, colors.primary, RoundedCornerShape(17.dp)) else Modifier)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
