@@ -26,7 +26,7 @@
     <string name="backup_title">备份与恢复</string>
     <string name="backup_export">导出学习备份</string>
     <string name="backup_import">选择备份并预览</string>
-    <string name="backup_warning">明文 JSON 包含词书、学习记录、个人笔记、词本和阅读文章，请妥善保管。聊天、API Key 和本机偏好不导出。</string>
+    <string name="backup_warning">明文 JSON 包含词书、学习记录、个人笔记、词本和阅读文章，请妥善保管。聊天、API Key 和本机偏好不导出。新备份需用 1.0.2 或更高版本恢复。</string>
     <string name="backup_preview">恢复预览</string>
     <string name="backup_day">备份时间 %1$s</string>
     <string name="backup_books">%1$d 本词书 · %2$d 个词条 · 已学 %3$d</string>
@@ -60,7 +60,7 @@
     <string name="import_identity">同一义项 ID 指向了不同拼写，本次未写入。</string>
     <string name="credit_main">A1 至 C2 · 7,298 个词条</string>
     <string name="credit_note">改编自 Word Atlas，按难度重组双语义项、例句、搭配与关联词。原文由 AI 生成，未经逐条人工审校。分级仅供学习参考。</string>
-    <string name="credit_local">校园与项目协作的词头选自 Alan Beale 的 12dicts 中的 2of5core。该书释义、例句、内置短文与图形由拾词自行编写或绘制。发音由 Android 本机合成。</string>
+    <string name="credit_local">内置短文和图形由拾词编写或绘制。发音由 Android 在本机合成。历史词书「校园与项目协作」已下架，词头选自 Alan Beale 的 12dicts（2of5core），释义和例句由拾词编写。</string>
     <string name="credit_user">自导入的词表是你的个人内容，请保留来源，分享前核对相应许可。</string>
     <string name="privacy_ai">可选联网功能</string>
     <string name="privacy_detail">只有主动使用 DeepSeek 时才联网。提问、选定的词或文章和近期对话可能发往官方接口，按你的账户计费。</string>

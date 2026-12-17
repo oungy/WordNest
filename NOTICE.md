@@ -10,7 +10,9 @@ WordNest 原创程序代码遵循 [MIT 许可证](LICENSE)，© 2026 oungy and W
 
 ## 校园与项目协作
 
-「校园与项目协作」的 24 个英文拼写选自 Alan Beale 编制的 [12dicts 6.0.2](https://wordlist.aspell.net/12dicts/) 中的 `Special/2of5core.txt`。作者将该子表置于公共领域并请求署名，[上游 README](https://wordlist.aspell.net/12dicts-readme/) 载有说明。双语释义、例句和翻译由 WordNest 本次编写。词书资产包含署名和来源，核查记录见 [词书来源](docs/content-sources.md)。
+自 1.0.2 起，安装包移除了这本词书。旧版记录、备份和测试材料可能仍有相关内容。
+
+旧版「校园与项目协作」的 24 个英文拼写选自 Alan Beale 编制的 [12dicts 6.0.2](https://wordlist.aspell.net/12dicts/) 中的 `Special/2of5core.txt`。作者将该子表置于公共领域并请求署名，[上游 README](https://wordlist.aspell.net/12dicts-readme/) 载有说明。双语释义、例句和翻译由 WordNest 编写。旧版词书资产保留署名和来源，核查记录见 [词书来源](docs/content-sources.md)。
 
 ## 分级英语词书
 

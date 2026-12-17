@@ -27,7 +27,7 @@
   <a href="docs/images/word.png"><img src="docs/images/word.png" width="31%" alt="学习卡，postpone 的双语释义、例句和复习间隔"></a>&nbsp;
   <a href="docs/images/reading.png"><img src="docs/images/reading.png" width="31%" alt="阅读，The Quiet Carriage 中的目标词高亮"></a>
 </p>
-<p align="center"><sub>今日计划　 · 　单词卡片　 · 　语境阅读</sub></p>
+<p align="center"><sub>1.0.0 公开版截图　 · 　今日计划　 · 　单词卡片　 · 　语境阅读</sub></p>
 
 <details>
 <summary><strong>再看看词书、深色模式和问答</strong></summary>
@@ -71,15 +71,17 @@ Get-FileHash .\WordNest-1.0.0-android-universal.apk -Algorithm SHA256
 
 ## 第一次使用
 
-下文介绍 GitHub 上的 1.0.0。**本地验收版 1.0.1** 的每日目标立即生效，达标后可继续学习。换书时先学完已排词。学习与复习的按钮固定在底部，评分时不显示间隔。[查看这一轮的变化](CHANGELOG.md)
+**本地验收版 1.0.2** 沿用正式签名，可直接覆盖 1.0.0 或 1.0.1。下面按 1.0.2 说明。上方截图和下载链接对应公开版本。[查看版本变化](CHANGELOG.md)
 
-**从五个词开始。** 在「今日」选择「校园与项目协作」或适合自己的分级词书，点击「开始学习」。默认每天 5 个新词，可以改成 1–200 个。多本书共享这份目标。当天开始学习后，换书和调整数量从下一份计划生效。
+**从五个词开始。** 在「今日 → 选择词书」选一本适合自己的分级书。也可以在「词本 → 浏览词书 → 大学」预览 B1、B2、C1，选择「加入在学」。这些分级练习与「全部」里的同一册共用进度。新装不预选书。
+
+多本书共享每天 5 个新词的默认目标，可改为 1–200 个，立即生效。达标后可以继续学。中途换书，先完成已排词，再从新选书中取词。公开版 1.0.0 修改目标和换书都要等下一份计划生效。
 
 **先回想，再看例句。** 遇到 *postpone* 时，可以先看看这句话。
 
 > Can we **postpone** the meeting until everyone has read the proposal?
 
-再揭晓释义，按「忘记」「模糊」或「记得」自评。按钮会显示下次复习的间隔。临时退出后，回来可以接着学。想多练一遍拼写时，使用「拼写加练」就不会改变复习日期。
+揭晓释义后，按「不认识」「模糊」或「记得」自评。复习时第一档显示「忘记」。评分按钮固定在底部，临时退出后可以接着学。「拼写加练」不会改变复习日期。
 
 **在阅读里继续遇见它。** 可以从七篇内置双语短文开始，也可以粘贴自己的文章。在其他支持文本分享的 Android 应用里选中英文，发送给拾词即可查词或预览短文。正文支持点词查义、朗读、目标词高亮和折叠译文。
 
@@ -94,6 +96,8 @@ Get-FileHash .\WordNest-1.0.0-android-universal.apk -Algorithm SHA256
 > 离线发音由 Android 系统合成。若没有声音，请在设备的文字转语音设置中安装可离线使用的英语语音数据。
 
 ## 词库与导入
+
+1.0.2 的「全部」包含六册分级书和自己的导入书。「基础高频词」「日常场景词汇」「校园与项目协作」已下架，原有学习记录和个人收藏仍可在词本查看。
 
 六册分级英语共 **7,298 个词条、13,733 个义项、14,596 条双语例句**。数据随安装包提供，首次选书时按需加入本机学习库。
 
@@ -125,7 +129,7 @@ telescope,望远镜,We looked at the moon through a telescope.,我们用望远�
 
 ## 备份与迁移
 
-在「设置 → 备份与恢复」导出学习备份。备份是**明文 JSON**，包含个人词书、学习进度、词本、收藏、笔记和阅读文章。请保存在可信位置，不要提交到公开仓库或 Issue。
+在「设置 → 备份与恢复」导出学习备份。1.0.2 可读格式 1–3，导出的格式 3 需用新版恢复。备份是**明文 JSON**，包含个人词书、学习进度、词本、收藏、笔记和阅读文章。请保存在可信位置，不要提交到公开仓库或 Issue。
 
 ### 从自用版迁移
 
@@ -152,6 +156,6 @@ Windows PowerShell 使用 `python` 和 `.\gradlew.bat`。开发包输出在 `app
 WordNest 原创程序代码采用 [MIT 许可证](LICENSE)。第三方内容遵照各自授权。
 
 - 分级词书改编自 [Word Atlas](https://github.com/designfuchen/word-atlas)，由 **Word Atlas contributors** 按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。拾词重新编排了分册、双语义项与例句，并生成离线查词索引。原文由 AI 生成，未经逐条人工审校，等级供自学参考。
-- 「校园与项目协作」的词头选自 Alan Beale 编制的 [12dicts](https://wordlist.aspell.net/12dicts/)。感谢 [dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) 在流式对话显示方面提供的思路。
+- 旧版「校园与项目协作」的词头选自 Alan Beale 编制的 [12dicts](https://wordlist.aspell.net/12dicts/)。感谢 [dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) 在流式对话显示方面提供的思路。
 
 更多信息见[第三方声明](NOTICE.md)和[词书来源](docs/content-sources.md)。

@@ -26,7 +26,7 @@
     <string name="backup_title">Backup &amp; restore</string>
     <string name="backup_export">Export a backup</string>
     <string name="backup_import">Review a backup</string>
-    <string name="backup_warning">Plain JSON includes word lists, study history, notes, notebooks and reading. Keep it private. Chats, API keys and device settings stay here.</string>
+    <string name="backup_warning">Plain JSON includes word lists, study history, notes, notebooks and reading. Keep it private. Chats, API keys and device settings stay here. New backups require WordNest 1.0.2 or later.</string>
     <string name="backup_preview">Restore preview</string>
     <string name="backup_day">Saved %1$s</string>
     <string name="backup_books">Books %1$d · Entries %2$d · Learned %3$d</string>
@@ -60,7 +60,7 @@
     <string name="import_identity">The same sense ID points to a different spelling. Nothing was changed.</string>
     <string name="credit_main">Six levels · 7,298 entries</string>
     <string name="credit_note">Adapted from Word Atlas. Reorganized by level with bilingual senses, examples, phrases and related words. AI-generated, without individual review. These levels are unofficial.</string>
-    <string name="credit_local">Campus and Projects uses headwords from Alan Beale’s 12dicts, 2of5core. Definitions, examples, short readings and graphics are original to WordNest. Speech is synthesized by Android.</string>
+    <string name="credit_local">WordNest created the short readings and graphics. Android synthesizes speech on your device. The retired Campus and Projects book used headwords from Alan Beale’s 12dicts (2of5core) with definitions and examples by WordNest.</string>
     <string name="credit_user">Imported lists are private content. Keep the source and check any sharing terms.</string>
     <string name="privacy_ai">Optional online features</string>
     <string name="privacy_detail">Only actions you initiate with DeepSeek send data. Your chosen words or article, prompt and recent conversation may be sent. API usage may cost money.</string>

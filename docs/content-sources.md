@@ -11,7 +11,11 @@
 | 高中 | 《普通高中英语课程标准日常修订版（2017 年版 2025 年修订）》属于 2025 年 10 月发布实施的日常修订。附录 2 在义务教育词汇基础上区分高中必修和选择性必修，给出拼写及层级标记。可查阅[课程教材研究所的实施说明](https://www.ictr.edu.cn/periodicals/jing/p/14.html)、[修订组解读](https://infadm.shisu.edu.cn/_s60/22/46/c17661a205382/page.psp)和[高校公开的课标附件](https://www.xxgc.edu.cn/fll/info/1088/5148.htm)。 | 未查到涵盖附录词表的再分发授权。课标附录也未提供可直接用作学习卡片的双语释义和例句。本版未提取。 |
 | IELTS | IDP 2021 年的备考建议推荐 IELTS Academic 学习者参考 Averil Coxhead 的 Academic Word List。大学公开的 AWL 源于约 350 万词的学术语料，含 570 个词族，按语料统计分为十组。这些依据支持将 AWL 作为备考参考。可查阅[IDP 建议](https://ielts.idp.com/prepare/article-improving-your-vocabulary-and-spelling)、[AWL 研究论文](https://www.wgtn.ac.nz/__data/assets/pdf_file/0020/1626131/Coxhead-2000.pdf)和[大学词目下载页](https://www.wgtn.ac.nz/lals/resources/academicwordlist/awl-headwords)。 | IDP 的[网站条款](https://ielts.idp.com/legal-notices)限制复制和传播网站素材。AWL 另有出处，大学下载页未给出将词表随第三方 APK 再分发的授权。本版未提取。 |
 
-## 内置词书「校园与项目协作」
+## 历史词书与升级
+
+1.0.2 从生产目录移除「基础高频词」10 条、「日常场景词汇」10 条和「校园与项目协作」24 条。仅设备测试使用独立样本。升级和还原按三本旧书的固定 ID 处理，保留个人学习历史及关联词条。个人导入书不按名称或长度筛除。
+
+### 旧版「校园与项目协作」
 
 词书 ID 为 `campus-and-projects`，内容版本为 `1`。共 24 个新拼写，每个拼写选取一个义项，均与原测试词条的拼写不同。
 
@@ -22,11 +26,13 @@
 | 英文例句和中文翻译 | WordNest 本次编写。每句使用该词的所选义项，场景包括课程安排、小组报告和项目复盘。 |
 | 音频 | 本词书未包含音频。 |
 
-上游 ZIP 的 SHA-256 为 `64ac1d35acb66b550c7ebc56e080b62e0bad8f5984d72059dc2e05ac48780e52`。其中 `Special/2of5core.txt` 的 SHA-256 为 `c89531e451a4841da4452618201d7d6ccb88aafee62fa829fdcdc73ed29bdc62`。APK 中的词书 JSON 自带来源和署名。上游 ZIP 和完整子表仅用于本地核验。
+上游 ZIP 的 SHA-256 为 `64ac1d35acb66b550c7ebc56e080b62e0bad8f5984d72059dc2e05ac48780e52`。其中 `Special/2of5core.txt` 的 SHA-256 为 `c89531e451a4841da4452618201d7d6ccb88aafee62fa829fdcdc73ed29bdc62`。旧版 APK 中的词书 JSON 自带来源和署名。上游 ZIP 和完整子表仅用于本地核验。
 
-词条 ID 对应拼写和义项，学习计划、复习和收藏引用这些 ID。发布内容修订时需验证旧 ID 的含义和关联。这本内置词书支持首次安装及旧库补装。个人导入词书另有版本校验与修订流程，详见[个人词表说明](self-use.md#导入个人词表)。
+词条 ID 对应拼写和义项，学习计划、复习和收藏引用这些 ID。发布内容修订时需验证旧 ID 的含义和关联。1.0.2 起不再安装这本书。个人导入词书另有版本校验与修订流程，详见[个人词表说明](self-use.md#导入个人词表)。
 
 ## 分级英语 A1 至 C2
+
+1.0.2 的「大学」分类选用已有的 B1、B2、C1，不新增数据文件或考试词表。封面采用本项目绘制的几何图案，个人书按稳定 ID 分配图案。
 
 2026-12-17 核对 [Word Atlas 原始数据与字段说明](https://github.com/designfuchen/word-atlas/blob/a921543afba6b9600030f85617ef0a11c6f4ac55/docs/dataset.md)。**Word Atlas contributors — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)**。[许可、改编范围和审校局限](../NOTICE.md#分级英语词书) 同样适用于 APK、源文件和导出的分级词条。这些是独立的英语分级练习材料，不能标为官方考试词表。
 

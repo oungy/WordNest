@@ -62,10 +62,10 @@ python tools/check_release.py app/build/outputs/apk/release/app-release-unsigned
 ### 维护者发布检查
 
 1. 递增 `app/build.gradle.kts` 中的版本名和整数版本号，更新 [CHANGELOG](../CHANGELOG.md)。检查工作树和拟发布提交，确认不存在个人配置、备份和签名材料。
-2. 从发布提交构建并运行上面的检查。运行 `python tools/check_release.py` 前设置 `ANDROID_HOME`，并将 JDK 的 `java` 加入 PATH。检查会验证包名、CPU 架构、SDK、词书、许可、Baseline Profile、调试标志和 ZIP 对齐。
+2. 从发布提交构建并运行上面的检查。运行 `python tools/check_release.py` 前设置 `ANDROID_HOME`，并将 JDK 的 `java` 加入 PATH。检查会验证包名、版本号、CPU 架构、SDK、词书、许可、Baseline Profile、调试标志和 ZIP 对齐。生产包的 `assets/wordpacks/` 必须恰好包含 A1–C2 六份 TSV 与 `lookup.tsv`，逐份比对源码。
 3. 使用 Android Build Tools 的 [apksigner](https://developer.android.com/studio/command-line/apksigner) 和离线保存的发布密钥在仓库外签名。密码通过交互提示或受保护的进程环境传入，不写入脚本、Gradle、命令行参数或 Git。不得用调试证书替换发布证书。
-4. 以 1.0.0 为例，执行 `python tools/check_release.py /path/to/WordNest-1.0.0-android-universal.apk --official`。该模式会额外验证文件名、签名和固定的公开证书指纹。自行构建的衍生项目应使用自己的安装标识、证书和仓库链接。
-5. 在测试设备进行首次安装和覆盖更新，验证旧版与正式版并存、学习备份可导入。保留私有的 R8 映射文件。在对应提交建立版本标签，发布签名 APK 和 `SHA256SUMS.txt`，下载已发布的附件复核签名及完整性。
+4. 以本地 1.0.2 为例，执行 `python tools/check_release.py /path/to/WordNest-1.0.2-android-universal.apk --official`。该模式会额外验证文件名、签名和固定的公开证书指纹。自行构建的衍生项目应使用自己的安装标识、证书和仓库链接。
+5. 在测试设备进行首次安装和覆盖更新，验证旧版与正式版并存、学习备份可导入。保留私有的 R8 映射文件。经确认公开发布后，在对应提交建立版本标签，发布签名 APK 和 `SHA256SUMS.txt`，下载已发布的附件复核签名及完整性。
 
 ### 设备测试
 
@@ -114,7 +114,7 @@ app/
   src/test/               # 本地规则测试
   src/androidTest/        # 设备上的 Room 事务与持久化测试
   src/main/
-    assets/wordpacks/     # 内置词书、内容版本和来源署名
+    assets/wordpacks/     # 六册分级词书及 lookup.tsv，署名见打包的 assets/legal/
     AndroidManifest.xml
     baseline-prof.txt      # 冷启动与常用交互的 ART 配置
     java/io/github/oungy/wordnest/
@@ -141,7 +141,19 @@ docs/                     # 产品、设计、架构与开发说明
 
 以下段落保留历次 alpha 验收记录，版本、样例词数与测试项数以当次记录为准。
 
-## 离线发音验收
+## 1.0.2 书架和外观验收
+
+见[验收计划](superpowers/plans/2026-12-17-learning-1b.md)和[产品规则](superpowers/specs/2026-12-17-learning-experience-design.md)。只对独立测试设备执行以下覆盖操作。
+
+1. 先给 1.0.0 或 1.0.1 的测试库备一份学习记录，混选旧书和 B1，答题并收藏。用同签名 APK 覆盖，检查首次安装时间和已答数未变，继续学习跳过旧书独有的未答词。旧收藏、到期复习和同名个人书应仍可用。新装可浏览六册，不预选。
+2. 从「词本 → 浏览词书」查看「大学」，进入 B1，再从「今日 → 在学词书」勾选 B2。检查搜索、换类、横竖屏、取消、确认与重开。比对封面、进度和总数。用浅深色和中英文核验 320 dp、200% 字号、输入法、焦点、空态和禁用态。
+3. 代码从 `ui/library/BookShelf.kt` 跟到 `BookCatalog.kt`、`BookCollection.kt` 和 `BookCover.kt`，在 `ui/learning/TodayScreen.kt` 查看相同的选择组件。下架逻辑见 `data/local/study/RetiredBooks.kt` 和 `data/backup/BackupRepository.kt`。核对旧格式恢复、空库保护及新格式 3 的往返。
+
+## 早期版本复验记录
+
+下文保留原试点环境、入口和数据。仅对照相应历史版本。1.0.2 已撤下校园等示例词书，升级流程和当前界面见上文。
+
+### 离线发音验收
 
 本次范围为「校园与项目协作」词书在新词和到期复习卡片上的点击发音。Android 文字转语音优先保留当前引擎已安装的默认离线英语音色，再尝试美式英语或其他可用的离线英语音色。APK 的词书仍使用原有文本，语音由设备运行时合成。
 
@@ -154,7 +166,7 @@ docs/                     # 产品、设计、架构与开发说明
 
 在 Android 16 模拟器上先验证无引擎回退，再配置 [eSpeak 1.52.0](https://f-droid.org/packages/com.reecedunn.espeak/) 的本地英语资源。飞行模式及 Wi-Fi 关闭时，`schedule` 在新词和次日复习中均收到词头和英文例句的 Android 播放完成回调。实测切换朗读内容、退出练习停止播放，以及 320dp、200% 字号的深色英文卡片上用键盘点读 `deadline` 并保留焦点。构建、5 项 JVM 测试和 10 项设备测试通过。Lint 为 0 错误，保留一条已有的 `DataExtractionRules` 警告。
 
-## 例句提示验收
+### 例句提示验收
 
 本次范围为新词和到期复习共用的可选提示，使用「校园与项目协作」的原有例句。
 
@@ -167,7 +179,7 @@ docs/                     # 产品、设计、架构与开发说明
 
 Android 16 模拟器已走完 `deadline` 的展开、收起、揭晓和作答，用 `postpone` 验证直接揭晓、窄屏深色大字号及键盘焦点，用 `schedule` 验证次日复习。已核对 APK 内 24 条例句均包含完整目标词，原词书内容与 `alpha.5` 一致。调试构建、5 项 JVM 测试和 9 项设备测试通过。Lint 为 0 错误，保留一条已有的 `DataExtractionRules` 警告。
 
-## 词书试点验收与代码跟读
+### 词书试点验收与代码跟读
 
 本次范围为内置一本可离线学习的主题词书，复用现有选书、当日计划、复习和词本。Room 保持 schema 2。词书内容版本独立记录为 1。
 
@@ -180,7 +192,7 @@ Android 16 模拟器已走完 `deadline` 的展开、收起、揭晓和作答，
 
 本次在 Android 16 模拟器上实测飞行模式背词、中英语言下的卡片、重启续学和旧版同签名覆盖安装。选书面板通过浅色与 320dp 深色大字（200%）检查，选中、禁用、软键盘关闭和实体键盘焦点返回均已验证。设备测试经 AndroidJUnitRunner 执行 9 项，覆盖 Room 1 → 2 迁移、新书入库、取消在学后到期复习等路径。另通过 4 项 JVM 测试。调试构建成功，Lint 为 0 错误，保留一条已有的 `DataExtractionRules` 警告。
 
-## 阶段 2 验收与代码跟读
+### 阶段 2 验收与代码跟读
 
 1. 在阶段 1 调试版选好词书，开始学习并把一个词评为「忘记」。记下今日进度和下一个词，直接覆盖安装同一签名的阶段 2 APK。打开「今日」继续学习，再到「词本」核对「错词」和「已学」。
 2. 新建两个词本，通过「添加或移除单词」搜索并加入多个词。在单词详情中收藏一个词，并把它同时加入两个词本。重开应用，检查收藏、归属和数量。
@@ -189,7 +201,7 @@ Android 16 模拟器已走完 `deadline` 的展开、收起、揭晓和作答，
 
 从 `ui/library/LibraryScreen.kt` 的删除确认跟到 `data/local/study/LibraryRepository.kt` 的 `deleteNotebook`。Room 删除词本时会通过外键清除该词本的成员关系。复习队列读的是 `review_states`，因此删本后仍能复习。名称规则在 `domain/library/NotebookRules.kt`，四个分类的查询在 `LibraryDao.kt`。
 
-## 阶段 1 验收与代码跟读
+### 阶段 1 验收与代码跟读
 
 1. 在「今日」多选两本测试词书，把每日新词目标改为 3，再开始学习。应依次看到 notice、route、steady。释义和例句在点击「查看释义」后出现。
 2. 评完第一个词后强制停止并重开。今日应显示已学 1 / 3，继续学习应从 route 开始。完成计划后再重开，首页仍应显示今日计划已完成。
@@ -200,7 +212,7 @@ Android 16 模拟器已走完 `deadline` 的展开、收起、揭晓和作答，
 
 从 `MainActivity.kt` 跟到 `ui/learning/StudyViewModel.kt` 查看今日与练习的状态管理。计划生成和作答事务在 `data/local/study/StudyRepository.kt`，分配和间隔规则在 `domain/StudyRules.kt`。
 
-## 阶段 0 调试版验收记录
+### 阶段 0 调试版验收记录
 
 1. 安装调试 APK。打开「选择词书」，确认未选中时「完成」禁用，且「阅读词汇」不可选。选中一项后完成，首页应显示选中的词书。再选另一项后取消，首页应保留原选择。
 2. 在面板内搜索「日常」，再搜索不存在的内容，检查匹配结果和空态。展开软键盘后按系统返回，第一次隐藏键盘，第二次关闭面板。接入实体键盘后可用方向键或 Home/End 移动选项焦点，用 Enter 或 Space 试选，用 Escape 关闭并检查焦点回到入口。
