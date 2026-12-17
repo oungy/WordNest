@@ -6,6 +6,7 @@ import androidx.room.Dao
 import androidx.room.Embedded
 import androidx.room.Database
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -21,6 +22,9 @@ import androidx.room.Upsert
         DailyPlan::class,
         DailyPlanPack::class,
         DailyPlanWord::class,
+        DailyPlanSource::class,
+        DailyPlanTurn::class,
+        DailyGoalNotice::class,
         LearningEvent::class,
         ReviewState::class,
         Notebook::class,
@@ -32,8 +36,12 @@ import androidx.room.Upsert
         Article::class,
         ArticleWord::class,
     ],
-    version = 3,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    version = 4,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3),
+        AutoMigration(from = 3, to = 4),
+    ],
 )
 internal abstract class StudyDatabase : RoomDatabase() {
     abstract fun studyDao(): StudyDao
@@ -147,11 +155,13 @@ internal interface StudyDao {
         SELECT entry.wordId FROM study_pack_words AS entry
         WHERE entry.packId = :packId
           AND NOT EXISTS (SELECT 1 FROM review_states AS review WHERE review.wordId = entry.wordId)
+          AND NOT EXISTS (SELECT 1 FROM daily_plan_words AS queued
+                          WHERE queued.day = :day AND queued.wordId = entry.wordId)
         ORDER BY entry.position
         LIMIT :limit
         """,
     )
-    suspend fun unlearnedPackWords(packId: String, limit: Int): List<String>
+    suspend fun unlearnedPackWords(packId: String, limit: Int, day: Long): List<String>
 
     @Query("SELECT * FROM daily_plans WHERE day = :day")
     suspend fun plan(day: Long): DailyPlan?
@@ -177,6 +187,38 @@ internal interface StudyDao {
 
     @Insert
     suspend fun insertPlanWords(planWords: List<DailyPlanWord>)
+
+    @Insert
+    suspend fun insertSources(sources: List<DailyPlanSource>)
+
+    @Query("SELECT * FROM daily_plan_sources WHERE day = :day AND wordId = :id")
+    suspend fun source(day: Long, id: String): DailyPlanSource?
+
+    @Query("SELECT EXISTS(SELECT 1 FROM daily_plan_sources WHERE day = :day)")
+    suspend fun hasSources(day: Long): Boolean
+
+    @Query("SELECT COALESCE(MAX(position), -1) + 1 FROM daily_plan_words WHERE day = :day")
+    suspend fun nextPlanPosition(day: Long): Int
+
+    @Query("SELECT packId FROM daily_plan_turns WHERE day = :day")
+    suspend fun lastBook(day: Long): String?
+
+    @Upsert
+    suspend fun saveTurn(turn: DailyPlanTurn)
+
+    // Only needed once when resuming a 1.0.0 plan without per-word sources.
+    @Query("""
+        SELECT queued.wordId FROM daily_plan_words queued
+        JOIN study_pack_words member ON member.wordId = queued.wordId AND member.packId = :packId
+        WHERE queued.day = :day ORDER BY member.position
+    """)
+    suspend fun legacyCandidates(day: Long, packId: String): List<String>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun markGoalReached(notice: DailyGoalNotice): Long
+
+    @Query("SELECT COUNT(*) FROM learning_events WHERE day = :day AND mode = 'New'")
+    suspend fun newCount(day: Long): Int
 
     @Query(
         """

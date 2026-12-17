@@ -3,6 +3,7 @@ package io.github.oungy.wordnest.data.local.study
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.oungy.wordnest.domain.Rating
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -26,7 +27,7 @@ class LibraryMigrationTest {
     @Test
     fun versionOneUpgradesWithItsPendingPlanReviewAndMistakeIntact() = runBlocking {
         val today = LocalDate.ofEpochDay(100)
-        createVersionOneDatabase()
+        createLegacyDatabase(1)
         val database = StudyDatabase.open(context, name)
         try {
             val study = StudyRepository(database, context.assets)
@@ -53,8 +54,30 @@ class LibraryMigrationTest {
         }
     }
 
-    private fun createVersionOneDatabase() {
-        val path = "${StudyDatabase::class.java.name}/1.json"
+    @Test
+    fun versionThreeAppliesAnEditedGoalAndCompletesTheOldQueueBeforeAnotherBook() = runBlocking {
+        val day = LocalDate.ofEpochDay(100)
+        createLegacyDatabase(3)
+        val database = StudyDatabase.open(context, name)
+        try {
+            val study = StudyRepository(database, context.assets) { day }
+            val resumed = study.dashboard(day)
+            assertEquals(3, resumed.plan?.goal)
+            assertEquals(1, resumed.newCompleted)
+            assertEquals("w2", resumed.nextNewWord?.id)
+            assertEquals(listOf("foundations"), resumed.pendingPackIds)
+            study.selectPacks(setOf("campus-and-projects"))
+            val answer = study.rate(day, StudyMode.New, "w2", Rating.Remembered)
+            assertEquals("schedule-noun", answer.dashboard.nextNewWord?.id)
+            assertTrue(study.rate(day, StudyMode.New, "schedule-noun", Rating.Unsure).offerBreak)
+            assertEquals("w1", study.dashboard(day.plusDays(1)).nextDueWord?.id)
+        } finally {
+            database.close()
+        }
+    }
+
+    private fun createLegacyDatabase(version: Int) {
+        val path = "${StudyDatabase::class.java.name}/$version.json"
         val schema = instrumentation.context.assets.open(path).bufferedReader().use {
             JSONObject(it.readText()).getJSONObject("database")
         }
@@ -71,8 +94,8 @@ class LibraryMigrationTest {
             }
             val setup = schema.getJSONArray("setupQueries")
             for (i in 0 until setup.length()) db.execSQL(setup.getString(i))
-            db.execSQL("INSERT INTO study_words VALUES ('w1','one','n.','one','一','One.','一。'), ('w2','two','n.','two','二','Two.','二。')")
-            db.execSQL("INSERT INTO study_packs VALUES ('foundations',0,1)")
+            db.execSQL("INSERT INTO study_words(id,spelling,partOfSpeech,definition,chineseDefinition,example,chineseExample) VALUES ('w1','one','n.','one','一','One.','一。'), ('w2','two','n.','two','二','Two.','二。')")
+            db.execSQL("INSERT INTO study_packs(id,position,contentVersion) VALUES ('foundations',0,1)")
             db.execSQL("INSERT INTO study_pack_words VALUES ('foundations','w1',0), ('foundations','w2',1)")
             db.execSQL("INSERT INTO selected_study_packs VALUES ('foundations')")
             db.execSQL("INSERT INTO study_preferences VALUES (0,2)")
@@ -81,7 +104,8 @@ class LibraryMigrationTest {
             db.execSQL("INSERT INTO daily_plan_words VALUES (100,'w1',0), (100,'w2',1)")
             db.execSQL("INSERT INTO learning_events VALUES (100,'New','w1','Forgot',1)")
             db.execSQL("INSERT INTO review_states VALUES ('w1',101,1,1)")
-            db.version = 1
+            if (version == 3) db.execSQL("UPDATE study_preferences SET dailyLimit=3")
+            db.version = version
         }
     }
 }

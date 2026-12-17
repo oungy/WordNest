@@ -77,6 +77,37 @@ internal data class DailyPlanPack(val day: Long, val packId: String, val positio
 )
 internal data class DailyPlanWord(val day: Long, val wordId: String, val position: Int)
 
+// A book update can drop a word from its contents. Keep the book and plan references
+// independently so that such an update cannot invalidate a card already in the queue.
+@Entity(
+    tableName = "daily_plan_sources",
+    primaryKeys = ["day", "wordId"],
+    foreignKeys = [
+        ForeignKey(entity = DailyPlanWord::class, parentColumns = ["day", "wordId"], childColumns = ["day", "wordId"]),
+        ForeignKey(entity = StudyPack::class, parentColumns = ["id"], childColumns = ["packId"]),
+    ],
+    indices = [Index("packId")],
+)
+internal data class DailyPlanSource(val day: Long, val wordId: String, val packId: String, val extra: Boolean)
+
+// Replacing the selection resets rotation without changing any saved cards.
+@Entity(
+    tableName = "daily_plan_turns",
+    foreignKeys = [
+        ForeignKey(entity = DailyPlan::class, parentColumns = ["day"], childColumns = ["day"]),
+        ForeignKey(
+            entity = SelectedStudyPack::class, parentColumns = ["packId"], childColumns = ["packId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("packId")],
+)
+internal data class DailyPlanTurn(@PrimaryKey val day: Long, val packId: String)
+
+// Device-local, independent of exporting or restoring a learning record.
+@Entity(tableName = "daily_goal_notices")
+internal data class DailyGoalNotice(@PrimaryKey val day: Long)
+
 @Entity(
     tableName = "learning_events",
     primaryKeys = ["day", "mode", "wordId"],

@@ -54,7 +54,7 @@ class LibraryRepositoryTest {
 
     @Test
     fun changingMembershipAndDeletingNotebookPreserveOtherOwnersAndHistory() = runBlocking {
-        val study = StudyRepository(database, context.assets)
+        val study = StudyRepository(database, context.assets) { today }
         study.selectPacks(setOf("foundations"))
         val word = study.ensurePlan(today).nextNewWord!!.id
         study.rate(today, StudyMode.New, word, Rating.Forgot)
@@ -95,11 +95,12 @@ class LibraryRepositoryTest {
 
     @Test
     fun successfulReviewsClearCurrentPracticeButKeepTheMistakeRecord() = runBlocking {
-        val study = StudyRepository(database, context.assets)
+        var date = today
+        val study = StudyRepository(database, context.assets) { date }
         study.selectPacks(setOf("foundations"))
         val id = study.ensurePlan(today).nextNewWord!!.id
         study.rate(today, StudyMode.New, id, Rating.Forgot)
-        var date = today.plusDays(1)
+        date = today.plusDays(1)
         for (interval in listOf(3, 6, 12, 24)) {
             assertTrue(study.rate(date, StudyMode.Review, id, Rating.Remembered).accepted)
             val entry = library.snapshot().words.single { it.word.id == id }

@@ -21,18 +21,30 @@ internal fun planBookOrder(selected: List<String>, previous: List<String>, activ
     return if (lead <= 0) order else order.drop(lead) + order.take(lead)
 }
 
-internal fun selectNewWords(books: List<List<String>>, limit: Int): List<String> {
+internal data class WordChoice(val wordId: String, val bookIndex: Int)
+
+internal fun selectNewWords(books: List<List<String>>, limit: Int): List<WordChoice> {
     val queues = books.map { it.iterator() }
-    val selected = linkedSetOf<String>()
+    val seen = mutableSetOf<String>()
+    val selected = mutableListOf<WordChoice>()
     while (selected.size < limit) {
         val beforeRound = selected.size
-        for (queue in queues) {
+        for ((index, queue) in queues.withIndex()) {
             while (queue.hasNext()) {
-                if (selected.add(queue.next())) break
+                val id = queue.next()
+                if (seen.add(id)) {
+                    selected.add(WordChoice(id, index))
+                    break
+                }
             }
             if (selected.size == limit) break
         }
         if (selected.size == beforeRound) break
     }
-    return selected.toList()
+    return selected
+}
+
+internal fun afterBook(order: List<String>, last: String?): List<String> {
+    val next = order.indexOf(last) + 1
+    return if (next == 0 || next == order.size) order else order.drop(next) + order.take(next)
 }

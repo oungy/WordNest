@@ -4,17 +4,32 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class StudyRulesTest {
+    private fun wordIds(books: List<List<String>>, limit: Int) =
+        selectNewWords(books, limit).map { it.wordId }
+
+    @Test
+    fun rotationFollowsTheActualSourceWhenABookEmptiesOrSharesAnEntry() {
+        val chosen = selectNewWords(listOf(listOf("a"), listOf("a", "b", "d"), listOf("c", "e")), 4)
+        assertEquals(listOf("a", "b", "c", "d"), chosen.map { it.wordId })
+        assertEquals(listOf(0, 1, 2, 1), chosen.map { it.bookIndex })
+        val order = listOf("first", "second", "third")
+        assertEquals(listOf("third", "first", "second"), afterBook(order, "second"))
+        assertEquals(order, afterBook(order, null))
+        assertEquals(order, afterBook(order, "third"))
+        assertEquals(order, afterBook(order, "old"))
+    }
+
     @Test
     fun roundRobinSkipsSharedWordsAndUsesOtherBooksWhenOneRunsOut() {
         val books = listOf(listOf("shared", "first"), listOf("shared", "second", "third", "fourth"))
-        assertEquals(listOf("shared", "second", "first", "third"), selectNewWords(books, 4))
-        assertEquals(listOf("shared", "second", "first", "third", "fourth"), selectNewWords(books, 20))
+        assertEquals(listOf("shared", "second", "first", "third"), wordIds(books, 4))
+        assertEquals(listOf("shared", "second", "first", "third", "fourth"), wordIds(books, 20))
     }
 
     @Test
     fun singleBookKeepsContentOrderAndEmptySelectionProducesNoWords() {
-        assertEquals(listOf("book-noun", "book-verb"), selectNewWords(listOf(listOf("book-noun", "book-verb")), 2))
-        assertEquals(emptyList<String>(), selectNewWords(emptyList(), 5))
+        assertEquals(listOf("book-noun", "book-verb"), wordIds(listOf(listOf("book-noun", "book-verb")), 2))
+        assertEquals(emptyList<String>(), wordIds(emptyList(), 5))
     }
 
     @Test

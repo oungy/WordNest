@@ -40,7 +40,7 @@ private class Table(val name: String, fields: String) {
     val placeholders = columns.joinToString(",") { "?" }
 }
 
-private val schema = listOf(
+private val versionOne = listOf(
     Table("study_words", "id spelling partOfSpeech definition chineseDefinition example chineseExample uk us phrases tip reference"),
     Table("study_packs", "id +position +contentVersion title"),
     Table("study_pack_words", "packId wordId +position"),
@@ -59,8 +59,14 @@ private val schema = listOf(
     Table("article_words", "articleId wordId +position +covered"),
 )
 
+// The local daily_goal_notices table intentionally stays on the device.
+private val schema = versionOne + listOf(
+    Table("daily_plan_sources", "+day wordId packId +extra"),
+    Table("daily_plan_turns", "+day packId"),
+)
+
 private const val MaxBytes = 64L * 1024 * 1024
-private const val FormatVersion = 1
+private const val FormatVersion = 2L
 
 private class Checksum {
     private val hash = MessageDigest.getInstance("SHA-256")
@@ -84,7 +90,7 @@ internal class BackupRepository(private val db: StudyDatabase) {
                 sum.add(created)
                 JsonWriter(temp.bufferedWriter()).use { json ->
                     json.beginObject().name("format").value("WordNest")
-                        .name("version").value(FormatVersion.toLong()).name("created").value(created)
+                        .name("version").value(FormatVersion).name("created").value(created)
                         .name("tables").beginObject()
                     for (table in schema) {
                         sum.add(table.name)
@@ -172,13 +178,17 @@ internal class BackupRepository(private val db: StudyDatabase) {
             name("format")
             require(text() == "WordNest")
             name("version")
-            if (number() != FormatVersion.toLong()) throw IncompatibleBackup()
+            val tables = when (number()) {
+                1L -> versionOne
+                FormatVersion -> schema
+                else -> throw IncompatibleBackup()
+            }
             name("created")
             val created = number()
             sum.add(created)
             name("tables")
             reader.beginObject()
-            for (table in schema) {
+            for (table in tables) {
                 name(table.name)
                 sum.add(table.name)
                 reader.beginArray()
@@ -236,6 +246,8 @@ internal class BackupRepository(private val db: StudyDatabase) {
             "study_preferences" -> require(int(0) == 0 && int(1) in DailyLimits)
             "daily_plans" -> require(int(1) in DailyLimits)
             "daily_plan_packs", "daily_plan_words", "study_pack_words" -> require(int(2) >= 0)
+            "daily_plan_sources" -> require(str(1).isNotBlank() && str(2).isNotBlank() && int(3) in 0..1)
+            "daily_plan_turns" -> require(str(1).isNotBlank())
             "learning_events" -> {
                 StudyMode.valueOf(str(1))
                 Rating.valueOf(str(3))

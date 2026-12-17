@@ -4,6 +4,7 @@ import android.content.res.AssetManager
 import androidx.room.withTransaction
 import io.github.oungy.wordnest.domain.Rating
 import io.github.oungy.wordnest.domain.ReviewRuleVersion
+import io.github.oungy.wordnest.domain.afterBook
 import io.github.oungy.wordnest.domain.reviewInterval
 import io.github.oungy.wordnest.domain.selectNewWords
 import io.github.oungy.wordnest.domain.planBookOrder
@@ -22,6 +23,7 @@ internal data class StudyDashboard(
     val dailyLimit: Int,
     val plan: DailyPlan?,
     val planPackIds: List<String>,
+    val pendingPackIds: List<String>,
     val newTotal: Int,
     val newCompleted: Int,
     val nextNewWord: StudyWord?,
@@ -31,11 +33,22 @@ internal data class StudyDashboard(
     val todayIds: Set<String>,
 ) {
     val nextDueWord: StudyWord? get() = nextDueCard?.word
+    val pendingCount: Int get() = newTotal - newCompleted
+    val canLearn: Boolean get() = nextNewWord != null ||
+        packs.any { it.id in selectedPackIds && it.learned < it.total }
 }
 
-internal data class StudyAnswer(val accepted: Boolean, val dashboard: StudyDashboard)
+internal data class StudyAnswer(
+    val accepted: Boolean,
+    val dashboard: StudyDashboard,
+    val offerBreak: Boolean = false,
+)
 
-internal class StudyRepository(private val database: StudyDatabase, private val assets: AssetManager) {
+internal class StudyRepository(
+    private val database: StudyDatabase,
+    private val assets: AssetManager,
+    private val currentDay: () -> LocalDate = LocalDate::now,
+) {
     private val dao = database.studyDao()
 
     suspend fun dashboard(day: LocalDate): StudyDashboard = database.withTransaction {
@@ -47,6 +60,7 @@ internal class StudyRepository(private val database: StudyDatabase, private val 
         dao.ensureBundledCatalog(assets)
         for (id in packIds) dao.installLevel(assets, id)
         require(packIds.all { dao.hasPack(it) })
+        if (dao.selectedPackIds().toSet() == packIds) return@withTransaction
         dao.clearPackSelection()
         dao.insertSelection(packIds.map(::SelectedStudyPack))
     }
@@ -57,64 +71,115 @@ internal class StudyRepository(private val database: StudyDatabase, private val 
         require(dao.hasPack(id))
     }
 
-    suspend fun setDailyLimit(limit: Int, day: LocalDate = LocalDate.now()) = database.withTransaction {
+    suspend fun setDailyLimit(limit: Int) = database.withTransaction {
         require(limit in DailyLimits)
+        val date = currentDay().toEpochDay()
+        val previous = goal()
         dao.savePreferences(StudyPreferences(dailyLimit = limit))
-        dao.updateGoal(day.toEpochDay(), limit)
+        dao.updateGoal(date, limit)
+        // Editing the goal is not an answer. Neither a lower goal nor a previously
+        // completed day restored on this device should cause a later repeat prompt.
+        if (dao.newCount(date) >= minOf(previous, limit)) dao.markGoalReached(DailyGoalNotice(date))
     }
 
     suspend fun ensurePlan(day: LocalDate): StudyDashboard = database.withTransaction {
         dao.ensureBundledCatalog(assets)
+        val actual = currentDay()
+        if (day != actual) return@withTransaction readDashboard(actual)
         val date = day.toEpochDay()
-        if (dao.plan(date) == null) {
-            val selected = dao.selectedPackIds()
-            val goal = dao.dailyLimit() ?: DefaultDailyLimit
-            val candidates = selected.associateWith { dao.unlearnedPackWords(it, goal) }
-            val previous = if (selected.size > 1) dao.previousPlanPackIds(date) else emptyList()
-            val order = planBookOrder(selected, previous, candidates.filterValues { it.isNotEmpty() }.keys)
-            val words = selectNewWords(order.map { candidates.getValue(it) }, goal)
-            if (words.isNotEmpty()) {
-                dao.insertPlan(DailyPlan(date, goal))
-                dao.insertPlanPacks(order.mapIndexed { position, id -> DailyPlanPack(date, id, position) })
-                dao.insertPlanWords(words.mapIndexed { position, id -> DailyPlanWord(date, id, position) })
-            }
-        }
+        if (dao.plan(date) == null) createPlan(date) else continueIfEmpty(date)
         readDashboard(day)
+    }
+
+    private suspend fun createPlan(date: Long) {
+        val selected = dao.selectedPackIds()
+        val goal = goal()
+        val candidates = selected.associateWith { dao.unlearnedPackWords(it, goal, date) }
+        val previous = if (selected.size > 1) dao.previousPlanPackIds(date) else emptyList()
+        val order = planBookOrder(selected, previous, candidates.filterValues { it.isNotEmpty() }.keys)
+        val words = selectNewWords(order.map { candidates.getValue(it) }, goal)
+        if (words.isEmpty()) return
+        dao.insertPlan(DailyPlan(date, goal))
+        dao.insertPlanPacks(order.mapIndexed { position, id -> DailyPlanPack(date, id, position) })
+        dao.insertPlanWords(words.mapIndexed { position, word -> DailyPlanWord(date, word.wordId, position) })
+        dao.insertSources(words.map { DailyPlanSource(date, it.wordId, order[it.bookIndex], extra = false) })
+        dao.saveTurn(DailyPlanTurn(date, order[words.last().bookIndex]))
+    }
+
+    private suspend fun continueIfEmpty(date: Long) {
+        if (dao.nextNewWord(date) != null) return
+        val selected = dao.selectedPackIds()
+        if (selected.isEmpty()) return
+        val last = dao.lastBook(date) ?: legacyLastBook(date, selected)
+        for (packId in afterBook(selected, last)) {
+            val id = dao.unlearnedPackWords(packId, 1, date).firstOrNull() ?: continue
+            dao.insertPlanWords(listOf(DailyPlanWord(date, id, dao.nextPlanPosition(date))))
+            dao.insertSources(listOf(DailyPlanSource(date, id, packId, extra = true)))
+            dao.saveTurn(DailyPlanTurn(date, packId))
+            return
+        }
+    }
+
+    private suspend fun legacyLastBook(date: Long, selected: List<String>): String? {
+        if (selected.size == 1 || dao.hasSources(date)) return null
+        val order = dao.planPackIds(date)
+        if (order.toSet() != selected.toSet()) return null
+        val books = order.map { dao.legacyCandidates(date, it) }
+        val last = selectNewWords(books, DailyLimits.last).lastOrNull() ?: return null
+        return order[last.bookIndex]
     }
 
     suspend fun rate(day: LocalDate, mode: StudyMode, wordId: String, rating: Rating): StudyAnswer =
         database.withTransaction {
+            val actual = currentDay()
+            if (day != actual) return@withTransaction StudyAnswer(false, readDashboard(actual))
             val date = day.toEpochDay()
             val due = if (mode == StudyMode.Review) dao.nextDueCard(date) else null
             val expectedWord = if (mode == StudyMode.New) dao.nextNewWord(date) else due?.word
-            val accepted = expectedWord?.id == wordId
-            if (accepted) {
-                val interval = reviewInterval(rating, due?.intervalDays)
-                dao.insertEvent(LearningEvent(date, mode.name, wordId, rating.name, Instant.now().toEpochMilli()))
-                dao.saveReviewState(ReviewState(wordId, date + interval, interval, ReviewRuleVersion))
-            }
-            StudyAnswer(accepted, readDashboard(day))
+            if (expectedWord?.id != wordId) return@withTransaction StudyAnswer(false, readDashboard(day))
+
+            val interval = reviewInterval(rating, due?.intervalDays)
+            dao.insertEvent(LearningEvent(date, mode.name, wordId, rating.name, Instant.now().toEpochMilli()))
+            dao.saveReviewState(ReviewState(wordId, date + interval, interval, ReviewRuleVersion))
+
+            val reached = mode == StudyMode.New && dao.newCount(date) == goal() &&
+                dao.markGoalReached(DailyGoalNotice(date)) != -1L
+            if (mode == StudyMode.New && !reached) continueIfEmpty(date)
+            val dashboard = readDashboard(day)
+            StudyAnswer(true, dashboard, offerBreak = reached && dashboard.canLearn)
         }
 
-    private suspend fun availableWords(selected: List<String>, limit: Int): List<String> =
-        selectNewWords(selected.map { dao.unlearnedPackWords(it, limit) }, limit)
+    private suspend fun goal(): Int = dao.dailyLimit() ?: DefaultDailyLimit
 
     private suspend fun readDashboard(day: LocalDate): StudyDashboard {
         val date = day.toEpochDay()
         val selected = dao.selectedPackIds()
-        val goal = dao.dailyLimit() ?: DefaultDailyLimit
-        val plan = dao.plan(date)
-        val progress = if (plan != null) dao.planProgress(date) else PlanProgress(availableWords(selected, goal).size, 0)
+        val goal = goal()
+        val stored = dao.plan(date)
+        val progress = if (stored != null) dao.planProgress(date) else PlanProgress(0, 0)
+        // 1.0.0 could save a new preference while today's plan kept its old goal.
+        val plan = if (stored != null && stored.goal != goal && day == currentDay()) {
+            dao.updateGoal(date, goal)
+            stored.copy(goal = goal)
+        } else stored
+        val original = if (plan == null) emptyList() else dao.planPackIds(date)
+        val next = if (progress.pending > 0) dao.nextNewWord(date) else null
+        val extra = next?.let { dao.source(date, it.id) }?.takeIf { it.extra }
         return StudyDashboard(
             day = day,
             packs = dao.packProgress(),
             selectedPackIds = selected,
             dailyLimit = goal,
             plan = plan,
-            planPackIds = if (plan == null) emptyList() else dao.planPackIds(date),
+            planPackIds = original,
+            pendingPackIds = when {
+                next == null -> emptyList()
+                extra != null -> listOf(extra.packId)
+                else -> original
+            },
             newTotal = progress.completed + progress.pending,
             newCompleted = progress.completed,
-            nextNewWord = if (plan != null && progress.pending > 0) dao.nextNewWord(date) else null,
+            nextNewWord = next,
             nextDueCard = dao.nextDueCard(date),
             dueCount = dao.dueCount(date),
             activity = dao.activity(date - 6, date),

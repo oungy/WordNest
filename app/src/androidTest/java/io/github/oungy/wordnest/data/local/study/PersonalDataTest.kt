@@ -21,11 +21,12 @@ class PersonalDataTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val name = "self-use-test.db"
     private val db = StudyDatabase.open(context, name)
-    private val study = StudyRepository(db, context.assets)
+    private val day = LocalDate.of(2026, 12, 17)
+    private var clockDay = day
+    private val study = StudyRepository(db, context.assets) { clockDay }
     private val books = WordPackImporter(db, context.assets)
     private val library = LibraryRepository(db, context.assets)
     private val dao = db.journal()
-    private val day = LocalDate.of(2026, 12, 17)
     private val file = File(context.cacheDir, "restore-test.tmp")
 
     @After fun close() {
@@ -128,6 +129,7 @@ class PersonalDataTest {
         assertNull(today.nextNewWord)
         study.selectPacks(emptySet())
         val tomorrow = day.plusDays(1)
+        clockDay = tomorrow
         var reviewing = study.dashboard(tomorrow)
         assertEquals(6, reviewing.dueCount)
         for (id in learned.sorted()) {
@@ -167,6 +169,50 @@ class PersonalDataTest {
         assertEquals(ImportProblem.Older, (runCatching { books.install(original) }.exceptionOrNull() as PackException).issue)
     }
 
+    @Test fun versionOneBackupResumesOldGoalEditAndRotatesAtTheEndOfThePlan() = runBlocking {
+        val backups = BackupRepository(db)
+        val fixture = InstrumentationRegistry.getInstrumentation().context.assets.open("backup-1-study.json")
+        val preview = backups.preview(fixture, file)
+        backups.restore(file, preview)
+        clockDay = LocalDate.ofEpochDay(100)
+        val data = study.dashboard(clockDay)
+        assertEquals(1, data.newCompleted)
+        assertEquals(3, data.plan?.goal)
+        assertTrue(db.libraryDao().isSaved("a").first())
+        assertEquals("b", study.ensurePlan(clockDay).nextNewWord?.id)
+        assertEquals("a", study.dashboard(clockDay.plusDays(1)).nextDueWord?.id)
+    }
+
+    @Test fun backupKeepsAnExtraCardAndItsRotationButDoesNotExportTheBreakFlag() = runBlocking {
+        study.selectPacks(setOf("foundations", "everyday", CampusPackId))
+        study.setDailyLimit(1)
+        val id = study.ensurePlan(day).nextNewWord!!.id
+        assertTrue(study.rate(day, StudyMode.New, id, Rating.Unsure).offerBreak)
+        assertEquals("route-noun", study.ensurePlan(day).nextNewWord?.id)
+        val backup = BackupRepository(db)
+        val output = ByteArrayOutputStream()
+        backup.export(file) { output }
+        assertFalse(output.toString("UTF-8").contains("daily_goal_notices"))
+        val preview = backup.preview(output.toByteArray().inputStream(), file)
+        val otherName = "clean-extra.db"
+        context.deleteDatabase(otherName)
+        val other = StudyDatabase.open(context, otherName)
+        try {
+            BackupRepository(other).restore(file, preview)
+            val restored = StudyRepository(other, context.assets) { day }
+            val data = restored.dashboard(day)
+            assertEquals("route-noun", data.nextNewWord?.id)
+            assertEquals(listOf("everyday"), data.pendingPackIds)
+            restored.setDailyLimit(2)
+            val answer = restored.rate(day, StudyMode.New, "route-noun", Rating.Unsure)
+            assertFalse(answer.offerBreak)
+            assertEquals("schedule-noun", answer.dashboard.nextNewWord?.id)
+        } finally {
+            other.close()
+            context.deleteDatabase(otherName)
+        }
+    }
+
     @Test fun backupRoundTripAndRollbackEvenAfterClearingTables() = runBlocking {
         study.selectPacks(setOf(CampusPackId))
         val word = study.ensurePlan(day).nextNewWord!!
@@ -195,7 +241,7 @@ class PersonalDataTest {
         assertTrue(runCatching { repo.restore(file, preview) }.isFailure)
         assertEquals(original, library.snapshot())
         assertTrue(runCatching {
-            repo.preview(raw.replace("\"version\":1", "\"version\":9").byteInputStream(), file)
+            repo.preview(raw.replace("\"version\":2", "\"version\":9").byteInputStream(), file)
         }.exceptionOrNull() is IncompatibleBackup)
         assertTrue(runCatching { repo.preview(raw.dropLast(20).byteInputStream(), file) }.isFailure)
         file.writeText(raw)

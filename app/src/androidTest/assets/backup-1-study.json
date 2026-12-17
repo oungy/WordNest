@@ -1,0 +1,61 @@
+{
+  "format": "WordNest",
+  "version": 1,
+  "created": 123,
+  "tables": {
+    "study_words": [
+      ["a","a","n.","a","a","","","","","","",""],
+      ["b","b","n.","b","b","","","","","","",""],
+      ["c","c","n.","c","c","","","","","","",""],
+      ["d","d","n.","d","d","","","","","","",""]
+    ],
+    "study_packs": [
+      ["one",0,1,"First"],
+      ["two",1,1,"Second"]
+    ],
+    "study_pack_words": [
+      ["one","a",0],
+      ["one","c",1],
+      ["two","b",0],
+      ["two","d",1]
+    ],
+    "selected_study_packs": [
+      [
+        "one"
+      ],
+      [
+        "two"
+      ]
+    ],
+    "study_preferences": [
+      [0,3]
+    ],
+    "daily_plans": [
+      [100,1]
+    ],
+    "daily_plan_packs": [
+      [100,"one",0],
+      [100,"two",1]
+    ],
+    "daily_plan_words": [
+      [100,"a",0]
+    ],
+    "learning_events": [
+      [100,"New","a","Forgot",123]
+    ],
+    "review_states": [
+      ["a",101,1,1]
+    ],
+    "notebooks": [],
+    "notebook_words": [],
+    "saved_words": [
+      [
+        "a"
+      ]
+    ],
+    "word_notes": [],
+    "articles": [],
+    "article_words": []
+  },
+  "sha256": "8cf8b2b9ca6984bb0bb67ef471c1f6751e8bcc1fd6c88f8a0a23df3499bb8099"
+}
