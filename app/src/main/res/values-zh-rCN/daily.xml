@@ -39,6 +39,7 @@
     <string name="try_another">再练一次</string>
     <string name="source_today">今日词汇</string>
     <string name="empty_source">这里还没有匹配的词，试试切换范围或搜索。</string>
+    <string name="empty_word_library">词库还是空的。选一本在学词书就能继续选词，也可以去「词本」导入词表或查词收藏。</string>
     <string name="new_target">选择目标词</string>
     <string name="edit_selection">修改选词</string>
     <string name="remove">删除</string>

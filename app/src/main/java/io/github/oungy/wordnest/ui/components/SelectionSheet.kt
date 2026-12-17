@@ -129,7 +129,11 @@ internal fun SelectionSheet(
 internal fun selectionSaver(ids: List<String>) = remember(ids) {
     val signature = ids.hashCode()
     Saver<Set<String>, IntArray>(
-        save = { chosen -> (listOf(signature) + ids.indices.filter { ids[it] in chosen }).toIntArray() },
+        save = { chosen ->
+            // New books are installed in the draft's iteration order, including after rotation.
+            val positions = ids.withIndex().associate { it.value to it.index }
+            (listOf(signature) + chosen.mapNotNull(positions::get)).toIntArray()
+        },
         restore = { encoded ->
             if (encoded.firstOrNull() != signature) null
             else encoded.drop(1).mapNotNull { ids.getOrNull(it) }.toSet()

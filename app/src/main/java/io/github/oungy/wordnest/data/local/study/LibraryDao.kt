@@ -71,6 +71,9 @@ internal interface LibraryDao {
     @Query("SELECT * FROM study_words WHERE spelling COLLATE NOCASE IN (:spellings) AND id NOT IN $HiddenWordIds ORDER BY id LIMIT 32")
     suspend fun matches(spellings: List<String>): List<StudyWord>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM study_words WHERE id NOT IN $HiddenWordIds)")
+    suspend fun hasPickableWords(): Boolean
+
     @Query("SELECT * FROM notebooks ORDER BY nameKey, id")
     suspend fun notebooks(): List<Notebook>
 

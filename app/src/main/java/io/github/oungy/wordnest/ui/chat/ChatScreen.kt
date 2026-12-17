@@ -16,7 +16,6 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.time.LocalDate
 import io.github.oungy.wordnest.R
 import io.github.oungy.wordnest.data.local.study.Exchange
 import io.github.oungy.wordnest.domain.chat.wordContext
@@ -147,10 +146,7 @@ internal fun ChatScreen(
                 Modifier.padding(vertical = 7.dp))
         } else Spacer(Modifier.height(8.dp))
     }
-    if (picking) WordPicker(
-        study.database, emptyList(), { picking = false },
-        today = study.state.collectAsStateWithLifecycle().value.dashboard?.day ?: LocalDate.now(),
-    ) {
+    if (picking) WordPicker(study, emptyList(), { picking = false }) {
         tutor.newConversation(wordContext(it), keepDraft = true)
         picking = false
     }

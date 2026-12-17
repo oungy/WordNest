@@ -186,10 +186,12 @@ internal class BackupRepository(private val db: StudyDatabase) {
         empty("SELECT day,wordId FROM learning_events WHERE mode='New' EXCEPT SELECT day,wordId FROM daily_plan_words")
         empty("SELECT id FROM study_packs EXCEPT SELECT packId FROM study_pack_words")
         empty("SELECT id FROM articles WHERE promptVersion <> 0 EXCEPT SELECT articleId FROM article_words")
-        // The retired content was immutable. Personal lists may legitimately have lost
-        // a queued word in a later revision, so do not apply this check to them.
+        // Only a revised personal list can drop a queued member. An archived entry
+        // cannot acquire a new source just because the backup claims it had one.
         empty("""
-            SELECT packId,wordId FROM daily_plan_sources WHERE packId IN $RetiredIds
+            SELECT packId,wordId FROM daily_plan_sources
+            WHERE packId NOT GLOB 'personal-*' OR wordId NOT GLOB 'local-*'
+               OR wordId IN (SELECT wordId FROM study_pack_words WHERE packId IN $RetiredIds)
             EXCEPT SELECT packId,wordId FROM study_pack_words
         """)
         sql.retireBooks()

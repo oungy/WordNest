@@ -23,7 +23,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.time.LocalDate
 import io.github.oungy.wordnest.R
 import io.github.oungy.wordnest.data.local.settings.AppearancePreferences
 import io.github.oungy.wordnest.data.local.study.StudyWord
@@ -202,10 +201,7 @@ private fun Generator(
                 icon = Glyph.Ai)
         }
     }
-    if (choosing) WordPicker(
-        study.database, words, { choosing = false },
-        today = study.state.collectAsStateWithLifecycle().value.dashboard?.day ?: LocalDate.now(),
-    ) {
+    if (choosing) WordPicker(study, words, { choosing = false }) {
         ids = it.map { word -> word.id }
         choosing = false
     }

@@ -17,6 +17,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.oungy.wordnest.MainActivity
+import io.github.oungy.wordnest.data.backup.BackupRepository
 import io.github.oungy.wordnest.data.local.settings.AppearancePreferences
 import io.github.oungy.wordnest.data.local.settings.PreferencesStore
 import io.github.oungy.wordnest.data.local.study.CampusPackId
@@ -48,7 +49,7 @@ class LearningJourneyTest {
         context.deleteDatabase(name)
         val db = StudyDatabase.open(context, name)
         try {
-            runBlocking {
+            if (initialBooks.isNotEmpty()) runBlocking {
                 db.seedFixtures()
                 val date = if (review) LocalDate.now().minusDays(1) else LocalDate.now()
                 val repo = StudyRepository(db, context.assets) { date }
@@ -341,6 +342,67 @@ class LearningJourneyTest {
         assertEquals(1, state.dailyLimit)
         assertEquals(1, state.plan?.goal)
         assertEquals(2, state.pendingCount)
+    }
+
+    @Test fun firstReadingCanChooseABookAndResumePickingWords() = exercise(initialBooks = emptySet()) { db ->
+        // A tall screen also shows the "今日阅读" shortcut, which opens a specific article.
+        waitFor("reading tab") { button("阅读")?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true }
+        clickText("选词与难度")
+        clickText("选择目标词")
+        waitFor("first-use book shortcut") { button("选择词书") != null }
+        clickText("选择词书")
+        clickText("A1 ·")
+        clickText("完成 · 1")
+        waitFor("level installed") { runBlocking { db.studyDao().selectedPackIds() == listOf("atlas-A1") } }
+        clickText("今日词汇")
+        find("这里还没有匹配的词")
+        clickText("全部单词")
+        val first = runBlocking { db.libraryDao().pick("*", "", 0, 1).single() }
+        clickText(first.spelling)
+        clickText("已选 1 / 12")
+        find("修改选词")
+        find(first.spelling)
+    }
+
+    @Test fun firstChatCanCancelBookSelectionWithoutChangingTheLibrary() = exercise(initialBooks = emptySet()) { db ->
+        clickText("问答")
+        clickText("带入单词")
+        clickText("选择词书")
+        clickText("大学")
+        clickText("学习与交流")
+        find("完成 · 1")
+        back()
+        find("词库还是空的")
+        back()
+        find("带入单词")
+        assertTrue(runBlocking { db.studyDao().selectedPackIds() }.isEmpty())
+        assertTrue(runBlocking { StudyRepository(db, context.assets).dashboard(LocalDate.now()).packs }.isEmpty())
+    }
+
+    @Test fun removingTheLastReferenceKeepsTheOldWordOpenForUndo() = exercise { db ->
+        val backup = BackupRepository(db)
+        val file = context.cacheDir.resolve("old-saved-word.tmp")
+        try {
+            runBlocking {
+                val preview = backup.preview(instrumentation.context.assets.open("backup-2-mixed.json"), file)
+                backup.restore(file, preview)
+            }
+        } finally {
+            file.delete()
+        }
+        clickText("词本")
+        clickText("生词")
+        clickText("saved")
+        clickText("取消收藏")
+        waitFor("can save the same archived word again") { node("收藏为生词") != null }
+        clickText("收藏为生词")
+        find("取消收藏")
+        clickText("取消收藏")
+        waitFor("archived detail remains open") { node("收藏为生词") != null }
+        back()
+        find("在单词详情中收藏后")
+        back()
+        find("浏览词书")
     }
 
     @Test fun selectionPersistsAcrossSearchAndCategoriesUntilCancelledOrApplied() = exercise { db ->

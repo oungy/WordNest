@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import io.github.oungy.wordnest.R
 import io.github.oungy.wordnest.data.local.study.StudyDashboard
 import io.github.oungy.wordnest.ui.components.*
+import io.github.oungy.wordnest.ui.learning.StudyError
+import io.github.oungy.wordnest.ui.learning.StudyStatus
 import io.github.oungy.wordnest.ui.theme.ControlShape
 import kotlinx.coroutines.launch
 
@@ -53,6 +55,7 @@ internal fun rememberShelfFilter() = rememberSaveable(saver = listSaver(
 @Composable
 internal fun StudyBookPicker(
     dashboard: StudyDashboard, canConfirm: Boolean, onDismiss: () -> Unit, onConfirm: (Set<String>) -> Unit,
+    error: StudyError? = null,
 ) {
     val books = rememberBooks(dashboard)
     val saver = selectionSaver(books.map { it.id })
@@ -66,6 +69,7 @@ internal fun StudyBookPicker(
             onConfirm(draft.toSet())
         }, Modifier.fillMaxWidth(), enabled = canConfirm && (draft.isNotEmpty() || dashboard.selectedPackIds.isNotEmpty()))
     }) {
+        StudyStatus(error)
         BookCollection(books, filter, scroll, Modifier.weight(1f), draft = draft,
             explainQueue = dashboard.pendingCount > 0) { id ->
             draft = if (id in draft) draft - id else draft + id

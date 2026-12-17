@@ -71,7 +71,7 @@ internal fun ServiceScreen(
     RestoreSheetFocus(removing, removeFocus)
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        PageTitle("DeepSeek", stringResource(R.string.service_endpoint), onBack)
+        PageTitle("DeepSeek", subtitle = stringResource(R.string.service_endpoint), back = onBack)
         if (state.busy) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
             Caption(stringResource(R.string.service_busy))

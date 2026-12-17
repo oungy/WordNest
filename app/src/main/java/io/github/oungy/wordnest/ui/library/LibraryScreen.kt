@@ -78,9 +78,25 @@ internal fun LibraryScreen(
     }
 
     val book = snapshot.notebooks.firstOrNull { it.id == notebookId }
-    val entry = remember(snapshot.words, wordId) {
-        if (wordId == null) null else snapshot.words.firstOrNull { it.word.id == wordId }
+    // The last bookmark can be the only thing keeping an archived word in the
+    // list. Keep the open detail independent of that list so the action is reversible.
+    val openedId = wordId
+    val listed = remember(snapshot.words, openedId) {
+        if (openedId == null) null else snapshot.words.firstOrNull { it.word.id == openedId }
     }
+    val detail by key(openedId) {
+        produceState<StudyWord?>(null) {
+            if (openedId != null) {
+                value = study.database.studyDao().word(openedId)
+                if (value == null && wordId == openedId) {
+                    wordId = null
+                    panel = null
+                    restoreFocus = "back"
+                }
+            }
+        }
+    }
+    val entry = listed?.word ?: detail?.let { IndexWord(it.id, it.spelling, it.definition, it.chineseDefinition) }
     var lookup by rememberSaveable { mutableStateOf<String?>(null) }
     val lookupFocus = remember { FocusRequester() }
     RestoreSheetFocus(lookup != null, lookupFocus)
@@ -193,15 +209,15 @@ internal fun LibraryScreen(
     val padding = PaddingValues(horizontal = 20.dp, vertical = 18.dp)
     when {
         entry != null -> {
-            val id = entry.word.id
-            val word by produceState<StudyWord?>(null, id) { value = study.database.studyDao().word(id) }
+            val id = entry.id
+            val saved = listed?.saved == true
             Column(modifier.verticalScroll(detailScroll).padding(padding), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                PageTitle(entry.word.spelling, back = ::back) {
-                    SymbolButton(Glyph.Heart, stringResource(if (entry.saved) R.string.library_unsave else R.string.library_save_word),
-                        { write { setSaved(id, !entry.saved) } }, enabled = !writing, selected = entry.saved)
+                PageTitle(entry.spelling, back = ::back) {
+                    SymbolButton(Glyph.Heart, stringResource(if (saved) R.string.library_unsave else R.string.library_save_word),
+                        { write { setSaved(id, !saved) } }, enabled = !writing, selected = saved)
                 }
                 if (saveError != null && panel == null) Notice(saveError, true)
-                word?.let { current ->
+                detail?.let { current ->
                     val tutor by study.tutor.state.collectAsStateWithLifecycle()
                     DictionaryCard(current)
                     StudyButton(stringResource(if (tutor.busy) R.string.ai_in_progress else R.string.ask_word), { onAsk(wordContext(listOf(current))) },
@@ -223,6 +239,7 @@ internal fun LibraryScreen(
                 PersonalNote(id, study.database.journal())
             }
         }
+        openedId != null -> Caption(stringResource(R.string.study_loading), modifier.padding(padding))
         browsing -> {
             val state by study.state.collectAsStateWithLifecycle()
             val dashboard = state.dashboard
@@ -239,7 +256,8 @@ internal fun LibraryScreen(
         book != null || activeGroup != null -> {
             Column(modifier.fillMaxSize().padding(horizontal = 20.dp)) {
                 Spacer(Modifier.height(14.dp))
-                PageTitle(book?.name ?: stringResource(checkNotNull(activeGroup).title), back = ::back, maxLines = 2) {
+                PageTitle(book?.name ?: stringResource(checkNotNull(activeGroup).title), back = ::back,
+                    maxLines = 2, backModifier = focusTarget("back")) {
                     if (book != null) {
                         SymbolButton(Glyph.Pen, stringResource(R.string.library_rename), { openPanel(Panel.Rename) },
                             focusTarget(Panel.Rename.trigger), enabled = !writing)
@@ -330,7 +348,7 @@ internal fun LibraryScreen(
     when (panel) {
         Panel.Create, Panel.Rename -> {
             val editing = book.takeIf { panel == Panel.Rename }
-            val first = entry?.word?.takeIf { panel == Panel.Create }
+            val first = entry?.takeIf { panel == Panel.Create }
             NotebookNameSheet(
                 firstWord = first?.spelling,
                 snapshot = snapshot, editing = editing, useGlass = useGlass, busy = writing,
@@ -366,7 +384,7 @@ internal fun LibraryScreen(
                 title = stringResource(R.string.library_edit_memberships),
                 options = snapshot.notebooks.map { SelectionOption(it.id, it.name, "") },
                 selection = wordNotebookIds.toList(), canConfirm = !writing,
-                onDismiss = onDismiss, onConfirm = { ids -> write { setNotebooks(entry.word.id, ids) } },
+                onDismiss = onDismiss, onConfirm = { ids -> write { setNotebooks(entry.id, ids) } },
                 searchLabel = stringResource(R.string.library_search_notebooks),
                 emptyLabel = stringResource(R.string.library_no_matching_notebooks), error = saveError,
             )

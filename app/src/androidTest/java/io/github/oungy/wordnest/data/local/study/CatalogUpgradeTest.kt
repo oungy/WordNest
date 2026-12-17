@@ -163,6 +163,40 @@ class CatalogUpgradeTest {
         assertEquals("Keep me", library.snapshot().notebooks.single().name)
     }
 
+    @Test fun wrongActiveSourceCannotReviveExclusiveRetiredWords() = runBlocking {
+        library.saveNotebook(null, "Keep me")
+        val before = library.snapshot()
+        for (version in 2..3) {
+            val bad = alteredBackup(version) { tables ->
+                tables.getJSONArray("daily_plan_sources").getJSONArray(1).put(2, "personal-abc")
+            }
+            val result = runCatching {
+                val preview = backups.preview(bad.byteInputStream(), file)
+                backups.restore(file, preview)
+            }
+            assertTrue("Wrong source accepted in format $version", result.isFailure)
+            assertEquals(before, library.snapshot())
+        }
+    }
+
+    @Test fun validPersonalRevisionMayDropAQueuedWordAndStillRestore() = runBlocking {
+        fun book(version: Int, words: String) = parseBook(
+            ("#wordnest\tcustom\t$version\t基础高频词\n" + words).byteInputStream(), "custom.tsv",
+        )
+        val original = book(1, "ship\t船\nsea\t海")
+        importer.install(original)
+        study.selectPacks(setOf(original.id))
+        val pending = study.ensurePlan(day).nextNewWord!!
+        importer.install(book(2, "sea\t海"))
+        val bytes = ByteArrayOutputStream()
+        backups.export(file) { bytes }
+        val preview = backups.preview(bytes.toByteArray().inputStream(), file)
+        backups.restore(file, preview)
+        assertEquals("ship", pending.spelling)
+        assertEquals(pending.id, study.dashboard(day).nextNewWord?.id)
+        assertEquals(listOf("sea"), db.studyDao().packWords(original.id).map { it.spelling })
+    }
+
     @Test fun restoringV2KeepsAnswersAndPersonalReferencesButOnlyActivePendingSources() = runBlocking {
         val preview = backups.preview(instrumentation.context.assets.open("backup-2-mixed.json"), file)
         assertEquals(1, preview.books)

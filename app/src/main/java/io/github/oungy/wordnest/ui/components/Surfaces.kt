@@ -94,13 +94,13 @@ internal fun SymbolButton(
 
 @Composable
 internal fun PageTitle(
-    title: String, subtitle: String? = null, back: (() -> Unit)? = null,
-    maxLines: Int = Int.MAX_VALUE,
+    title: String, modifier: Modifier = Modifier, subtitle: String? = null, back: (() -> Unit)? = null,
+    maxLines: Int = Int.MAX_VALUE, backModifier: Modifier = Modifier,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (back != null) SymbolButton(Glyph.Back, stringResource(R.string.go_back), back)
+        if (back != null) SymbolButton(Glyph.Back, stringResource(R.string.go_back), back, backModifier)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(title, style = if (back == null) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.semantics { heading() }, maxLines = maxLines, overflow = TextOverflow.Ellipsis)

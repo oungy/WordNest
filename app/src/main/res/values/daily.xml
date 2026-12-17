@@ -39,6 +39,7 @@
     <string name="try_another">Try again</string>
     <string name="source_today">Today’s words</string>
     <string name="empty_source">No matching words here. Try another list or search.</string>
+    <string name="empty_word_library">Choose a study book to start picking words. You can also import a list or save a word in Library.</string>
     <string name="new_target">Choose words</string>
     <string name="edit_selection">Change words</string>
     <string name="remove">Delete</string>

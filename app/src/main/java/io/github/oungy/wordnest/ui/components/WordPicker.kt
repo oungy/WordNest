@@ -12,17 +12,42 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.oungy.wordnest.R
 import io.github.oungy.wordnest.data.local.study.*
+import io.github.oungy.wordnest.ui.learning.StudyViewModel
+import io.github.oungy.wordnest.ui.library.StudyBookPicker
 import io.github.oungy.wordnest.ui.library.definitionForLocale
 import io.github.oungy.wordnest.ui.theme.ControlShape
 import java.time.LocalDate
 import kotlinx.coroutines.delay
 
+// Reading and chat keep their drafts while a first-time user installs a book.
+// Only replace the picker when no words are available, never for a filtered miss.
+@Composable
+internal fun WordPicker(
+    study: StudyViewModel, initial: List<StudyWord>, onDismiss: () -> Unit, accept: (List<StudyWord>) -> Unit,
+) {
+    val state by study.state.collectAsStateWithLifecycle()
+    val dashboard = state.dashboard
+    var choosingBooks by rememberSaveable { mutableStateOf(false) }
+    if (choosingBooks && dashboard != null) {
+        StudyBookPicker(dashboard, !state.busy, { choosingBooks = false }, study::selectPacks, state.error)
+        LaunchedEffect(dashboard.packs) {
+            if (dashboard.packs.isNotEmpty()) choosingBooks = false
+        }
+    } else {
+        WordPicker(study.database, initial, onDismiss, dashboard?.day ?: LocalDate.now(),
+            onChooseBook = if (dashboard != null && dashboard.packs.isEmpty()) {
+                { choosingBooks = true }
+            } else null, accept = accept)
+    }
+}
+
 @Composable
 internal fun WordPicker(
     database: StudyDatabase, initial: List<StudyWord>, onDismiss: () -> Unit,
-    today: LocalDate = LocalDate.now(), accept: (List<StudyWord>) -> Unit,
+    today: LocalDate = LocalDate.now(), onChooseBook: (() -> Unit)? = null, accept: (List<StudyWord>) -> Unit,
 ) {
     val dao = database.libraryDao()
     val keyboard = LocalSoftwareKeyboardController.current
@@ -34,6 +59,7 @@ internal fun WordPicker(
     val filterDay = if (source == "today") today.toEpochDay() else 0L
     var limit by remember(query, source, filterDay) { mutableIntStateOf(60) }
     var failed by remember { mutableStateOf(false) }
+    var emptyLibrary by remember(dao) { mutableStateOf(false) }
     val list = rememberLazyListState()
     LaunchedEffect(dao) { notebooks = dao.notebooks() }
     val selection by produceState<List<StudyWord>>(initial, selected) {
@@ -46,9 +72,24 @@ internal fun WordPicker(
             list.requestScrollToItem(0)
         }
         try {
-            value = dao.pick(source, query.trim(), filterDay, limit + 1)
+            val rows = dao.pick(source, query.trim(), filterDay, limit + 1)
+            emptyLibrary = rows.isEmpty() && (source == "*" && query.isBlank() || !dao.hasPickableWords())
+            value = rows
             failed = false
         } catch (_: android.database.SQLException) { failed = true }
+    }
+    if (emptyLibrary && !failed && selected.isEmpty()) {
+        WordNestPicker(stringResource(R.string.new_target), onDismiss, actions = {
+            StudyButton(
+                stringResource(if (onChooseBook == null) R.string.go_back else R.string.choose_book),
+                onChooseBook ?: onDismiss, Modifier.fillMaxWidth(),
+            )
+        }) {
+            LazyColumn(Modifier.weight(1f, fill = false).fillMaxWidth()) {
+                item { Caption(stringResource(R.string.empty_word_library), Modifier.padding(vertical = 16.dp)) }
+            }
+        }
+        return
     }
     val sources = linkedMapOf(
         "*" to stringResource(R.string.library_all),

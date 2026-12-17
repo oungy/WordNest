@@ -48,7 +48,7 @@ internal fun TodayScreen(
     }
     fun request(action: TodayAction) = Modifier.focusRequester(focus.getValue(action))
     Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        PageTitle(stringResource(R.string.today), dashboard?.day?.format(format)) {
+        PageTitle(stringResource(R.string.today), subtitle = dashboard?.day?.format(format)) {
             SymbolButton(Glyph.Settings, stringResource(R.string.settings), { onAction(TodayAction.Appearance) },
                 request(TodayAction.Appearance))
         }

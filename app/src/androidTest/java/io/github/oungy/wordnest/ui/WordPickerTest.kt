@@ -8,7 +8,9 @@ import io.github.oungy.wordnest.data.local.settings.PreferencesStore
 import io.github.oungy.wordnest.ui.learning.StudyViewModel
 import androidx.activity.compose.setContent
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -21,8 +23,11 @@ import io.github.oungy.wordnest.data.local.study.StudyDatabase
 import io.github.oungy.wordnest.data.local.study.seedFixtures
 import io.github.oungy.wordnest.data.local.study.StudyRepository
 import io.github.oungy.wordnest.ui.components.WordPicker
+import io.github.oungy.wordnest.ui.library.StudyBookPicker
 import io.github.oungy.wordnest.ui.theme.WordNestTheme
 import java.time.LocalDate
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -63,6 +68,69 @@ class WordPickerTest {
             }
         } finally {
             database.close()
+            context.deleteDatabase(name)
+        }
+    }
+
+    @Test fun firstInstallShowsHowToAddWordsInsteadOfAnImpossibleSearch() {
+        val context = instrumentation.targetContext
+        val name = "empty-word-picker.db"
+        context.deleteDatabase(name)
+        val db = StudyDatabase.open(context, name)
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                scenario.onActivity { activity ->
+                    activity.setContent { WordNestTheme { WordPicker(db, emptyList(), {}) {} } }
+                }
+                find(context.getString(R.string.empty_word_library), timeoutMillis = 5_000)
+            }
+        } finally {
+            db.close()
+            context.deleteDatabase(name)
+        }
+    }
+
+    @Test fun rebuildingPickerKeepsReverseOrderAndFirstCardForNewBooks() {
+        val context = instrumentation.targetContext
+        val name = "restore-book-picker.db"
+        context.deleteDatabase(name)
+        val db = StudyDatabase.open(context, name)
+        val day = LocalDate.now()
+        val study = StudyRepository(db, context.assets) { day }
+        val showing = mutableStateOf(true)
+        val hidden = CountDownLatch(1)
+        val selected = AtomicReference<Set<String>>()
+        try {
+            val dashboard = runBlocking { study.dashboard(day) }
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                scenario.onActivity { activity ->
+                    activity.setContent {
+                        WordNestTheme {
+                            val state = rememberSaveableStateHolder()
+                            if (showing.value) state.SaveableStateProvider("picker") {
+                                StudyBookPicker(dashboard, true, {}, selected::set)
+                            } else SideEffect { hidden.countDown() }
+                        }
+                    }
+                }
+                clickText("B2 ·")
+                clickText("A1 ·")
+                val done = context.getString(R.string.selection_count, 2)
+                find(done)
+                scenario.onActivity { showing.value = false }
+                check(hidden.await(5, TimeUnit.SECONDS))
+                scenario.onActivity { showing.value = true }
+                clickText(done)
+                val order = selected.get()
+                runBlocking {
+                    study.selectPacks(order)
+                    val started = study.ensurePlan(day)
+                    assertEquals(listOf("atlas-B2", "atlas-A1"), started.selectedPackIds)
+                    assertEquals("motivate", started.nextNewWord?.spelling)
+                }
+            }
+        } finally {
+            db.close()
             context.deleteDatabase(name)
         }
     }
