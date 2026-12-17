@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="browse_books">浏览词书</string>
-    <string name="shelf_count">共 %1$d 本 · 在学 %2$d 本</string>
+    <plurals name="shelf_count">
+        <item quantity="other">共 %1$d 本 · 在学 %2$d 本</item>
+    </plurals>
     <string name="book_detail">词书信息</string>
     <string name="series_import">个人导入</string>
     <string name="pack_progress">已学 %1$d / %2$d</string>
@@ -36,5 +38,7 @@
     <string name="college_intro">适合大学阶段的分级阅读与表达练习。</string>
     <string name="clear_book_search">清除词书搜索</string>
     <string name="show_all_books">查看全部词书</string>
-    <string name="current_book_count">%1$s 等 %2$d 本</string>
+    <plurals name="current_book_count">
+        <item quantity="other">%1$s 等 %2$d 本</item>
+    </plurals>
 </resources>

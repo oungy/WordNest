@@ -115,7 +115,7 @@ internal fun TodayScreen(
 @Composable
 private fun LearnPanel(
     dashboard: StudyDashboard, catalog: Collection<StudyBook>, noBooks: Boolean,
-    target: Modifier, enabled: Boolean, start: () -> Unit,
+    modifier: Modifier, enabled: Boolean, start: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val empty = !dashboard.canLearn && noBooks
@@ -177,7 +177,7 @@ private fun LearnPanel(
                     learned > 0 -> R.string.continue_study
                     else -> R.string.start_study
                 }),
-                start, target.fillMaxWidth(), enabled = enabled,
+                start, modifier.fillMaxWidth(), enabled = enabled,
                 icon = if (dashboard.canLearn) Glyph.Arrow else Glyph.Books,
             )
         }

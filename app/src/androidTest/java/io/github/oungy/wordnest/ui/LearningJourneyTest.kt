@@ -1,6 +1,8 @@
 package io.github.oungy.wordnest.ui
 
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.Rect
 import android.os.Bundle
 import android.os.SystemClock
@@ -151,6 +153,25 @@ class LearningJourneyTest {
         find("deadline")
     }
 
+    private fun assertRatingButtonsAreNeutral() {
+        automation.waitForIdle(350, 3_000)
+        val screenshot = requireNotNull(automation.takeScreenshot())
+        val pixels = screenshot.copy(Bitmap.Config.ARGB_8888, false)
+        try {
+            // Sample just inside the top edge, away from the text, border and rounded corners.
+            val fills = listOf("不认识", "模糊", "记得").map { label ->
+                val box = Rect().also { requireNotNull(button(label)).getBoundsInScreen(it) }
+                val inset = (context.resources.displayMetrics.density * 5).toInt()
+                Color.red(pixels.getPixel(box.centerX(), box.top + inset))
+            }
+            // Allow a focus overlay, but never suggest a default grade by inverting one button.
+            assertTrue("Unequal rating backgrounds: $fills", fills.max() - fills.min() < 64)
+        } finally {
+            pixels.recycle()
+            screenshot.recycle()
+        }
+    }
+
     @Test fun longCardKeepsActionsInPlaceAndAskRestoresTheReadingPosition() =
         exercise(dark = true, longCard = true, goal = 2) { _ ->
             clickText("开始学习")
@@ -160,6 +181,7 @@ class LearningJourneyTest {
             val ask = location("问问这个词")
             assertTrue(kotlin.math.abs(reveal.centerY() - rating.centerY()) < rating.height())
             assertTrue(ask.top > rating.bottom)
+            assertRatingButtonsAreNeutral()
             assertNull(node("忘记"))
             assertFalse(nodes().any { it.text?.contains("天后") == true })
             val scroll = nodes().first { it.isScrollable }
@@ -228,18 +250,20 @@ class LearningJourneyTest {
     }
 
     @Test fun goalAndBreakActionsAreReachableWithoutScrollingAtLargeText() = exercise(language = "en") { _ ->
-        clickText("Daily goal")
-        waitFor("goal field") { nodes().any { it.isEditable } }
-        automation.waitForIdle(300, 4_000)
-        assertReachable("Done")
         val flags = automation.serviceInfo.flags
         try {
-            // API 26 may keep the dismissed dialog as the active accessibility window.
+            // On API 26, changing the service flags invalidates the active window's nodes.
+            // Enable interactive windows before waiting for the dialog, not after finding it.
             automation.serviceInfo = automation.serviceInfo.apply {
                 this.flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
             }
-            val input = nodes().first { it.isEditable }
-            assertTrue(input.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            clickText("Daily goal")
+            waitFor("goal field") { nodes().any { it.isEditable } }
+            automation.waitForIdle(300, 4_000)
+            assertReachable("Done")
+            waitFor("goal field accepts focus") {
+                nodes().firstOrNull { it.isEditable }?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
+            }
             waitFor("goal input focused") { nodes().any { it.isEditable && it.isFocused } }
             automation.waitForIdle(500, 4_000)
             assertReachable("Done")

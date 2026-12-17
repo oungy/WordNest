@@ -59,7 +59,7 @@ internal fun ExerciseActions(
                     StudyButton(
                         label, { rate(rating) },
                         Modifier.weight(1f).fillMaxHeight().then(if (rating == Rating.Forgot) target else Modifier),
-                        enabled = !busy, primary = rating == Rating.Remembered, compact = true,
+                        enabled = !busy, primary = false, compact = true,
                     )
                 }
             }

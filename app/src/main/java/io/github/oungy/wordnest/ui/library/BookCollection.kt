@@ -276,7 +276,7 @@ internal fun CurrentBooks(books: List<StudyBook>, modifier: Modifier, enabled: B
                 0 -> stringResource(R.string.today_none)
                 1 -> books.first().let { it.label + "  ·  " + it.learned + "/" + it.total }
                 in 2..3 -> books.joinToString(stringResource(R.string.book_name_separator)) { it.level ?: it.title }
-                else -> stringResource(R.string.current_book_count, books.first().label, books.size)
+                else -> pluralStringResource(R.plurals.current_book_count, books.size, books.first().label, books.size)
             }
             Text(label, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant,
                 maxLines = 3, overflow = TextOverflow.Ellipsis)
@@ -304,7 +304,7 @@ internal fun ShelfSummary(
             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.browse_books), style = MaterialTheme.typography.titleLarge)
-                Caption(stringResource(R.string.shelf_count, books.size, books.count { it.selected }))
+                Caption(pluralStringResource(R.plurals.shelf_count, books.size, books.size, books.count { it.selected }))
             }
             if (!large) BookFan(covers)
             Mark(Glyph.Next, 17.dp, colors.onSurfaceVariant)
