@@ -6,6 +6,14 @@ plugins {
     alias(libs.plugins.room)
 }
 
+// Keep the texts shipped inside the APK identical to the repository notices.
+val noticeAssets = layout.buildDirectory.dir("generated/wordnestNotices")
+val prepareNotices by tasks.registering(Sync::class) {
+    from(rootProject.files("LICENSE", "NOTICE.md")) { into("legal") }
+    into(noticeAssets)
+}
+tasks.named("preBuild") { dependsOn(prepareNotices) }
+
 android {
     namespace = "io.github.oungy.wordnest"
     compileSdk = 36
@@ -14,8 +22,8 @@ android {
         applicationId = "io.github.oungy.wordnest"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.1.0-alpha.4"
+        versionCode = 9
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -26,6 +34,33 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+
+    sourceSets.getByName("main").assets.srcDir(noticeAssets)
+
+    bundle {
+        language { enableSplit = false }
+    }
+
+    buildTypes {
+        val production = getByName("release") {
+            // Keep the public signing identity separate from the original local pilot.
+            applicationIdSuffix = ".android"
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+        // Only for upgrading the original, locally signed installation.
+        create("personal") {
+            initWith(production)
+            applicationIdSuffix = null
+            versionNameSuffix = "-personal"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
+        getByName("debug") { versionNameSuffix = "-debug" }
     }
 }
 
@@ -50,6 +85,10 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel)
     implementation(libs.androidx.room.runtime)
+    implementation(libs.gson)
+    constraints {
+        implementation(libs.errorprone.annotations)
+    }
     ksp(libs.androidx.room.compiler)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)

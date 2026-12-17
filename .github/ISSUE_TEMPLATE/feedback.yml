@@ -1,0 +1,27 @@
+name: 词条反馈与功能建议
+description: 提出内容修正或学习体验改进
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: 反馈类型
+      options:
+        - 词条或阅读材料
+        - 界面与交互
+        - 新功能或其他建议
+    validations:
+      required: true
+  - type: textarea
+    id: situation
+    attributes:
+      label: 你的使用场景
+      description: 词条问题请注明词书、拼写和具体义项，不要上传自己的备份或密钥。
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: 希望怎样改进
+      description: 修正词义或用法时，欢迎附上公开可核查的资料链接。
+    validations:
+      required: true

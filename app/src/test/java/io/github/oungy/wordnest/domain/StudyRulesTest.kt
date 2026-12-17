@@ -18,6 +18,24 @@ class StudyRulesTest {
     }
 
     @Test
+    fun rotatingLeadReachesEveryActiveBookEvenWithASmallDailyGoal() {
+        val books = (1..6).map { "pack-$it" }
+        val active = books.toSet()
+        var previous = emptyList<String>()
+        val starts = List(books.size) {
+            previous = planBookOrder(books, previous, active)
+            previous.first()
+        }
+        assertEquals(books, starts)
+        assertEquals(books, planBookOrder(books, previous, active))
+        assertEquals("pack-3", planBookOrder(books, books, active - "pack-2").first())
+        assertEquals("pack-2", planBookOrder(books, emptyList(), active - "pack-1").first())
+        assertEquals(books.take(2), planBookOrder(books.take(2), books, active))
+        assertEquals(books, planBookOrder(books, books, emptySet()))
+        assertEquals(emptyList<String>(), planBookOrder(emptyList(), books, active))
+    }
+
+    @Test
     fun reviewIntervalsReactToRecallAndStayBounded() {
         assertEquals(1, reviewInterval(Rating.Forgot, 14))
         assertEquals(2, reviewInterval(Rating.Unsure, 14))

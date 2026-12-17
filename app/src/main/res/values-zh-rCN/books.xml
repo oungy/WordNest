@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browse_books">浏览词书</string>
+    <string name="browse_detail">先看内容，再决定加入词库还是开始学习。</string>
+    <string name="book_detail">词书信息</string>
+    <string name="series_grades">分级英语</string>
+    <string name="series_local">主题词书</string>
+    <string name="series_import">个人导入</string>
+    <string name="pack_progress">已学 %1$d / %2$d</string>
+    <string name="pack_info">内容版本 %1$d · %2$s</string>
+    <string name="pack_activated">在学</string>
+    <string name="pack_installed">已入库</string>
+    <string name="pack_samples">词条预览</string>
+    <string name="pack_add">加入本地词库</string>
+    <string name="pack_start">加入在学</string>
+    <string name="pack_study">管理在学词书</string>
+    <string name="pack_info_study">仅加入词库也可以查词和收藏，不会改变在学词书。</string>
+    <string name="pack_filter_all">全部</string>
+    <string name="pack_filter_new">待学</string>
+    <string name="pack_empty">这本书的词都已学过。</string>
+    <string name="pack_audio">发音来自设备上的离线英语语音。</string>
+    <string name="pack_source">Word Atlas 贡献者 · CC BY 4.0\n依据 a921543 版 AI 生成的文本改编。关键释义和例句请对照词典核实。分级仅供学习参考，与官方考试词表无关。</string>
+    <string name="pack_own">由你从文件导入。分享前请核实原始内容的授权范围。</string>
+    <string name="pack_builtin">拾词自编释义与例句。</string>
+    <string name="reference_open">更多例句与词义</string>
+    <string name="reference_close">收起拓展</string>
+    <string name="reference_senses">其他词义</string>
+    <string name="reference_family">词族</string>
+    <string name="reference_syn">近义词</string>
+    <string name="reference_ant">反义词</string>
+    <string name="reference_example">拓展例句</string>
+    <plurals name="pack_count">
+        <item quantity="other">%1$d 个词条</item>
+    </plurals>
+    <string name="book_word_content">书内单词</string>
+    <string name="book_source_help">来源与发音</string>
+</resources>

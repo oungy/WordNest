@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Distinguish this installation from the original 拾词 pilot in the launcher and share sheet. -->
+    <string name="app_name">拾词 WordNest</string>
+</resources>

@@ -8,9 +8,8 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="reduce_transparency">Reduce transparency</string>
-    <string name="reduce_transparency_description">Use a solid background for selection panels.</string>
+    <string name="reduce_transparency_description">Use solid panels and navigation.</string>
     <string name="settings_save_failed">Couldn’t save the setting. Try again.</string>
-    <string name="no_book_selected">No wordbooks selected</string>
     <string name="choose_book">Choose wordbooks</string>
     <string name="search_books">Search wordbooks</string>
     <string name="no_books_found">No wordbooks match this search.</string>
@@ -20,20 +19,14 @@
     <string name="book_foundations_description">Common words for everyday English.</string>
     <string name="book_everyday">English for daily life</string>
     <string name="book_everyday_description">Words you’ll encounter while travelling, shopping, eating out and asking for directions.</string>
-    <string name="book_reading">Vocabulary for reading</string>
-    <string name="book_reading_unavailable">Unavailable in this build</string>
+    <string name="book_campus_and_projects">Campus and Projects</string>
+    <string name="book_campus_and_projects_description">English for classes, deadlines and working with a team.</string>
     <string name="today">Today</string>
-    <string name="active_books">Active sample wordbooks</string>
     <string name="words_learned">Learned %1$d of %2$d</string>
     <string name="book_name_separator">", "</string>
     <string name="today_plan_books">Today’s wordbooks: %1$s</string>
     <string name="next_plan_settings">Your changes apply to the next day’s plan.</string>
-    <string name="choose_books_to_start">Choose at least one wordbook to start learning new words.</string>
     <string name="selected_books_complete">You’ve learned all the words in your active wordbooks.</string>
-    <plurals name="words_available">
-        <item quantity="one">%d new word available</item>
-        <item quantity="other">%d new words available</item>
-    </plurals>
     <string name="new_study_title">New words</string>
     <string name="start_study">Start learning</string>
     <string name="continue_study">Continue learning</string>
@@ -45,13 +38,20 @@
         <item quantity="other">%d words due</item>
     </plurals>
     <string name="start_review">Start review</string>
-    <string name="review_complete">Review complete</string>
     <string name="daily_goal">Daily new-word goal</string>
-    <string name="daily_goal_with_value">Daily new-word goal · %1$d</string>
     <string name="daily_goal_input">Number of new words</string>
     <string name="daily_goal_range">Enter a whole number from %1$d to %2$d.</string>
     <string name="words_recorded">Recorded %1$d of %2$d</string>
     <string name="recall_prompt">Can you recall the meaning?</string>
+    <string name="show_example_hint">Show example hint</string>
+    <string name="hide_example_hint">Hide example hint</string>
+    <string name="play_word">Play word</string>
+    <string name="play_example">Play example</string>
+    <string name="pronunciation_playing">Playing</string>
+    <string name="pronunciation_loading">Preparing pronunciation…</string>
+    <string name="pronunciation_incompatible">Pico speech is unstable on this system. Choose another offline English engine in system settings.</string>
+    <string name="pronunciation_unavailable">Install an offline English voice in your system text-to-speech settings to play pronunciation.</string>
+    <string name="pronunciation_failed">Couldn’t play audio. Try again.</string>
     <string name="reveal_definition">Show meaning</string>
     <string name="rate_prompt">How well did you recall it?</string>
     <string name="rating_forgot">Forgot</string>

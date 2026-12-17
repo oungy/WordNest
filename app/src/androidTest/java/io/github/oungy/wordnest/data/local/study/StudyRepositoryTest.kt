@@ -64,16 +64,69 @@ class StudyRepositoryTest {
         assertEquals(1, saved.newCompleted)
         assertEquals(3, saved.newTotal)
         assertEquals("route-noun", saved.nextNewWord?.id)
-        assertEquals(listOf(1, 1), saved.packs.map { it.learned })
-        assertTrue(saved.dueWords.isEmpty())
+        assertEquals(listOf(1, 1, 0), saved.packs.map { it.learned })
+        assertTrue(saved.nextDueWord == null)
         assertEquals(1, countEvents())
 
         val tomorrow = today.plusDays(1)
-        assertEquals(listOf("notice-verb"), repository.dashboard(tomorrow).dueWords.map { it.id })
+        assertEquals("notice-verb", repository.dashboard(tomorrow).nextDueWord?.id)
         val nextPlan = repository.ensurePlan(tomorrow)
         assertEquals(1, nextPlan.newTotal)
         assertEquals(listOf("everyday"), nextPlan.planPackIds)
         assertEquals("route-noun", nextPlan.nextNewWord?.id)
+    }
+
+    @Test
+    fun smallGoalsRotateAcrossPlansAndKeepTheSameOrderOnReopen() = runBlocking {
+        val books = listOf("foundations", "everyday", "campus-and-projects")
+        repository.selectPacks(books.toSet())
+        repository.setDailyLimit(1)
+        val starts = mutableListOf<String>()
+        for (offset in listOf(0L, 1L, 4L, 6L)) {
+            val day = today.plusDays(offset)
+            val plan = repository.ensurePlan(day)
+            starts += plan.planPackIds.first()
+            assertEquals(books.toSet(), plan.planPackIds.toSet())
+            val word = plan.nextNewWord!!.id
+            assertEquals(database.studyDao().unlearnedPackWords(plan.planPackIds.first(), 1).single(), word)
+            database.close()
+            reopen()
+            assertEquals(plan, repository.ensurePlan(day))
+            assertTrue(repository.rate(day, StudyMode.New, word, Rating.Remembered).accepted)
+        }
+        assertEquals(books + books.first(), starts)
+        assertEquals(books, repository.ensurePlan(today).planPackIds)
+        assertEquals(listOf("notice-verb"), planWords(today))
+    }
+
+    @Test
+    fun bundledCampusWordsCanBeStudiedReopenedAndReviewedOffline() = runBlocking {
+        val packId = "campus-and-projects"
+        val library = LibraryRepository(database, context.assets)
+        assertEquals(40, library.snapshot().words.size)
+        assertEquals(PackProgress(packId, 0, 24), repository.dashboard(today).packs.single { it.id == packId })
+        assertTrue(repository.dashboard(today).selectedPackIds.isEmpty())
+
+        repository.selectPacks(setOf(packId))
+        repository.setDailyLimit(2)
+        val first = repository.ensurePlan(today).nextNewWord!!
+        assertEquals("schedule-noun", first.id)
+        assertEquals("日程表，时间安排", first.chineseDefinition)
+        assertTrue(first.example.contains("schedule"))
+        assertTrue(repository.rate(today, StudyMode.New, first.id, Rating.Forgot).accepted)
+
+        database.close()
+        reopen()
+        val resumed = repository.ensurePlan(today)
+        assertEquals(1, resumed.newCompleted)
+        assertEquals("deadline-noun", resumed.nextNewWord?.id)
+        assertEquals(PackProgress(packId, 1, 24), resumed.packs.single { it.id == packId })
+        repository.selectPacks(emptySet())
+        val tomorrow = today.plusDays(1)
+        assertEquals(first, repository.dashboard(tomorrow).nextDueWord)
+        assertTrue(repository.rate(tomorrow, StudyMode.Review, first.id, Rating.Remembered).accepted)
+        assertTrue(repository.dashboard(tomorrow).nextDueWord == null)
+        assertEquals(2, countEvents())
     }
 
     @Test
@@ -86,13 +139,13 @@ class StudyRepositoryTest {
         val tomorrow = today.plusDays(1)
         val due = repository.ensurePlan(tomorrow)
         assertNull(due.plan)
-        assertEquals(listOf(first), due.dueWords.map { it.id })
+        assertEquals(first, due.nextDueWord?.id)
         assertTrue(repository.rate(tomorrow, StudyMode.Review, first, Rating.Remembered).accepted)
         assertFalse(repository.rate(tomorrow, StudyMode.Review, first, Rating.Remembered).accepted)
         database.close()
         reopen()
-        assertTrue(repository.dashboard(tomorrow).dueWords.isEmpty())
-        assertEquals(listOf(first), repository.dashboard(tomorrow.plusDays(3)).dueWords.map { it.id })
+        assertTrue(repository.dashboard(tomorrow).nextDueWord == null)
+        assertEquals(first, repository.dashboard(tomorrow.plusDays(3)).nextDueWord?.id)
         assertEquals(2, countEvents())
     }
 
@@ -115,7 +168,7 @@ class StudyRepositoryTest {
 
     private fun reopen() {
         database = StudyDatabase.open(context, databaseName)
-        repository = StudyRepository(database)
+        repository = StudyRepository(database, context.assets)
     }
 
     private fun planWords(day: LocalDate): List<String> =

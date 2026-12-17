@@ -1,0 +1,114 @@
+package io.github.oungy.wordnest.ui.components
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import io.github.oungy.wordnest.R
+import io.github.oungy.wordnest.data.local.study.*
+import io.github.oungy.wordnest.ui.library.definitionForLocale
+import io.github.oungy.wordnest.ui.theme.ControlShape
+import io.github.oungy.wordnest.ui.theme.LocalGlass
+import java.time.LocalDate
+import kotlinx.coroutines.delay
+
+@Composable
+internal fun WordPicker(
+    database: StudyDatabase, initial: List<StudyWord>, onDismiss: () -> Unit, accept: (List<StudyWord>) -> Unit,
+) {
+    val dao = database.libraryDao()
+    val keyboard = LocalSoftwareKeyboardController.current
+    var query by rememberSaveable { mutableStateOf("") }
+    var source by rememberSaveable { mutableStateOf("*") }
+    var selected by rememberSaveable { mutableStateOf<List<String>>(initial.map { it.id }) }
+    var notebooks by remember { mutableStateOf(emptyList<Notebook>()) }
+    var limit by remember(query, source) { mutableIntStateOf(60) }
+    var failed by remember { mutableStateOf(false) }
+    val list = rememberLazyListState()
+    LaunchedEffect(dao) { notebooks = dao.notebooks() }
+    val selection by produceState<List<StudyWord>>(initial, selected) {
+        val indexed = database.studyDao().wordsById(selected).associateBy { it.id }
+        value = selected.mapNotNull { indexed[it] }
+    }
+    val visible by produceState<List<StudyWord>?>(null, query, source, limit) {
+        if (limit == 60) {
+            if (query.isNotBlank()) delay(120)
+            // No LazyColumn is attached while the first page is loading.
+            list.requestScrollToItem(0)
+        }
+        try {
+            value = dao.pick(source, query.trim(), LocalDate.now().toEpochDay(), limit + 1)
+            failed = false
+        } catch (_: android.database.SQLException) { failed = true }
+    }
+    val sources = linkedMapOf(
+        "*" to stringResource(R.string.library_all),
+        "today" to stringResource(R.string.source_today),
+        "saved" to stringResource(R.string.library_saved),
+    )
+    for (book in notebooks) sources[book.id] = book.name
+    WordNestSheet(stringResource(R.string.new_target), LocalGlass.current, onDismiss) {
+        LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(sources.keys.toList(), key = { it }) { id ->
+                FilterChip(source == id, { source = id }, { Text(sources.getValue(id)) },
+                    shape = ControlShape, modifier = Modifier.heightIn(min = 48.dp),
+                    leadingIcon = if (source == id) { { Mark(Glyph.Check, 16.dp) } } else null,
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        selectedLeadingIconColor = MaterialTheme.colorScheme.primary,
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer))
+            }
+        }
+        OutlinedTextField(
+            value = query, onValueChange = { query = it.take(96) }, singleLine = true, shape = ControlShape,
+            label = { FieldLabel(stringResource(R.string.library_search_words), stringResource(R.string.short_search)) }, modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+        )
+        if (selection.isNotEmpty()) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(selection, key = { it.id }) { word ->
+                    InputChip(true, { selected = selected - word.id }, { Text(word.spelling) },
+                        modifier = Modifier.heightIn(min = 48.dp), shape = ControlShape,
+                        trailingIcon = { Mark(Glyph.Close, 14.dp) },
+                        colors = InputChipDefaults.inputChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            selectedTrailingIconColor = MaterialTheme.colorScheme.primary))
+                }
+            }
+        }
+        if (failed) Notice(stringResource(R.string.study_load_error), true)
+        val rows = visible
+        if (rows == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+        else if (rows.isEmpty()) Caption(stringResource(R.string.empty_source))
+        else LazyColumn(Modifier.fillMaxWidth().heightIn(max = with(LocalDensity.current) {
+            LocalWindowInfo.current.containerSize.height.toDp() * .34f
+        }),
+            state = list, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(rows.take(limit), key = { it.id }) { word ->
+                val active = word.id in selected
+                ChoiceRow(word.spelling, active, {
+                    selected = if (active) selected - word.id else selected + word.id
+                }, description = word.definitionForLocale(), multiple = true, enabled = active || selected.size < 12)
+            }
+            if (rows.size > limit) item {
+                StudyButton(stringResource(R.string.pick_more), { limit += 60 }, Modifier.fillMaxWidth(), primary = false)
+            }
+        }
+        StudyButton(
+            stringResource(R.string.pick_show, selected.size),
+            { keyboard?.hide(); accept(selection) }, Modifier.fillMaxWidth(), icon = Glyph.Check,
+            enabled = selected.isNotEmpty() && selection.map { it.id } == selected,
+        )
+    }
+}

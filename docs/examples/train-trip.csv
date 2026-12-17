@@ -1,0 +1,6 @@
+word,meaning,example,translation,part,definition,id
+platform,站台,"On platform six, a child waved at the passing train.",一个孩子站在六号站台上，向驶过的列车挥手。,n.,a raised area where people get on and off a train,platform-n
+aisle,过道,Please keep the aisle clear.,请保持过道畅通。,n.,a space between rows of seats,aisle-n
+transfer,换乘,We transfer to a local train at noon.,我们中午换乘一班慢车。,v.,to change from one vehicle to another,transfer-v
+return,返回,We will return before the last train leaves.,我们会在末班车发车前回来。,v.,to go back,return-v
+return,往返票,"The clerk asked, ""Would you like a single or a return?""",售票员问：“您要单程票还是往返票？”,n.,a ticket for a trip to a place and back,return-n

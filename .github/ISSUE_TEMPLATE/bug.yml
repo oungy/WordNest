@@ -1,0 +1,27 @@
+name: 应用问题
+description: 反馈异常、兼容性或数据问题
+body:
+  - type: markdown
+    attributes:
+      value: 请先遮挡个人信息。不要上传 API Key、完整备份、私人对话或签名文件。
+  - type: input
+    id: environment
+    attributes:
+      label: 设备、Android 版本和拾词版本
+      placeholder: Pixel 8 · Android 16 · 拾词 1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 怎样可以重现
+      description: 从哪个页面进入，依次操作了什么？是否每次都会出现？
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期和实际结果
+      description: 如果与显示有关，请补充字号、主题和脱敏截图。
+    validations:
+      required: true

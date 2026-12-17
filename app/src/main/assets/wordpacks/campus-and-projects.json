@@ -1,0 +1,136 @@
+{
+  "id": "campus-and-projects",
+  "contentVersion": 1,
+  "sources": {
+    "headwords": {
+      "name": "12dicts 6.0.2, Special/2of5core.txt",
+      "author": "Alan Beale",
+      "rights": "Public domain per the author; acknowledgment requested.",
+      "url": "https://wordlist.aspell.net/12dicts-readme/"
+    },
+    "definitions": "English and Chinese definitions written for WordNest.",
+    "examples": "English examples and Chinese translations written for WordNest."
+  },
+  "words": [
+    {
+      "id": "schedule-noun", "spelling": "schedule", "partOfSpeech": "n.",
+      "definition": "a plan that shows when things are supposed to happen", "chineseDefinition": "日程表，时间安排",
+      "example": "Check the schedule before you book a room for our rehearsal.", "chineseExample": "给我们订排练室之前，先看一下日程表。"
+    },
+    {
+      "id": "deadline-noun", "spelling": "deadline", "partOfSpeech": "n.",
+      "definition": "the latest time by which a task must be finished", "chineseDefinition": "截止时间，最后期限",
+      "example": "The deadline is noon on Friday, so let's finish the slides on Thursday.", "chineseExample": "截止时间是周五中午，我们周四就把幻灯片做完吧。"
+    },
+    {
+      "id": "postpone-verb", "spelling": "postpone", "partOfSpeech": "v.",
+      "definition": "to move a planned event to a later time", "chineseDefinition": "推迟，延期",
+      "example": "Can we postpone the meeting until everyone has read the proposal?", "chineseExample": "我们能把会议推迟到大家都看完提案之后吗？"
+    },
+    {
+      "id": "attend-verb", "spelling": "attend", "partOfSpeech": "v.",
+      "definition": "to go to an event or be present at a class or meeting", "chineseDefinition": "参加，出席",
+      "example": "You can attend the workshop online if you cannot get to campus.", "chineseExample": "如果你来不了学校，也可以在线参加工作坊。"
+    },
+    {
+      "id": "assignment-noun", "spelling": "assignment", "partOfSpeech": "n.",
+      "definition": "a piece of work someone gives you to complete", "chineseDefinition": "作业，分派的任务",
+      "example": "For this assignment, interview a classmate and write a short profile.", "chineseExample": "这次作业要求采访一位同学，再写一篇简短的人物介绍。"
+    },
+    {
+      "id": "submit-verb", "spelling": "submit", "partOfSpeech": "v.",
+      "definition": "to send work or a form to someone for checking or approval", "chineseDefinition": "提交，递交",
+      "example": "Please submit the report as a PDF through the course website.", "chineseExample": "请通过课程网站提交 PDF 格式的报告。"
+    },
+    {
+      "id": "revise-verb", "spelling": "revise", "partOfSpeech": "v.",
+      "definition": "to change written work to improve it or correct mistakes", "chineseDefinition": "修改，修订",
+      "example": "I'll revise the introduction after we agree on the main argument.", "chineseExample": "等我们确定主要论点后，我会修改引言。"
+    },
+    {
+      "id": "outline-noun", "spelling": "outline", "partOfSpeech": "n.",
+      "definition": "a plan that lists the main points without giving all the details", "chineseDefinition": "提纲，概要",
+      "example": "I shared an outline so we could agree on the order of the slides.", "chineseExample": "我发了一份提纲，好让大家一起确定幻灯片的顺序。"
+    },
+    {
+      "id": "explain-verb", "spelling": "explain", "partOfSpeech": "v.",
+      "definition": "to make something easier to understand by giving details or reasons", "chineseDefinition": "解释，说明",
+      "example": "Could you explain why the results changed when we added more data?", "chineseExample": "你能解释一下为什么加入更多数据后结果变了吗？"
+    },
+    {
+      "id": "discuss-verb", "spelling": "discuss", "partOfSpeech": "v.",
+      "definition": "to talk about a subject and exchange ideas about it", "chineseDefinition": "讨论，商议",
+      "example": "Let's discuss the two designs before we vote on one.", "chineseExample": "我们先讨论这两个设计，再投票决定选哪个。"
+    },
+    {
+      "id": "compare-verb", "spelling": "compare", "partOfSpeech": "v.",
+      "definition": "to examine things to find how they are alike or different", "chineseDefinition": "比较，对比",
+      "example": "Compare your notes with mine to see if we missed any instructions.", "chineseExample": "把你的笔记和我的对照一下，看看有没有漏掉什么要求。"
+    },
+    {
+      "id": "suggest-verb", "spelling": "suggest", "partOfSpeech": "v.",
+      "definition": "to offer an idea for other people to consider", "chineseDefinition": "建议，提议",
+      "example": "I suggest starting with a simple demo so the audience can follow along.", "chineseExample": "我建议先做个简单演示，这样听众更容易跟上。"
+    },
+    {
+      "id": "review-verb", "spelling": "review", "partOfSpeech": "v.",
+      "definition": "to look over a piece of work to check its quality or accuracy", "chineseDefinition": "审阅，检查",
+      "example": "Can you review my slides for errors before I send them to the group?", "chineseExample": "我把幻灯片发到群里之前，你能帮我检查一下有没有错误吗？"
+    },
+    {
+      "id": "confirm-verb", "spelling": "confirm", "partOfSpeech": "v.",
+      "definition": "to say or show that a fact or arrangement is definite", "chineseDefinition": "确认，证实",
+      "example": "Please confirm the room number before I send the reminder.", "chineseExample": "我发提醒之前，请先确认一下房间号。"
+    },
+    {
+      "id": "arrange-verb", "spelling": "arrange", "partOfSpeech": "v.",
+      "definition": "to make the plans needed for something to happen", "chineseDefinition": "安排，筹备",
+      "example": "I'll arrange a rehearsal so everyone can practice their part.", "chineseExample": "我会安排一次彩排，让每个人都练一下自己负责的部分。"
+    },
+    {
+      "id": "reserve-verb", "spelling": "reserve", "partOfSpeech": "v.",
+      "definition": "to book something so that it will be available for you later", "chineseDefinition": "预订，预约",
+      "example": "We need to reserve a study room for the group presentation.", "chineseExample": "我们得为小组展示预约一间自习室。"
+    },
+    {
+      "id": "budget-noun", "spelling": "budget", "partOfSpeech": "n.",
+      "definition": "the amount of money set aside for a particular purpose", "chineseDefinition": "预算",
+      "example": "Our budget covers poster printing but leaves little for decorations.", "chineseExample": "我们的预算够印海报，但留给装饰的钱不多。"
+    },
+    {
+      "id": "expense-noun", "spelling": "expense", "partOfSpeech": "n.",
+      "definition": "an amount of money you spend on something", "chineseDefinition": "开支，费用",
+      "example": "Printing the posters was our biggest expense this month.", "chineseExample": "印海报是我们这个月最大的一笔开支。"
+    },
+    {
+      "id": "request-noun", "spelling": "request", "partOfSpeech": "n.",
+      "definition": "an act of asking someone for something, often formally", "chineseDefinition": "请求，申请",
+      "example": "Our request for a larger classroom was approved this morning.", "chineseExample": "我们申请换到更大的教室，今天早上获批了。"
+    },
+    {
+      "id": "respond-verb", "spelling": "respond", "partOfSpeech": "v.",
+      "definition": "to give an answer after someone asks or writes to you", "chineseDefinition": "回应，答复",
+      "example": "Please respond by Tuesday so we know how many seats to save.", "chineseExample": "请在周二前回复，好让我们知道要留多少座位。"
+    },
+    {
+      "id": "feedback-noun", "spelling": "feedback", "partOfSpeech": "n.",
+      "definition": "comments on your work that help you judge or improve it", "chineseDefinition": "反馈，意见",
+      "example": "The feedback from our first rehearsal helped us cut two confusing slides.", "chineseExample": "第一次彩排收到的反馈让我们删掉了两页不好懂的幻灯片。"
+    },
+    {
+      "id": "improve-verb", "spelling": "improve", "partOfSpeech": "v.",
+      "definition": "to make something better or become better", "chineseDefinition": "改进，提高",
+      "example": "We can improve the instructions by adding a real example.", "chineseExample": "加一个实际例子，说明就会更清楚。"
+    },
+    {
+      "id": "contribute-verb", "spelling": "contribute", "partOfSpeech": "v.",
+      "definition": "to give ideas, time, or work to a shared effort", "chineseDefinition": "贡献，出力",
+      "example": "Everyone can contribute one question for the class discussion.", "chineseExample": "每个人都可以为课堂讨论提一个问题。"
+    },
+    {
+      "id": "progress-noun", "spelling": "progress", "partOfSpeech": "n.",
+      "definition": "movement toward finishing something or reaching a goal", "chineseDefinition": "进展，进度",
+      "example": "We made enough progress today to start testing tomorrow.", "chineseExample": "我们今天的进展足够，明天就能开始测试。"
+    }
+  ]
+}

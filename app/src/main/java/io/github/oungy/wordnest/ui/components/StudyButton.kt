@@ -3,16 +3,12 @@ package io.github.oungy.wordnest.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.oungy.wordnest.ui.theme.ControlShape
@@ -24,36 +20,37 @@ internal fun StudyButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     primary: Boolean = true,
+    icon: Glyph? = null,
+    destructive: Boolean = false,
 ) {
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
+    val source = remember { MutableInteractionSource() }
+    val focused by source.collectIsFocusedAsState()
     val colors = MaterialTheme.colorScheme
-    val size = modifier.heightIn(min = 48.dp).focusProperties { canFocus = enabled }
-    if (primary) {
-        Button(
-            onClick = onClick,
-            modifier = size,
-            enabled = enabled,
-            shape = ControlShape,
-            border = if (focused) BorderStroke(2.dp, colors.onPrimary) else null,
-            interactionSource = interaction,
-        ) {
-            Text(label, textAlign = TextAlign.Center)
+    val fill = when {
+        destructive -> colors.errorContainer
+        primary -> colors.primary
+        else -> colors.primaryContainer
+    }
+    val ink = when {
+        destructive -> colors.onErrorContainer
+        primary -> colors.onPrimary
+        else -> colors.onPrimaryContainer
+    }
+    Button(
+        onClick, modifier.heightIn(min = 50.dp).focusProperties { canFocus = enabled }, enabled,
+        shape = ControlShape,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = fill, contentColor = ink, disabledContainerColor = colors.surfaceVariant,
+            disabledContentColor = colors.onSurfaceVariant.copy(alpha = 0.7f),
+        ),
+        contentPadding = PaddingValues(horizontal = 17.dp, vertical = 12.dp),
+        border = if (focused) BorderStroke(2.dp, ink) else null,
+        interactionSource = source,
+    ) {
+        if (icon != null) {
+            Mark(icon, 19.dp)
+            Spacer(Modifier.width(8.dp))
         }
-    } else {
-        OutlinedButton(
-            onClick = onClick,
-            modifier = size,
-            enabled = enabled,
-            shape = ControlShape,
-            border = when {
-                !enabled -> BorderStroke(1.dp, colors.outlineVariant)
-                focused -> BorderStroke(2.dp, colors.primary)
-                else -> BorderStroke(1.dp, colors.outline)
-            },
-            interactionSource = interaction,
-        ) {
-            Text(label, textAlign = TextAlign.Center)
-        }
+        Text(label, textAlign = TextAlign.Center)
     }
 }

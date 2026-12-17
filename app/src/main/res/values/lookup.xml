@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lookup_hint">Offline dictionary · %1$s in your library</string>
+    <string name="lookup_shelf">From the offline dictionary</string>
+    <string name="lookup_more">Showing the first 24 matches. Refine your search for more.</string>
+    <string name="lookup_none">No entry for this word yet. Try its base form in the library.</string>
+    <string name="lookup_form">Possible form of %1$s</string>
+    <string name="lookup_tap">Tap an English word to look it up offline.</string>
+    <string name="lookup_favorite">Add this entry to the library and star it</string>
+    <string name="reading_paste">Paste a passage</string>
+    <string name="reading_mine">Personal text</string>
+    <string name="reading_paste_hint">Paste English text to read and look up words offline. Saved passages are included in your study backup.</string>
+    <string name="reading_title_input">Title</string>
+    <string name="reading_body_input">English passage</string>
+    <string name="reading_zh_input">Translation (optional)</string>
+    <string name="reading_save_local">Save and read</string>
+    <string name="reading_text_size">%1$d / 6,000 characters</string>
+    <string name="reading_paste_long">Each text can have up to 6,000 characters. Paste a shorter passage.</string>
+    <string name="reading_paste_letter">Enter a passage with English words.</string>
+    <string name="reading_discard">Discard this draft?</string>
+    <string name="reading_discard_yes">Discard draft</string>
+    <string name="reading_discard_no">Keep writing</string>
+    <string name="receive_hint">Select an English word to look it up, or share a passage as plain text.</string>
+</resources>

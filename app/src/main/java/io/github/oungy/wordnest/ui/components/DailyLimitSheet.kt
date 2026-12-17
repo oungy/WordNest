@@ -53,9 +53,9 @@ internal fun DailyLimitSheet(
     ) {
         OutlinedTextField(
             value = draft,
-            onValueChange = { draft = it },
+            onValueChange = { draft = it.take(8) },
             modifier = Modifier.fillMaxWidth().focusRequester(inputFocus),
-            label = { Text(stringResource(R.string.daily_goal_input)) },
+            label = { FieldLabel(stringResource(R.string.daily_goal_input)) },
             supportingText = { Text(stringResource(R.string.daily_goal_range, DailyLimits.first, DailyLimits.last)) },
             shape = ControlShape,
             singleLine = true,

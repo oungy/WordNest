@@ -1,33 +1,22 @@
 package io.github.oungy.wordnest.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.*
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -35,6 +24,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import io.github.oungy.wordnest.R
 import io.github.oungy.wordnest.ui.theme.ControlShape
+import kotlinx.coroutines.launch
 
 internal data class SelectionOption(
     val id: String,
@@ -56,100 +46,102 @@ internal fun SelectionSheet(
     searchLabel: String = stringResource(R.string.search_books),
     emptyLabel: String = stringResource(R.string.no_books_found),
     error: String? = null,
+    footer: String? = null,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     val inputMode = LocalInputModeManager.current
-    var draft by rememberSaveable(
-        stateSaver = listSaver<Set<String>, String>(save = { it.toList() }, restore = { it.toSet() }),
-    ) { mutableStateOf(selection.toSet()) }
+    // Saving thousands of UUID strings can overflow the Activity's state bundle.
+    // Positions are compact, and can only be restored against the same ID sequence.
+    val saver = remember(options) {
+        val ids = options.map { it.id }
+        val signature = ids.hashCode()
+        Saver<Set<String>, IntArray>(
+            save = { chosen -> (listOf(signature) + ids.indices.filter { ids[it] in chosen }).toIntArray() },
+            restore = { encoded ->
+                if (encoded.firstOrNull() != signature) null
+                else encoded.drop(1).mapNotNull { ids.getOrNull(it) }.toSet()
+            },
+        )
+    }
+    var draft by rememberSaveable(stateSaver = saver) { mutableStateOf(selection.toSet()) }
     var query by rememberSaveable { mutableStateOf("") }
     val search = query.trim()
-    val visibleOptions = options.filter { option ->
-        option.title.contains(search, ignoreCase = true) ||
-            option.description.contains(search, ignoreCase = true)
+    val visible = remember(options, search) {
+        if (search.isBlank()) options else options.filter {
+            it.title.contains(search, true) || it.description.contains(search, true)
+        }
     }
-    val enabledOptions = visibleOptions.filter(SelectionOption::enabled)
-    val ids = options.map(SelectionOption::id)
-    val focus = remember(ids) { ids.associateWith { FocusRequester() } }
-    val searchFocus = remember { FocusRequester() }
-    val selectedInView = remember { BringIntoViewRequester() }
+    val state = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    var target by remember { mutableStateOf<String?>(null) }
+    fun moveTo(index: Int, request: Boolean = true) {
+        val option = visible.getOrNull(index) ?: return
+        if (request) target = option.id
+        scope.launch { state.scrollToItem(index) }
+    }
 
     WordNestSheet(
         title = title,
         useGlass = useGlass,
         onDismiss = onDismiss,
         onExpanded = {
-            if (inputMode.inputMode == InputMode.Keyboard) {
-                val target = enabledOptions.firstOrNull { it.id in draft } ?: enabledOptions.firstOrNull()
-                (focus[target?.id] ?: searchFocus).requestFocus()
-            } else {
-                selectedInView.bringIntoView()
-            }
+            val first = visible.indexOfFirst { it.enabled && it.id in draft }
+            moveTo(if (first < 0) visible.indexOfFirst { it.enabled } else first,
+                request = inputMode.inputMode == InputMode.Keyboard)
         },
     ) {
         OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth().focusRequester(searchFocus),
-            label = { Text(searchLabel) },
-            shape = ControlShape,
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { keyboard?.hide() }),
+            value = query, onValueChange = { query = it.take(128); target = null; state.requestScrollToItem(0) },
+            modifier = Modifier.fillMaxWidth(), label = { FieldLabel(searchLabel, stringResource(R.string.short_search)) },
+            shape = ControlShape, singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
         )
-        if (visibleOptions.isEmpty()) {
-            Text(
-                text = emptyLabel,
-                modifier = Modifier.padding(vertical = 12.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        val firstSelected = visibleOptions.firstOrNull { it.id in draft }?.id
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            visibleOptions.forEach { option ->
-                key(option.id) {
-                    ChoiceRow(
-                        title = option.title,
-                        description = listOfNotNull(option.description.takeIf { it.isNotBlank() }, option.progress)
-                            .joinToString("\n").ifBlank { null },
-                        enabled = option.enabled,
-                        multiple = true,
-                        selected = option.id in draft,
-                        onSelect = {
-                            draft = if (option.id in draft) draft - option.id else draft + option.id
-                        },
-                        modifier = (if (option.id == firstSelected) {
-                            Modifier.bringIntoViewRequester(selectedInView)
-                        } else {
-                            Modifier
-                        }).focusRequester(focus.getValue(option.id)).onPreviewKeyEvent { event ->
-                            if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                            val index = enabledOptions.indexOf(option)
-                            val target = when (event.key) {
-                                Key.DirectionUp -> enabledOptions.getOrNull(index - 1)
-                                Key.DirectionDown -> enabledOptions.getOrNull(index + 1)
-                                Key.MoveHome -> enabledOptions.firstOrNull()
-                                Key.MoveEnd -> enabledOptions.lastOrNull()
-                                else -> null
-                            }
-                            target != null && focus.getValue(target.id).requestFocus()
-                        },
-                    )
+        if (visible.isEmpty()) Caption(emptyLabel, Modifier.padding(vertical = 12.dp))
+        LazyColumn(
+            Modifier.fillMaxWidth().heightIn(max = with(LocalDensity.current) {
+                LocalWindowInfo.current.containerSize.height.toDp() * .44f
+            }),
+            state = state, verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            itemsIndexed(visible, key = { _, it -> it.id }) { index, option ->
+                val requester = remember { FocusRequester() }
+                LaunchedEffect(target, option.id) {
+                    if (target == option.id) {
+                        requester.requestFocus()
+                        target = null
+                    }
                 }
+                ChoiceRow(
+                    title = option.title,
+                    description = listOfNotNull(option.description.takeIf { it.isNotBlank() }, option.progress)
+                        .joinToString("\n").ifBlank { null },
+                    enabled = option.enabled,
+                    multiple = true,
+                    selected = option.id in draft,
+                    onSelect = { draft = if (option.id in draft) draft - option.id else draft + option.id },
+                    modifier = Modifier.focusRequester(requester).onPreviewKeyEvent { event ->
+                        if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                        val next = when (event.key) {
+                            Key.DirectionUp -> (index - 1 downTo 0).firstOrNull { visible[it].enabled }
+                            Key.DirectionDown -> (index + 1 until visible.size).firstOrNull { visible[it].enabled }
+                            Key.MoveHome -> visible.indexOfFirst { it.enabled }
+                            Key.MoveEnd -> visible.indexOfLast { it.enabled }
+                            else -> null
+                        } ?: return@onPreviewKeyEvent false
+                        moveTo(next)
+                        true
+                    },
+                )
             }
         }
-        if (error != null) {
-            Text(error, color = MaterialTheme.colorScheme.error)
-        }
+        if (footer != null) Caption(footer)
+        if (error != null) Notice(error, true)
         StudyButton(
-            label = stringResource(R.string.apply_selection),
+            label = stringResource(R.string.selection_count, draft.size),
             modifier = Modifier.fillMaxWidth(),
             enabled = canConfirm && (draft.isNotEmpty() || selection.isNotEmpty()),
-            onClick = {
-                keyboard?.hide()
-                onConfirm(draft.toSet())
-            },
+            onClick = { keyboard?.hide(); onConfirm(draft.toSet()) },
         )
     }
 }

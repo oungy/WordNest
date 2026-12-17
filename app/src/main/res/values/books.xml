@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browse_books">Browse wordbooks</string>
+    <string name="browse_detail">Preview each book and choose what to keep in your dictionary.</string>
+    <string name="book_detail">About this book</string>
+    <string name="series_grades">Graded English</string>
+    <string name="series_local">Everyday collections</string>
+    <string name="series_import">Your imports</string>
+    <string name="pack_progress">Learned %1$d / %2$d</string>
+    <string name="pack_info">Version %1$d · %2$s</string>
+    <string name="pack_activated">Studying</string>
+    <string name="pack_installed">In dictionary</string>
+    <string name="pack_samples">A look inside</string>
+    <string name="pack_add">Add to dictionary</string>
+    <string name="pack_start">Add to study plan</string>
+    <string name="pack_study">Manage study books</string>
+    <string name="pack_info_study">Dictionary entries can be searched and saved without starting a study plan.</string>
+    <string name="pack_filter_all">All</string>
+    <string name="pack_filter_new">Unseen</string>
+    <string name="pack_empty">Every word in this book has been studied.</string>
+    <string name="pack_audio">Pronunciation uses your device’s offline English voice.</string>
+    <string name="pack_source">Word Atlas contributors · CC BY 4.0\nAdapted from AI-generated text at revision a921543. Check important meanings and examples with a dictionary. These levels are study guides, not exam lists.</string>
+    <string name="pack_own">Your own file. Check the source before sharing.</string>
+    <string name="pack_builtin">Original definitions and examples by WordNest.</string>
+    <string name="reference_open">More examples and senses</string>
+    <string name="reference_close">Show less</string>
+    <string name="reference_senses">Other meanings</string>
+    <string name="reference_family">Word family</string>
+    <string name="reference_syn">Similar words</string>
+    <string name="reference_ant">Opposites</string>
+    <string name="reference_example">In context</string>
+    <plurals name="pack_count">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <string name="book_word_content">Book contents</string>
+    <string name="book_source_help">Sources &amp; pronunciation</string>
+</resources>

@@ -1,5 +1,6 @@
 package io.github.oungy.wordnest.data.local.study
 
+import android.content.res.AssetManager
 import androidx.room.withTransaction
 import io.github.oungy.wordnest.domain.Rating
 import io.github.oungy.wordnest.domain.library.NotebookRules
@@ -11,12 +12,11 @@ internal data class LibrarySnapshot(
     val memberships: List<NotebookWord>,
 )
 
-internal class LibraryRepository(private val database: StudyDatabase) {
+internal class LibraryRepository(private val database: StudyDatabase, private val assets: AssetManager) {
     private val dao = database.libraryDao()
 
     suspend fun snapshot(): LibrarySnapshot = database.withTransaction {
-        val study = database.studyDao()
-        if (!study.hasCatalog()) SampleCatalog.insertInto(study)
+        database.studyDao().ensureBundledCatalog(assets)
         LibrarySnapshot(
             words = dao.words(Rating.Forgot.name, Rating.Unsure.name, masteryDays = 14),
             notebooks = dao.notebooks(),
@@ -24,12 +24,16 @@ internal class LibraryRepository(private val database: StudyDatabase) {
         )
     }
 
-    suspend fun saveNotebook(id: String?, name: String) {
+    suspend fun saveNotebook(id: String?, name: String, firstWord: String? = null) = database.withTransaction {
+        require(id == null || firstWord == null)
         require(NotebookRules.isValidName(name))
         val display = NotebookRules.normalizeName(name)
         val key = NotebookRules.nameKey(display)
         if (id == null) {
-            dao.create(Notebook(UUID.randomUUID().toString(), display, key))
+            val notebook = Notebook(UUID.randomUUID().toString(), display, key)
+            dao.create(notebook)
+            if (firstWord != null) dao.addMemberships(listOf(NotebookWord(notebook.id, firstWord)))
+            Unit
         } else {
             check(dao.rename(id, display, key) == 1)
         }
@@ -45,6 +49,13 @@ internal class LibraryRepository(private val database: StudyDatabase) {
     suspend fun setNotebooks(wordId: String, ids: Set<String>) = database.withTransaction {
         dao.clearNotebooks(wordId)
         dao.addMemberships(ids.map { NotebookWord(it, wordId) })
+    }
+
+    suspend fun setSaved(word: StudyWord, saved: Boolean) = database.withTransaction {
+        if (saved && word.id.startsWith("atlas-") && database.studyDao().word(word.id) == null) {
+            database.studyDao().insertWords(listOf(word))
+        }
+        setSaved(word.id, saved)
     }
 
     suspend fun setSaved(wordId: String, saved: Boolean) {

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 14 80 80" width="128" height="128" role="img" aria-labelledby="title">
+  <title id="title">WordNest · 拾词</title>
+  <rect x="14" y="14" width="80" height="80" rx="18" fill="#16584B"/>
+  <!-- Same foreground, pivot and scale as the Android adaptive icon. -->
+  <g transform="translate(54 54) scale(.86) translate(-54 -54)">
+    <path fill="#FFD099" d="M64,23a10,10 0,1 0,0.1 0Z"/>
+    <path fill="#D3EFE0" d="M19,37Q39,34 52,50L52,83Q40,68 22,68Z"/>
+    <path fill="#F8FBF6" d="M56,53Q65,42 89,38L85,68Q69,68 56,83Z"/>
+    <path fill="#16584B" d="M19,57Q39,53 52,74L52,78Q40,61 19,61ZM56,74Q66,56 88,55V59Q69,60 56,78Z"/>
+  </g>
+</svg>

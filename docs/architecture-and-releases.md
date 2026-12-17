@@ -1,6 +1,6 @@
 # 可维护架构与发布约定
 
-阶段 2 已接入本地选书、新词计划、到期复习、收藏与个人词本。当前使用单 app module，Room 保存学习数据，DataStore 保存外观。构建方法见 [开发指南](development.md)。
+正式版 1.0.0 保留单个原生 Android 模块。Room schema 3 保存词书、学习、阅读和会话。DataStore 管理设备偏好。连接和备份均由用户主动发起。构建方法见[开发指南](development.md)，操作流程见[使用指南](self-use.md)。
 
 ## 结构
 
@@ -9,7 +9,9 @@
 - ui：Compose 主题、导航和按 learning / library / reading / chat / settings 划分的页面。
 - domain：词本增删规则、复习规则、阅读目标词选择与覆盖检查；不依赖网络和 UI。
 - data/local：Room 数据、事务、查询和迁移；一般偏好可使用 DataStore。
-- data/remote：DeepSeek 客户端、词书清单与更新下载，均通过可替换的数据接口供业务使用。
+- `data/remote/deepseek` 实现唯一的网络客户端。通过 `TutorService` 接口隔离设备测试和实际请求。
+- `data/wordpacks` 校验导入文件并解析内置检索索引。当前没有远程词书下载服务。
+- `data/backup` 使用固定表和列顺序读写带版本与校验值的 UTF-8 JSON。
 - data/security：Key 加密存储；签名密钥属于发布基础设施，不属于应用数据。
 
 ## 数据边界
@@ -21,16 +23,16 @@
 - Notebook + NotebookWord：用户集合，多对多关系；组合键防止重复词；删除 Notebook 仅删除关联。
 - WordPack + WordPackEntry：学习词书及条目关系；清单版本、内容版本、词条身份分开。
 - 在学词书选择：独立保存当前参与新词计划的词书 ID，与下载状态、个人收藏和历史记录分离，支持单选或多选。
-- 每日计划及条目：保存学习日期、选书与每日数量快照、目标词条 ID、顺序和完成状态；事务生成且同日重复请求复用已有计划，同一计划内词条 ID 唯一。新词选择与到期复习分别计算，学习事件仍是历史依据。跨日与时区变化规则在实现时明确。
-- ChatSession + ChatMessage：本地对话，携带上下文快照；Key 不进入消息表。
-- GeneratedReading：文章、目标词 ID、目标词义／词形、覆盖结果、模型及提示模板版本。
-- UserNote：用户注释与来源内容分离，词书升级不覆盖笔记。
+- 每日计划及条目：保存学习日期、选书与每日数量快照、目标词条 ID、顺序和完成状态；事务生成且同日重复请求复用已有计划，同一计划内词条 ID 唯一。新词选择与到期复习分别计算，学习事件仍是历史依据。按设备本地日历日处理。
+- `Conversation` 保存上下文快照，`Exchange` 将一个问题和回复记为一轮。中止的回答可见，重发时排除。
+- `Article` 与 `ArticleWord` 保存文章、目标词 ID、覆盖结果、模型及提示模板版本。用户自存短文使用 `clip-` ID 和版本 0，不要求译文或目标词。
+- `WordNote` 单独保存个人笔记，词书升级不覆盖。
 
 “删除词本后学习记录还在”“同一词重复导入不重置进度”“内容包更新不覆盖笔记”均属于必须验证的规则。
 
 每日计划还需验证：单书与多书选词、多书重叠去重、总量限制与余量补足、无在学词书、全部学完、重启复用计划、换书后保留历史及到期复习。产品默认行为见 [当前在学词书与每日计划](product-design.md#当前在学词书与每日计划)。
 
-阶段 1 以设备本地日期标识计划和复习到期日。进入「开始学习」时才保存当天的词书、目标量和词序。当设备日期变化，今日页加载对应日期的计划和待复习词。切换回已有计划的日期会重新使用原词序，其中已经学过的词按共享学习状态计入已学。题卡作答时若发现日期已变化，会返回今日页刷新计划。
+阶段 1 以设备本地日期标识计划和复习到期日。进入「开始学习」时才保存当天的词书、目标量和词序。当设备日期变化，今日页加载对应日期的计划和待复习词。切换回已有计划的日期会重新使用原词序，其中已经学过的词按共享学习状态计入已学。相邻计划的在学书集合一致时，读取前一份计划保存的词书顺序，从下一本有余量的词书开始。主页比较选书集合，轮换顺序本身不会触发改书提示。题卡作答时若发现日期已变化，会返回今日页刷新计划。
 
 每日新词目标默认 5，可设置 1 至 200。复习规则版本 1 按「忘记」隔 1 天、「模糊」隔 2 天。「记得」将上次间隔加倍，最短 3 天、最长 30 天。作答事件和下次复习日期在同一事务写入。
 
@@ -40,7 +42,19 @@ Room schema 2 在 schema 1 的基础上自动增加 `notebooks`、`notebook_word
 
 生词来自主动收藏，错词来自任意一次「忘记」记录。「当前待巩固」在历史错词中筛选最近一次为「忘记」或「模糊」的词。已学来自学习事件。当前复习间隔达到 14 天时，词条归入「已掌握」。之后评为「忘记」或「模糊」会重新进入较短间隔。四个分类可以重叠。
 
-## 词书包格式建议
+## 当前迁移和备份
+
+从 schema 2 到 3 通过 Room 自动迁移补上词条拓展字段、书名、笔记、会话及文章表，保留 schema 1 到 2 的路径。不启用破坏性迁移。`StudyRepository.rate` 只接受当前队首，重新核对日期和词条 ID，事件与复习状态同事务更新。拼写练习只查询当天的作答。
+
+备份格式 1 按固定 16 张表、列与插入顺序流式读写，上限 64 MiB。导出先在应用缓存生成并自检，再通过系统文件选择器写出。恢复先复制到私有缓存，校验结构、版本、数字范围和内容摘要，预览后在事务中重新校验、写回并检查引用完整性。失败回滚。SHA-256 用于发现内容损坏，不能识别来源或加密文件。仅恢复自己信任的备份。原设备会话、密钥和 DataStore 设置不会被替换。
+
+## 文件和系统入口
+
+`PickupActivity` 只接收 [Android 选中文本](https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT)与[纯文本分享](https://developer.android.com/develop/ui/compose/sharing/receive)。单词查询只读短释义索引和需要的完整记录，首次收藏才写入词库。段落先进入编辑器。应用不监视剪贴板，不自动向服务提交文字。
+
+`ReminderReceiver` 默认禁用。启用后按本地日历计算下一次时间，使用非唤醒式[非精确闹钟](https://developer.android.com/develop/background-work/services/alarms)，在送达、重启、时区与时间变化、应用升级后重新计算。Android 13 及以上在用户确认保存时申请[通知权限](https://developer.android.com/develop/ui/compose/notifications/notification-permission)。关闭时撤销提醒与接收器。
+
+## 后续可下载词书包格式建议
 
 清单至少包括 packId、displayName、category、sourceUrl、sourceEdition、publisherOrCompiler、licenseIdOrTermsUrl、redistributionStatus、contentVersion、formatVersion、minSupportedAppVersion、entryCount、sha256。
 
@@ -50,7 +64,7 @@ Room schema 2 在 schema 1 的基础上自动增加 `notebooks`、`notebook_word
 
 ## DeepSeek 接口约定
 
-默认 HTTPS 服务地址为 https://api.deepseek.com，使用官方模型列表与 /chat/completions 接口。模型列表和 chat 的具体字段以实际实施时官方文档为准。
+客户端固定访问 `https://api.deepseek.com`，使用 [GET /models](https://api-docs.deepseek.com/zh-cn/api/list-models/) 获取模型，通过 [POST /chat/completions](https://api-docs.deepseek.com/zh-cn/api/create-chat-completion/) 请求流式内容。禁用重定向与缓存，连接超时 12 秒，单次读取超时 45 秒，生成请求不自动重发。SSE 同时收到 `stop` 和 `[DONE]` 才算完整。阅读使用 JSON 输出，解析后再核对目标原形。
 
 API 接入包含：
 
@@ -65,18 +79,18 @@ API 接入包含：
 
 ## 四种版本分别维护
 
-| 类型 | 规则 | 举例（规划） |
+| 类型 | 规则 | 已实现版本 |
 | --- | --- | --- |
-| 应用对外版本 | 明确标识预发布；按兼容性、功能、修复递增 | 0.1.0-alpha.1 → 0.1.0 |
-| Android versionCode | 每次发布严格递增整数，不从日期随意拼接 | 1 → 2 → 3 |
-| Room schema version | 结构变化递增并提供迁移路径 | 1 → 2 |
-| 词书内容／格式版本 | 内容修订与文件格式变更独立 | content 2026.1 / format 1 |
+| 应用对外版本 | 明确标识预发布；按兼容性、功能、修复递增 | 0.1.0-alpha.7 → 0.2.0-beta.1 → 1.0.0 |
+| Android versionCode | 每次发布严格递增整数，不从日期随意拼接 | 7 → 8 → 9 |
+| Room schema version | 结构变化递增并提供迁移路径 | 1 → 2 → 3 |
+| 词书内容／格式版本 | 内容修订与文件格式变更独立 | 分级词书 1，备份格式独立为 1 |
 
 设计稿 Revision 2 不是已发布的 App 0.2.0。
 
 ## 应用升级
 
-- applicationId 与发布签名身份保持连续；正式签名密钥安全备份，不提交 Git。
+- 从 1.0.0 起，正式版固定使用 `io.github.oungy.wordnest.android` 及独立的正式签名。原有 `io.github.oungy.wordnest` 用于 `personal`、`debug` 与早期自用版。两种安装互不覆盖，通过[学习备份](self-use.md#备份和迁移)迁移。妥善备份签名密钥，不提交 Git。
 - 数据库 schema 导出并纳入版本控制；每次变化编写迁移并验证，覆盖跨版本升级。
 - 生产数据禁止依赖 destructive migration；升级不能为了成功启动就清空学习记录。
 - 备份有格式版本和恢复检查；损坏、版本过新或来源不明的备份不能覆盖当前数据。
@@ -86,11 +100,11 @@ API 接入包含：
 
 ## 开源与 GitHub
 
-用户已创建公开仓库 `oungy/WordNest` 并授权首次同步。本地 Git 保留设计历史，远程默认分支使用 main；日常功能开发使用独立分支。首次同步包含工程骨架、设计资料和构建工作流，不等于正式发布 App，也不替用户确定代码许可证。
+[oungy/WordNest](https://github.com/oungy/WordNest) 的默认分支为 `main`。日常开发使用独立分支，发布时用 `v主版本.次版本.修订号` 标记实际构建的提交。
 
-公开前准备 README、构建说明、明确开源许可证、CHANGELOG、贡献指南、问题模板、依赖和内容来源清单。代码许可和词书／音频许可分别管理；暂不替用户选定不可逆的公开许可。
+原创代码以 [MIT](../LICENSE) 发布。词书、工具及第三方依赖另见 [NOTICE](../NOTICE.md) 与[来源清单](content-sources.md)。提交改动请参阅[贡献指南](../CONTRIBUTING.md)。
 
-未来 CI 验证构建、静态检查、核心规则、数据库迁移和导入兼容性；Release 发布带版本标签的安装包、校验值和变更说明。签名凭据放在私密发布环境，普通 PR 不接触发布密钥。
+CI 校验离线词库、Room 结构、JVM 测试、Lint、调试与正式包构建和通用 APK 内容。设备上的数据库迁移、导入和升级另行验证。GitHub Releases 只提供独立签名的正式包、校验值与变更说明。密钥留在私有签名环境，普通构建和 PR 无需签名权限。
 
 ## 依据
 

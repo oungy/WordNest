@@ -24,6 +24,7 @@ import io.github.oungy.wordnest.R
 import io.github.oungy.wordnest.data.local.study.LibrarySnapshot
 import io.github.oungy.wordnest.data.local.study.Notebook
 import io.github.oungy.wordnest.domain.library.NotebookRules
+import io.github.oungy.wordnest.ui.components.FieldLabel
 import io.github.oungy.wordnest.ui.components.StudyButton
 import io.github.oungy.wordnest.ui.components.WordNestSheet
 import io.github.oungy.wordnest.ui.theme.ControlShape
@@ -32,6 +33,7 @@ import io.github.oungy.wordnest.ui.theme.ControlShape
 internal fun NotebookNameSheet(
     snapshot: LibrarySnapshot,
     editing: Notebook?,
+    firstWord: String?,
     useGlass: Boolean,
     busy: Boolean,
     saveError: String?,
@@ -63,9 +65,10 @@ internal fun NotebookNameSheet(
         useGlass = useGlass, onDismiss = onDismiss,
         onExpanded = { if (inputMode.inputMode == InputMode.Keyboard) inputFocus.requestFocus() },
     ) {
+        if (firstWord != null) Text(stringResource(R.string.library_join_detail, firstWord))
         OutlinedTextField(
-            value = draft, onValueChange = { draft = it },
-            label = { Text(stringResource(R.string.library_name)) },
+            value = draft, onValueChange = { draft = it.take(128) },
+            label = { FieldLabel(stringResource(R.string.library_name)) },
             singleLine = true, shape = ControlShape, enabled = !busy,
             isError = error != null, supportingText = { Text(error ?: stringResource(R.string.library_name_length)) },
             modifier = Modifier.fillMaxWidth().focusRequester(inputFocus),
@@ -73,6 +76,7 @@ internal fun NotebookNameSheet(
             keyboardActions = KeyboardActions(onDone = { submit() }),
         )
         if (saveError != null) Text(saveError, color = MaterialTheme.colorScheme.error)
-        StudyButton(stringResource(R.string.library_save_name), submit, Modifier.fillMaxWidth(), enabled = canSave)
+        StudyButton(stringResource(if (firstWord == null) R.string.library_save_name else R.string.library_create_join),
+            submit, Modifier.fillMaxWidth(), enabled = canSave)
     }
 }

@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.oungy.wordnest.R
 import io.github.oungy.wordnest.data.local.study.LibrarySnapshot
+import io.github.oungy.wordnest.domain.chat.ContextSelection
 import io.github.oungy.wordnest.ui.components.StudyButton
 import io.github.oungy.wordnest.ui.learning.StudyError
 import io.github.oungy.wordnest.ui.learning.StudyStatus
@@ -29,14 +30,18 @@ import kotlinx.coroutines.CancellationException
 internal fun LibraryDestination(
     modifier: Modifier,
     study: StudyViewModel,
+    revision: Int,
     useGlass: Boolean,
     onBack: () -> Unit,
-    onSheetVisible: (Boolean) -> Unit,
+    onImport: () -> Unit,
+    onSettings: () -> Unit,
+    onAsk: (ContextSelection) -> Unit,
+    onBooks: () -> Unit,
 ) {
     var snapshot by remember { mutableStateOf<LibrarySnapshot?>(null) }
     var failed by remember { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
-    LaunchedEffect(study, attempt) {
+    LaunchedEffect(study, attempt, revision) {
         failed = false
         try {
             snapshot = study.readLibrary()
@@ -59,7 +64,7 @@ internal fun LibraryDestination(
             }
         }
     } else {
-        LibraryScreen(modifier, current, useGlass, onBack, onSheetVisible, study::submitLibraryEdit) { id ->
+        LibraryScreen(modifier, current, useGlass, onBack, study, onImport, onSettings, onAsk, onBooks, study::submitLibraryEdit) { id ->
             try {
                 val updated = study.awaitLibraryEdit(id)
                 if (updated != null) snapshot = updated

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accent">强调色</string>
+    <string name="pine">松绿</string>
+    <string name="tide">潮蓝</string>
+    <string name="berry">莓果</string>
+    <string name="landscape">今日页湖景</string>
+    <string name="answer_language">问答讲解语言</string>
+    <string name="answer_follow">跟随界面语言</string>
+    <string name="answer_detail">展开讲解</string>
+    <string name="answer_detail_note">回答中加入搭配、例句和一道练习。较长的回答可能增加用量。</string>
+    <string name="ai_single">这个词怎么用？请给一个简短例句。</string>
+</resources>

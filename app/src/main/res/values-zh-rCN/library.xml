@@ -28,7 +28,6 @@
     <string name="library_search_words">搜索单词或释义</string>
     <string name="library_no_matches">没有匹配的单词。</string>
     <string name="library_empty_book">词本还是空的，可以先添加几个单词。</string>
-    <string name="library_manage">管理词本</string>
     <string name="library_rename">重命名词本</string>
     <string name="library_delete">删除词本</string>
     <string name="library_delete_message">删除「%1$s」？其中的词条、其他词本、收藏和学习记录都会保留。</string>
@@ -42,4 +41,6 @@
     <plurals name="library_word_count">
         <item quantity="other">%d 个单词</item>
     </plurals>
+    <string name="library_create_join">新建并加入</string>
+    <string name="library_join_detail">「%1$s」会成为这个词本的第一个单词。</string>
 </resources>

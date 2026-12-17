@@ -28,7 +28,7 @@ class LibraryRepositoryTest {
     fun open() {
         context.deleteDatabase(databaseName)
         database = StudyDatabase.open(context, databaseName)
-        library = LibraryRepository(database)
+        library = LibraryRepository(database, context.assets)
     }
 
     @After
@@ -54,7 +54,7 @@ class LibraryRepositoryTest {
 
     @Test
     fun changingMembershipAndDeletingNotebookPreserveOtherOwnersAndHistory() = runBlocking {
-        val study = StudyRepository(database)
+        val study = StudyRepository(database, context.assets)
         study.selectPacks(setOf("foundations"))
         val word = study.ensurePlan(today).nextNewWord!!.id
         study.rate(today, StudyMode.New, word, Rating.Forgot)
@@ -75,16 +75,16 @@ class LibraryRepositoryTest {
         library.deleteNotebook(a.id)
         database.close()
         database = StudyDatabase.open(context, databaseName)
-        library = LibraryRepository(database)
+        library = LibraryRepository(database, context.assets)
         val reopened = library.snapshot()
         assertEquals(listOf(NotebookWord(b.id, word)), reopened.memberships)
         assertEquals(2, reopened.words.count { it.word.spelling == "book" })
         val entry = reopened.words.single { it.word.id == word }
         assertTrue(entry.saved && entry.learned && entry.mistaken && entry.needsPractice)
         assertFalse(entry.mastered)
-        val afterDelete = StudyRepository(database)
+        val afterDelete = StudyRepository(database, context.assets)
         afterDelete.selectPacks(emptySet())
-        assertEquals(listOf(word), afterDelete.dashboard(today.plusDays(1)).dueWords.map { it.id })
+        assertEquals(word, afterDelete.dashboard(today.plusDays(1)).nextDueWord?.id)
         library.setSaved(word, false)
         library.setNotebooks(word, emptySet())
         val removed = library.snapshot()
@@ -95,7 +95,7 @@ class LibraryRepositoryTest {
 
     @Test
     fun successfulReviewsClearCurrentPracticeButKeepTheMistakeRecord() = runBlocking {
-        val study = StudyRepository(database)
+        val study = StudyRepository(database, context.assets)
         study.selectPacks(setOf("foundations"))
         val id = study.ensurePlan(today).nextNewWord!!.id
         study.rate(today, StudyMode.New, id, Rating.Forgot)

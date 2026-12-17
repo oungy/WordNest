@@ -1,5 +1,6 @@
 package io.github.oungy.wordnest.data.local.study
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -14,6 +15,11 @@ internal data class StudyWord(
     val chineseDefinition: String,
     val example: String,
     val chineseExample: String,
+    @ColumnInfo(defaultValue = "''") val uk: String = "",
+    @ColumnInfo(defaultValue = "''") val us: String = "",
+    @ColumnInfo(defaultValue = "''") val phrases: String = "",
+    @ColumnInfo(defaultValue = "''") val tip: String = "",
+    @ColumnInfo(defaultValue = "''") val reference: String = "",
 )
 
 @Entity(tableName = "study_packs")
@@ -21,6 +27,7 @@ internal data class StudyPack(
     @PrimaryKey val id: String,
     val position: Int,
     val contentVersion: Int,
+    @ColumnInfo(defaultValue = "''") val title: String = "",
 )
 
 @Entity(

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder">Daily reminder</string>
+    <string name="reminder_body">Take a moment to learn a word or revisit a passage.</string>
+    <string name="reminder_disabled">Off</string>
+    <string name="reminder_off">Turn off reminder</string>
+    <string name="reminder_blocked">Android notifications are off. Allow them in system settings to receive reminders.</string>
+    <string name="reminder_open">Notification settings</string>
+    <string name="reminder_apply">Save reminder</string>
+    <string name="reminder_note">Choose a time in the local 24-hour clock. Your device may delay this quiet notification to save battery.</string>
+    <string name="reminder_hour">Hour</string>
+    <string name="reminder_minute">Minute</string>
+    <string name="reminder_range">Enter an hour from 0 to 23 and a minute from 0 to 59.</string>
+</resources>

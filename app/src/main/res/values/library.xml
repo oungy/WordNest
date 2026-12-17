@@ -28,7 +28,6 @@
     <string name="library_search_words">Search words or meanings</string>
     <string name="library_no_matches">No matching words.</string>
     <string name="library_empty_book">This notebook is empty. Add a few words to get started.</string>
-    <string name="library_manage">Manage notebook</string>
     <string name="library_rename">Rename notebook</string>
     <string name="library_delete">Delete notebook</string>
     <string name="library_delete_message">Delete “%1$s”? Your words, other notebooks, saved words and learning history will be kept.</string>
@@ -43,4 +42,6 @@
         <item quantity="one">%d word</item>
         <item quantity="other">%d words</item>
     </plurals>
+    <string name="library_create_join">Create and add word</string>
+    <string name="library_join_detail">“%1$s” will be the first word in this notebook.</string>
 </resources>

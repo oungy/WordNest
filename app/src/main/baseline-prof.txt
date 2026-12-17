@@ -1,0 +1,43 @@
+# App-specific paths from a non-debuggable, unminified API 36 capture.
+# Limit wildcards to class families so Compose/Room generated names can change.
+# Keep the Jetpack library profiles. Do not compile every package eagerly.
+
+# Cold launch, theme, dashboard and first layout.
+Lio/github/oungy/wordnest/MainActivity;
+HSPLio/github/oungy/wordnest/MainActivity**->**(**)**
+HSPLio/github/oungy/wordnest/ui/WordNestAppKt**->**(**)**
+HSPLio/github/oungy/wordnest/ui/theme/ThemeKt**->**(**)**
+HSPLio/github/oungy/wordnest/ui/navigation/WordNestNavHostKt**->**(**)**
+HSPLio/github/oungy/wordnest/ui/navigation/StudyNavigationKt**->**(**)**
+HSPLio/github/oungy/wordnest/ui/learning/StudyViewModel**->**(**)**
+HSPLio/github/oungy/wordnest/ui/learning/StudyUiState**->**(**)**
+HSPLio/github/oungy/wordnest/ui/learning/TodayScreenKt**->**(**)**
+HSPLio/github/oungy/wordnest/ui/components/LakeArtKt**->**(**)**
+HSPLio/github/oungy/wordnest/ui/components/StudyButtonKt**->**(**)**
+HSPLio/github/oungy/wordnest/ui/components/SurfacesKt**->**(**)**
+HSPLio/github/oungy/wordnest/data/local/settings/PreferencesStore**->**(**)**
+HSPLio/github/oungy/wordnest/data/local/settings/AppearancePreferences**->**(**)**
+HSPLio/github/oungy/wordnest/data/local/study/StudyDatabase**->**(**)**
+HSPLio/github/oungy/wordnest/data/local/study/StudyDao_Impl**->**(**)**
+HSPLio/github/oungy/wordnest/data/local/study/StudyRepository**->**(**)**
+HSPLio/github/oungy/wordnest/data/local/study/StudyCatalogKt**->**(**)**
+HSPLio/github/oungy/wordnest/data/local/study/StudyDashboard**->**(**)**
+HSPLio/github/oungy/wordnest/domain/reading/ReadingKt**->**(**)**
+
+# Common interactions after the dashboard. The model client, settings,
+# import and restore are infrequent and intentionally excluded.
+HPLio/github/oungy/wordnest/ui/learning/ExerciseScreenKt**->**(**)**
+HPLio/github/oungy/wordnest/ui/components/ChoiceRowKt**->**(**)**
+HPLio/github/oungy/wordnest/ui/components/WordNestSheetKt**->**(**)**
+HPLio/github/oungy/wordnest/ui/components/SelectionSheetKt**->**(**)**
+HPLio/github/oungy/wordnest/ui/navigation/LibraryDestinationKt**->**(**)**
+HPLio/github/oungy/wordnest/ui/library/LibraryScreenKt**->**(**)**
+HPLio/github/oungy/wordnest/ui/library/LibraryContentKt**->**(**)**
+HPLio/github/oungy/wordnest/ui/library/BookShelfKt**->**(**)**
+HPLio/github/oungy/wordnest/ui/library/DefinitionSheetKt**->**(**)**
+HPLio/github/oungy/wordnest/ui/reading/ReadingScreenKt**->**(**)**
+HPLio/github/oungy/wordnest/ui/chat/ChatScreenKt**->**(**)**
+HPLio/github/oungy/wordnest/data/local/study/IndexWord;-><init>(**)V
+HPLio/github/oungy/wordnest/data/local/study/LibraryDao_Impl**->**(**)**
+HPLio/github/oungy/wordnest/data/wordpacks/OfflineDictionary**->**(**)**
+HPLio/github/oungy/wordnest/domain/reading/WordLookupKt**->**(**)**

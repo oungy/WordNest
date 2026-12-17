@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder">每日提醒</string>
+    <string name="reminder_body">抽一小会儿，温习单词或读一段英文。</string>
+    <string name="reminder_disabled">已关闭</string>
+    <string name="reminder_off">关闭提醒</string>
+    <string name="reminder_blocked">系统通知已关闭。可在系统设置中允许拾词发送提醒。</string>
+    <string name="reminder_open">系统通知设置</string>
+    <string name="reminder_apply">保存提醒</string>
+    <string name="reminder_note">按本地时间每天静默提醒一次。设备省电时可能稍晚送达，使用 24 小时制。</string>
+    <string name="reminder_hour">时</string>
+    <string name="reminder_minute">分</string>
+    <string name="reminder_range">小时为 0–23，分钟为 0–59。</string>
+</resources>

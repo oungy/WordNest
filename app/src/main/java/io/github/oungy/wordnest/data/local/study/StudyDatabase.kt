@@ -3,6 +3,7 @@ package io.github.oungy.wordnest.data.local.study
 import android.content.Context
 import androidx.room.AutoMigration
 import androidx.room.Dao
+import androidx.room.Embedded
 import androidx.room.Database
 import androidx.room.Insert
 import androidx.room.Query
@@ -25,13 +26,19 @@ import androidx.room.Upsert
         Notebook::class,
         NotebookWord::class,
         SavedWord::class,
+        WordNote::class,
+        Conversation::class,
+        Exchange::class,
+        Article::class,
+        ArticleWord::class,
     ],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    version = 3,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 internal abstract class StudyDatabase : RoomDatabase() {
     abstract fun studyDao(): StudyDao
     abstract fun libraryDao(): LibraryDao
+    abstract fun journal(): JournalDao
 
     companion object {
         fun open(context: Context, name: String = "wordnest-study.db"): StudyDatabase =
@@ -39,7 +46,15 @@ internal abstract class StudyDatabase : RoomDatabase() {
     }
 }
 
-internal data class PackProgress(val id: String, val learned: Int, val total: Int)
+internal data class PackProgress(
+    val id: String, val learned: Int, val total: Int, val title: String = "", val contentVersion: Int = 1,
+)
+
+internal data class DueCard(@Embedded val word: StudyWord, val intervalDays: Int)
+
+internal data class PlanProgress(val total: Int, val completed: Int)
+
+internal data class ActivityDay(val day: Long, val total: Int, val reviews: Int)
 
 @Dao
 internal interface StudyDao {
@@ -55,9 +70,48 @@ internal interface StudyDao {
     @Query("SELECT EXISTS(SELECT 1 FROM study_packs)")
     suspend fun hasCatalog(): Boolean
 
+    @Query("SELECT EXISTS(SELECT 1 FROM study_packs WHERE id = :id)")
+    suspend fun hasPack(id: String): Boolean
+
+    @Query("SELECT * FROM study_packs WHERE id = :id")
+    suspend fun pack(id: String): StudyPack?
+
+    @Query("SELECT COALESCE(MAX(position), 0) + 1 FROM study_packs")
+    suspend fun nextPosition(): Int
+
+    @Upsert
+    suspend fun putPack(pack: StudyPack)
+
+    @Upsert
+    suspend fun putWords(words: List<StudyWord>)
+
+    @Query("DELETE FROM study_pack_words WHERE packId = :id")
+    suspend fun removeEntries(id: String)
+
+    @Query("SELECT * FROM study_words WHERE id = :id")
+    suspend fun word(id: String): StudyWord?
+
+    @Query("SELECT w.* FROM study_pack_words p JOIN study_words w ON p.wordId = w.id WHERE p.packId = :id ORDER BY p.position")
+    suspend fun packWords(id: String): List<StudyWord>
+
+    @Query("SELECT wordId FROM study_pack_words WHERE packId=:id ORDER BY position")
+    suspend fun packWordIds(id: String): List<String>
+
+    @Query("SELECT * FROM study_words WHERE id IN (:ids)")
+    suspend fun wordsById(ids: List<String>): List<StudyWord>
+
+    @Query("SELECT day, COUNT(*) AS total, SUM(mode = 'Review') AS reviews FROM learning_events WHERE day BETWEEN :start AND :end GROUP BY day ORDER BY day")
+    suspend fun activity(start: Long, end: Long): List<ActivityDay>
+
+    @Query("SELECT w.* FROM learning_events e JOIN study_words w ON w.id=e.wordId WHERE e.day=:day ORDER BY e.rating='Forgot' DESC, e.rating='Unsure' DESC, e.rowid DESC LIMIT 20")
+    suspend fun practiceWords(day: Long): List<StudyWord>
+
+    @Query("SELECT wordId FROM daily_plan_words WHERE day=:day UNION SELECT wordId FROM learning_events WHERE day=:day")
+    suspend fun todayIds(day: Long): List<String>
+
     @Query(
         """
-        SELECT pack.id, COUNT(review.wordId) AS learned, COUNT(entry.wordId) AS total
+        SELECT pack.id, COUNT(review.wordId) AS learned, COUNT(entry.wordId) AS total, pack.title, pack.contentVersion
         FROM study_packs AS pack
         LEFT JOIN study_pack_words AS entry ON entry.packId = pack.id
         LEFT JOIN review_states AS review ON review.wordId = entry.wordId
@@ -111,11 +165,25 @@ internal interface StudyDao {
     @Query("SELECT packId FROM daily_plan_packs WHERE day = :day ORDER BY position")
     suspend fun planPackIds(day: Long): List<String>
 
+    @Query("""
+        SELECT packId FROM daily_plan_packs
+        WHERE day = (SELECT MAX(day) FROM daily_plans WHERE day < :day)
+        ORDER BY position
+    """)
+    suspend fun previousPlanPackIds(day: Long): List<String>
+
     @Insert
     suspend fun insertPlanWords(planWords: List<DailyPlanWord>)
 
-    @Query("SELECT COUNT(*) FROM daily_plan_words WHERE day = :day")
-    suspend fun planSize(day: Long): Int
+    @Query(
+        """
+        SELECT COUNT(entry.wordId) AS total, COUNT(review.wordId) AS completed
+        FROM daily_plan_words AS entry
+        LEFT JOIN review_states AS review ON review.wordId = entry.wordId
+        WHERE entry.day = :day
+        """,
+    )
+    suspend fun planProgress(day: Long): PlanProgress
 
     @Query(
         """
@@ -123,19 +191,22 @@ internal interface StudyDao {
         INNER JOIN study_words AS word ON word.id = entry.wordId
         WHERE entry.day = :day
           AND NOT EXISTS (SELECT 1 FROM review_states AS review WHERE review.wordId = entry.wordId)
-        ORDER BY entry.position
+        ORDER BY entry.position LIMIT 1
         """,
     )
-    suspend fun pendingPlanWords(day: Long): List<StudyWord>
+    suspend fun nextNewWord(day: Long): StudyWord?
 
     @Query(
         """
-        SELECT word.* FROM review_states AS review
+        SELECT word.*, review.intervalDays FROM review_states AS review
         INNER JOIN study_words AS word ON word.id = review.wordId
-        WHERE review.dueDay <= :day ORDER BY review.dueDay, review.wordId
+        WHERE review.dueDay <= :day ORDER BY review.dueDay, review.wordId LIMIT 1
         """,
     )
-    suspend fun dueWords(day: Long): List<StudyWord>
+    suspend fun nextDueCard(day: Long): DueCard?
+
+    @Query("SELECT COUNT(*) FROM review_states WHERE dueDay <= :day")
+    suspend fun dueCount(day: Long): Int
 
     @Query("SELECT * FROM review_states WHERE wordId = :wordId")
     suspend fun reviewState(wordId: String): ReviewState?

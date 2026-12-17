@@ -19,16 +19,25 @@ import io.github.oungy.wordnest.data.local.settings.ThemeMode
 import io.github.oungy.wordnest.ui.WordNestApp
 import io.github.oungy.wordnest.ui.learning.StudyViewModel
 import io.github.oungy.wordnest.ui.theme.WordNestTheme
+import io.github.oungy.wordnest.data.local.settings.scheduleReminder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() {
+open class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val preferences = PreferencesStore(applicationContext)
+        // A force-stop clears alarms. Re-arm only an explicitly enabled reminder.
+        if (this !is PickupActivity) lifecycleScope.launch(Dispatchers.IO) {
+            val minutes = preferences.appearance.first().reminderMinutes
+            if (minutes >= 0) scheduleReminder(applicationContext, minutes)
+        }
         val study = ViewModelProvider(this)[StudyViewModel::class.java]
+        if (this is PickupActivity && savedInstanceState == null) study.receive(sharedContent())
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 study.refresh()
@@ -53,7 +62,7 @@ class MainActivity : ComponentActivity() {
                 )
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
             }
-            WordNestTheme(darkTheme = darkTheme) {
+            WordNestTheme(darkTheme = darkTheme, accent = appearance.accent) {
                 WordNestApp(appearance = appearance, preferences = preferences, study = study)
             }
         }

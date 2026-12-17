@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accent">Accent color</string>
+    <string name="pine">Pine</string>
+    <string name="tide">Tide</string>
+    <string name="berry">Berry</string>
+    <string name="landscape">Lake illustration on Today</string>
+    <string name="answer_language">Tutor language</string>
+    <string name="answer_follow">Use app language</string>
+    <string name="answer_detail">Detailed explanations</string>
+    <string name="answer_detail_note">Request collocations, examples and a short practice question. Longer answers may cost more.</string>
+    <string name="ai_single">Show me how to use this word, with one short example.</string>
+</resources>

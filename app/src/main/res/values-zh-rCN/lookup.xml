@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lookup_hint">离线词典 · 已入库 %1$s</string>
+    <string name="lookup_shelf">离线词典</string>
+    <string name="lookup_more">最多列出 24 条匹配，输入更完整的词可缩小范围。</string>
+    <string name="lookup_none">离线词典暂未收录，可在词本中试搜原形。</string>
+    <string name="lookup_form">可能的原形 · %1$s</string>
+    <string name="lookup_tap">轻点英文单词，可离线查义。</string>
+    <string name="lookup_favorite">加入词库并收藏</string>
+    <string name="reading_paste">粘贴短文</string>
+    <string name="reading_mine">自存短文</string>
+    <string name="reading_paste_hint">粘贴英文，随时点词查义。保存后可离线读，也会随学习数据一起备份。</string>
+    <string name="reading_title_input">标题</string>
+    <string name="reading_body_input">英文正文</string>
+    <string name="reading_zh_input">译文（可选）</string>
+    <string name="reading_save_local">保存并阅读</string>
+    <string name="reading_text_size">%1$d / 6,000 字</string>
+    <string name="reading_paste_long">正文和译文各可输入 6,000 字，请分段粘贴。</string>
+    <string name="reading_paste_letter">请在正文中输入英文。</string>
+    <string name="reading_discard">放弃未保存的短文？</string>
+    <string name="reading_discard_yes">放弃草稿</string>
+    <string name="reading_discard_no">继续编辑</string>
+    <string name="receive_hint">可选中一个英文单词查义，也可以分享一段英文纯文本。</string>
+</resources>

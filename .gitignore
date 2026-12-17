@@ -18,6 +18,15 @@ captures/
 !.env.example
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.dpapi
+*.apk
+*.aab
+*.idsig
+*.apks
 keystore.properties
 signing.properties
 
