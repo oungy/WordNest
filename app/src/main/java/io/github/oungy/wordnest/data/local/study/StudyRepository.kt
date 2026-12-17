@@ -57,9 +57,10 @@ internal class StudyRepository(private val database: StudyDatabase, private val 
         require(dao.hasPack(id))
     }
 
-    suspend fun setDailyLimit(limit: Int) {
+    suspend fun setDailyLimit(limit: Int, day: LocalDate = LocalDate.now()) = database.withTransaction {
         require(limit in DailyLimits)
         dao.savePreferences(StudyPreferences(dailyLimit = limit))
+        dao.updateGoal(day.toEpochDay(), limit)
     }
 
     suspend fun ensurePlan(day: LocalDate): StudyDashboard = database.withTransaction {
@@ -111,9 +112,9 @@ internal class StudyRepository(private val database: StudyDatabase, private val 
             dailyLimit = goal,
             plan = plan,
             planPackIds = if (plan == null) emptyList() else dao.planPackIds(date),
-            newTotal = progress.total,
+            newTotal = progress.completed + progress.pending,
             newCompleted = progress.completed,
-            nextNewWord = if (plan != null && progress.completed < progress.total) dao.nextNewWord(date) else null,
+            nextNewWord = if (plan != null && progress.pending > 0) dao.nextNewWord(date) else null,
             nextDueCard = dao.nextDueCard(date),
             dueCount = dao.dueCount(date),
             activity = dao.activity(date - 6, date),

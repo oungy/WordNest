@@ -106,8 +106,7 @@ internal interface LibraryDao {
     @Query("""
         SELECT w.* FROM study_words w
         WHERE (:source = '*' OR
-               (:source = 'today' AND w.id IN (SELECT wordId FROM daily_plan_words WHERE day=:day
-                                               UNION SELECT wordId FROM learning_events WHERE day=:day)) OR
+               (:source = 'today' AND w.id IN (SELECT wordId FROM learning_events WHERE day=:day)) OR
                (:source = 'saved' AND w.id IN (SELECT wordId FROM saved_words)) OR
                w.id IN (SELECT wordId FROM notebook_words WHERE notebookId=:source))
           AND (instr(lower(w.spelling), lower(:q)) OR instr(w.chineseDefinition, :q)

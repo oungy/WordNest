@@ -52,7 +52,7 @@ internal data class PackProgress(
 
 internal data class DueCard(@Embedded val word: StudyWord, val intervalDays: Int)
 
-internal data class PlanProgress(val total: Int, val completed: Int)
+internal data class PlanProgress(val pending: Int, val completed: Int)
 
 internal data class ActivityDay(val day: Long, val total: Int, val reviews: Int)
 
@@ -106,7 +106,7 @@ internal interface StudyDao {
     @Query("SELECT w.* FROM learning_events e JOIN study_words w ON w.id=e.wordId WHERE e.day=:day ORDER BY e.rating='Forgot' DESC, e.rating='Unsure' DESC, e.rowid DESC LIMIT 20")
     suspend fun practiceWords(day: Long): List<StudyWord>
 
-    @Query("SELECT wordId FROM daily_plan_words WHERE day=:day UNION SELECT wordId FROM learning_events WHERE day=:day")
+    @Query("SELECT DISTINCT wordId FROM learning_events WHERE day=:day")
     suspend fun todayIds(day: Long): List<String>
 
     @Query(
@@ -156,6 +156,9 @@ internal interface StudyDao {
     @Query("SELECT * FROM daily_plans WHERE day = :day")
     suspend fun plan(day: Long): DailyPlan?
 
+    @Query("UPDATE daily_plans SET goal = :goal WHERE day = :day AND goal != :goal")
+    suspend fun updateGoal(day: Long, goal: Int)
+
     @Insert
     suspend fun insertPlan(plan: DailyPlan)
 
@@ -177,10 +180,11 @@ internal interface StudyDao {
 
     @Query(
         """
-        SELECT COUNT(entry.wordId) AS total, COUNT(review.wordId) AS completed
-        FROM daily_plan_words AS entry
-        LEFT JOIN review_states AS review ON review.wordId = entry.wordId
-        WHERE entry.day = :day
+        SELECT
+            (SELECT COUNT(*) FROM daily_plan_words AS entry
+             WHERE entry.day = :day AND NOT EXISTS
+               (SELECT 1 FROM review_states AS review WHERE review.wordId = entry.wordId)) AS pending,
+            (SELECT COUNT(*) FROM learning_events WHERE day = :day AND mode = 'New') AS completed
         """,
     )
     suspend fun planProgress(day: Long): PlanProgress
