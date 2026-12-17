@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>拾词 WordNest · 学习体验预览</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{
+  color-scheme:light;--desk:#f5f5f7;--paper:#fff;--soft:#f5f5f7;--ink:#18181b;--sub:#62636c;
+  --rule:#e3e3e7;--strong:#d3d4da;--blue:#2458d3;--wash:#ebf1ff;--on:#fff;--glass:#fffffff2;
+  --warn:#b4232e;--edge:#fff;--shade:0 1px 2px #1010210c,0 4px 10px #10102108;
+  --float:0 2px 4px #14141e0b,0 14px 30px #14141e08,0 34px 68px -18px #13132325;
+  --active:#e8e8ec;--btn:#fff;--phone:390px;--scale:16px;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;--desk:#101012;--paper:#000;--soft:#19191c;--ink:#f5f5f7;--sub:#aeafb9;
+  --rule:#2c2c31;--strong:#3e3f47;--blue:#8bb4ff;--wash:#132440;--on:#121215;--glass:#111113f2;
+  --warn:#ffa09d;--edge:#242428;--shade:0 2px 8px #0004;--float:0 14px 65px #0007,0 4px 8px #0003;
+  --active:#25252a;--btn:#1c1c20;
+}
+:root.compact{--phone:320px}
+:root.large{--scale:21px}
+body{margin:0;font:15px/1.55 "Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;
+  color:var(--ink);background:var(--desk);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,figure{margin:0}button,input{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:0;
+  padding:0 12px;border-radius:15px;background:none;min-height:44px;transition:transform .15s}
+button:active:not(:disabled){transform:scale(.978)}
+button:disabled{cursor:default;color:var(--sub)}
+button:focus-visible,input:focus-visible,[tabindex="0"]:focus-visible{outline:2.5px solid var(--blue);outline-offset:-2px}
+[hidden]{display:none!important}
+svg{width:21px;height:21px;display:block;flex:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;fill:none}
+a{color:var(--blue);text-underline-offset:3px}
+span,b,strong,div,p{min-width:0}
+.row,.apart,.brand,.line{display:flex;align-items:center;gap:10px}
+.apart{justify-content:space-between}
+.quiet{color:var(--sub)}
+.accent{color:var(--blue)}
+.sr{position:absolute;height:1px;width:1px;clip-path:inset(100%);overflow:hidden}
+.top{height:80px;padding:0 clamp(20px,4vw,72px)}
+.brand{gap:12px}
+.brand h1{font-size:20px;font-weight:650;letter-spacing:-.6px}
+.brand svg{height:34px;width:34px}
+.brand p{font-size:14px;border-left:1px solid var(--strong);padding-left:14px;margin-left:3px}
+.tools{gap:14px}
+.segment{display:flex;background:var(--active);padding:4px;gap:2px;border-radius:100px}
+.segment button{border-radius:100px;min-height:36px;font-size:14px;color:var(--sub);padding:0 15px;gap:7px}
+.segment button[aria-pressed=true]{color:var(--ink);background:var(--btn);box-shadow:var(--shade);font-weight:600}
+.segment svg,.tools svg{height:17px;width:17px}
+#reset{font-size:14px;color:var(--sub)}
+.layout{max-width:1144px;margin:auto;min-height:calc(100dvh - 90px);padding:6px 28px 42px;
+  display:grid;grid-template-columns:218px minmax(390px,1fr) 250px;gap:clamp(18px,3vw,54px);align-items:center}
+.left{align-self:center}
+.left h2,.note h3{font-size:13px;font-weight:500;color:var(--sub);margin:0 12px 13px;letter-spacing:.6px}
+#pages{display:grid;gap:5px}
+#pages button{width:100%;justify-content:flex-start;gap:14px;min-height:51px;text-align:left;padding:0 14px;font-size:16px}
+#pages button[aria-pressed=true]{background:var(--btn);box-shadow:var(--shade);font-weight:600}
+#pages button[aria-pressed=true] svg{color:var(--blue)}
+#pages button[aria-pressed=true]:after{content:"";width:6px;height:6px;border-radius:100%;background:var(--blue);margin-left:auto}
+.checks{border-top:1px solid var(--rule);margin-top:23px;padding-top:24px}
+.checks h2{margin-bottom:4px}
+.switch{width:100%;font-size:14px;justify-content:space-between;text-align:left}
+.switch:after{content:"";width:34px;height:20px;border-radius:24px;background:var(--strong);flex:none;
+  background-image:radial-gradient(circle at 10px 10px,white 7px,transparent 8px);box-shadow:inset 0 0 0 1px #8881}
+.switch[aria-checked=true]:after{background-color:#2458d3;background-image:radial-gradient(circle at 24px 10px,white 7px,transparent 8px)}
+.right{padding:0 2px 0 4px}
+.right h2{font-size:18px;letter-spacing:-.3px;font-weight:600}
+.amount{display:flex;align-items:baseline;gap:8px;margin:7px 0 11px}
+.amount b{font:570 56px/1.17 "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-2px}
+.amount span{font-size:16px}
+.counts{display:grid;gap:9px;font-size:14px}
+.counts .row:before{content:"";width:9px;height:9px;border-radius:3px;background:var(--blue)}
+.counts div:nth-child(2)>.row:before{background:var(--sub)}
+.counts b{font-size:16px;font-weight:600}
+.blocks{display:flex;gap:clamp(2px,.32vw,5px);margin:19px 0}
+.blocks i{flex:1}
+.blocks:has(i:nth-child(21)){gap:1px}
+.blocks i{height:14px;border-radius:4px;background:var(--blue)}
+.blocks i.old{background:var(--sub)}
+.after{font-size:14px;line-height:1.85;color:var(--sub);margin-top:14px}
+.note{border-top:1px solid var(--rule);margin-top:24px;padding-top:20px;font-size:14px;line-height:1.9}
+.note h3{margin:0 0 6px}
+.note p{min-height:78px}
+.disclaimer{font-size:12px;line-height:1.8;color:var(--sub);margin-top:24px}
+.phone{position:relative;isolation:isolate;container-type:size;justify-self:center;width:min(var(--phone),100%);font-size:var(--scale);
+  height:clamp(570px,calc(100dvh - 125px),820px);border-radius:40px;background:var(--paper);
+  box-shadow:var(--float),0 0 0 1px var(--strong),0 0 0 5px var(--edge),0 0 0 6px var(--strong);
+  display:flex;flex-direction:column;overflow:hidden;overflow-wrap:anywhere}
+.sys{padding:14px 26px 4px 28px;height:36px;flex:none;font:600 14px/1 "Segoe UI",sans-serif}
+.sys svg{width:69px;height:16px}
+.phone button{min-height:48px}
+.scroll:not(.sheet):not(#pickList){mask-image:linear-gradient(black calc(100% - 11px),transparent)}
+#pickList{scrollbar-gutter:stable}
+#pickList .cover{width:48px;height:63px}
+#pickList .cover strong{font-size:16px;top:6px;left:8px}
+#app{flex:1;min-height:0;display:flex;flex-direction:column}
+.grip{flex:none;width:108px;height:4px;border-radius:4px;background:var(--ink);margin:8px auto 10px}
+.bar{padding:1px 12px;flex:none;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center}
+.bar h2{font-size:1.04em;font-weight:620;line-height:1.4}
+.bar p{font-size:.78em;color:var(--sub)}
+.icon{width:48px;min-width:48px;border-radius:50%;padding:0}
+.icon[aria-pressed=true]{color:var(--blue)}
+.icon[aria-pressed=true] svg{fill:currentColor}
+.progress{height:4px;margin:9px 22px 0;border-radius:9px;background:var(--rule);overflow:hidden;flex:none}
+.progress div{height:100%;background:var(--blue);border-radius:9px}
+.scroll{overflow:auto;flex:1;min-height:0;padding:0 23px 18px;scrollbar-width:thin;scrollbar-color:var(--strong) transparent;overscroll-behavior:contain}
+.scroll:focus-visible{outline-offset:-3px}
+.word{display:flex;align-items:center;justify-content:center;flex-direction:column;
+  padding:clamp(22px,4.9vh,57px) 0 clamp(20px,3vh,38px);text-align:center;gap:8px}
+.term{font:500 2.95em/1.23 Georgia,"Times New Roman",serif;letter-spacing:-.035em}
+.word .term{font-size:clamp(1.55em,calc(145cqi / var(--chars,8)),2.95em);text-wrap:balance}
+.pron{min-height:32px;font:1.13em "Segoe UI",sans-serif;color:var(--sub)}
+.pos{font:italic .85em Georgia,serif;color:var(--sub);margin-right:8px}
+.meaning{border-top:1px solid var(--rule);padding-top:21px}
+.meaning h3{font-size:1.31em;font-weight:600}
+.meaning>p{font-size:.99em;margin-top:6px;color:var(--sub);line-height:1.55}
+.example{margin:22px 0 18px;background:var(--soft);border-radius:20px;padding:17px 18px}
+.english{font:1.18em/1.5 Georgia,"Times New Roman",serif}
+.english b{color:var(--blue);font-weight:bold}
+.example .quiet{margin-top:7px;font-size:.875em;line-height:1.7}
+.section{font-size:.83em;color:var(--sub);font-weight:500;margin:20px 0 8px}
+.pair{margin:0;padding:10px 0;border-bottom:1px solid var(--rule);flex-wrap:wrap;gap:1px 10px;font-size:.96em}
+.pair span{font-size:.9em}
+.usage{font-size:.92em;line-height:1.8;margin:8px 0 14px}
+.pending{display:flex;flex-direction:column;text-align:center;justify-content:center;min-height:95%;align-items:center;gap:13px}
+.pending .word{padding:0 0 16px}
+.pending .example{text-align:left;margin:0}
+.frost{background:var(--paper)}
+@supports (backdrop-filter:blur(12px)){
+  :root:not(.solid) .frost{background:var(--glass);backdrop-filter:blur(18px) saturate(115%)}
+}
+.dock{padding:13px 17px 0;border-top:1px solid var(--rule);box-shadow:0 -6px 24px #16163405;flex:none}
+.main,.outline,.answer,.soft{min-height:51px!important;padding:11px 15px;width:100%;border-radius:17px;font-weight:600}
+.main{background:var(--ink);color:var(--on);box-shadow:0 4px 9px #13132518}
+.main:disabled,.outline:disabled{color:var(--sub);background:var(--soft);box-shadow:none}
+.outline,.answer{border:1px solid var(--rule);background:var(--btn);box-shadow:var(--shade)}
+.soft{background:var(--soft)}
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.answer{padding:12px 3px;min-height:54px!important}
+.answer:last-child{border-color:transparent;background:var(--wash);color:var(--blue)}
+.ask{width:100%;font-size:.91em;margin-top:3px;gap:8px}
+.ask svg{width:18px;height:18px;color:var(--blue)}
+.ask:disabled svg{color:var(--sub)}
+.ask:disabled{opacity:1}
+.dock .ask:disabled{color:var(--sub);font-weight:400}
+.ratingHelp{font-size:.82em;text-align:center;line-height:1.7}
+.center{text-align:center;text-wrap:balance}
+.center h2{font-size:1.5em;font-weight:600}
+.done{min-height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:13px}
+.seal{display:grid;place-items:center;background:var(--wash);width:68px;height:68px;border-radius:50%;color:var(--blue);margin:0 auto 7px}
+.seal svg{width:31px;height:31px}
+.homeTitle{padding:12px 0 20px}
+.homeTitle h2{font-size:1.8em;letter-spacing:-.8px;line-height:1.4}
+.homeTitle p{font-size:.82em}
+.stat{padding:20px;border:1px solid var(--rule);border-radius:24px;box-shadow:var(--shade);margin-bottom:16px}
+.stat h3{font-size:1.02em}
+.big{font-size:2.55em;font-weight:600;letter-spacing:-1.3px}
+.stat .progress{margin:7px 0 20px;height:6px}
+.stat .quiet{font-size:.9em}
+.entry{width:100%;text-align:left;padding:14px 0;gap:14px;border-radius:0;border-bottom:1px solid var(--rule);justify-content:flex-start}
+.entry>span:not(.cover){flex:1}
+.entry strong{display:block;font-weight:600}
+.entry small{display:block;color:var(--sub);font-size:.83em;line-height:1.65;margin-top:3px}
+.entry>svg:last-child{width:18px;color:var(--sub)}
+.entry b{font-weight:500}
+.entry>svg:first-child{width:23px;height:23px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);margin:3px 15px 0;border-radius:28px;box-shadow:var(--shade);padding:4px;border:1px solid var(--rule)}
+.tabs button{flex-direction:column;gap:2px;padding:4px;font-size:.76em;border-radius:21px;color:var(--sub)}
+.tabs button[aria-current=page]{background:var(--soft);color:var(--blue);font-weight:600}
+.filters{display:flex;gap:7px;margin:3px 20px 4px}
+.filters button{flex:1;font-size:.94em;border-radius:16px;color:var(--sub)}
+.filters button[aria-pressed=true]{background:var(--soft);font-weight:600;color:var(--ink)}
+.filters button[aria-pressed=true]:before{content:"✓";color:var(--blue)}
+.cover{position:relative;display:block;width:64px;height:84px;border-radius:4px 11px 11px 4px;flex:none;overflow:hidden;
+  box-shadow:0 3px 6px #10102219,inset 4px 0 #0002,inset 5px 0 #fff3;color:white}
+.cover>svg{width:100%;height:100%;stroke:none}
+.cover strong{position:absolute;top:8px;left:11px;font:600 21px Georgia,serif}
+.book .accent{font-size:.81em}
+.book small{margin-top:2px}
+.source{margin:15px 0 0;font-size:.76em;line-height:1.7;color:var(--sub)}
+.options{display:grid;gap:10px;margin-bottom:16px}
+.choice{width:100%;text-align:left;justify-content:flex-start;background:var(--btn);padding:12px 15px;gap:14px;border:1px solid var(--rule);box-shadow:var(--shade)}
+.choice b{font-weight:500;color:var(--sub);font-size:.83em}
+.choice.rightAnswer,.choice:disabled.rightAnswer{color:var(--blue);background:var(--wash);font-weight:600}
+.choice.wrong,.error{color:var(--warn)!important}
+.dots{display:flex;gap:6px;align-items:center;justify-content:center;color:var(--sub);font-size:.8em;margin:16px 0}
+.dots i{width:9px;height:9px;border:1.3px solid var(--sub);border-radius:10px}
+.dots i.ok{background:var(--blue);border-color:transparent}
+.dots span{margin-left:5px}
+.blank{display:inline-block;width:4em;border-bottom:2px solid var(--blue)}
+.shade{position:absolute;inset:0;background:#08081352;display:flex;align-items:end;z-index:5}
+.sheet{width:100%;border-radius:28px 28px 0 0;padding:14px 20px 28px;max-height:92%;
+  overflow:auto;scrollbar-width:thin;box-shadow:0 -12px 40px #0001;border:1px solid var(--rule);overscroll-behavior:contain}
+.sheet h2{font-size:1.19em}
+.sheet p{font-size:.95em;line-height:1.8;margin:12px 0}
+.sheet .main{margin-top:12px}
+.sheet>.book{justify-content:center;border:0}
+.sheet:has(#pickList){display:flex;flex-direction:column;max-height:94%;padding-block:9px 18px}
+.sheet:has(#pickList)>:not(#pickList){flex:none}
+.sheet:has(#pickList) p{margin:6px 0;font-size:.88em;line-height:1.5}
+#pickList{min-height:90px;flex:0 1 auto}
+@container (max-height:520px){
+ .word{padding:12px 0;gap:4px}
+ .word .term,.term{font-size:clamp(1.42em,calc(138cqi / var(--chars,8)),2.16em)}
+ .pron{font-size:1em;min-height:26px}
+ .meaning{padding-top:12px}.meaning h3{font-size:1.1em}
+ .sheet:has(#pickList) .filters{margin:0}
+ .sheet:has(#pickList) p{font-size:.78em}
+ .sheet:has(#pickList) .main{margin-top:4px}
+ .bar p{font-size:.73em}
+ .dock{padding-inline:11px}
+ .answers{gap:6px}
+}
+.sheet>.book .cover{transform:scale(1.25);margin:10px}
+.field{margin:12px 0;display:flex;align-items:center;gap:10px}
+.field input{width:100%;text-align:center;min-width:0;padding:9px;border:1px solid var(--strong);
+  color:var(--ink);background:var(--soft);font-size:1.4em;border-radius:16px;font-weight:600}
+.field .icon{background:var(--soft);font-size:1.25em}
+@media(hover:hover){
+ button:not(:disabled):not([aria-pressed=true]):not(.main):not(.rightAnswer):hover{background:var(--active)}
+ button.main:hover:not(:disabled){filter:brightness(1.18)}
+}
+@media(max-width:1000px){
+ .layout{grid-template-columns:175px minmax(355px,1fr) 199px;gap:20px;padding-inline:20px}
+ .right{padding:0}.phone{max-width:calc(100% - 14px)}
+ .blocks{gap:4px}.blocks i{height:12px}
+}
+@media(max-width:830px){
+ .layout{grid-template-columns:minmax(325px,1fr) 215px;grid-template-rows:auto 1fr;max-width:715px;
+    padding:12px 25px 28px;gap:25px 36px;align-items:start;min-height:0}
+ .phone{grid-row:1/3;grid-column:1;max-width:100%}.top{height:74px}
+ #pages{gap:2px}#pages button{min-height:44px;font-size:15px}
+ .checks{margin-top:14px;padding-top:14px}.checks h2{display:none}.switch{min-height:39px}
+ .amount{margin:2px 0}.amount b{font-size:40px}.note{margin-top:14px;padding-top:12px}
+ .blocks{margin:12px 0}.note p{min-height:0}.disclaimer{margin-top:13px}
+}
+@media(max-width:615px){
+ .layout{display:flex;flex-direction:column;padding:0;align-items:center;gap:12px}
+ .top{height:58px;padding:0 13px}.brand{gap:8px}.brand h1{font-size:17px}.brand svg{width:28px;height:28px}
+ .brand p,.left h2,.tools span,.checks .long{display:none}.brand h1:after{content:"预览";font-size:12px;color:var(--sub);font-weight:400;margin-left:7px}
+ .tools{gap:3px}.segment{padding:3px}.segment button{padding:0 10px;min-height:34px}#reset{padding:0 8px}
+ .left{display:contents}#pages{order:0;grid-template-columns:repeat(5,1fr);width:min(100%,430px);padding:1px 8px 2px;gap:3px}
+ #pages button{padding:0 1px;justify-content:center;min-height:42px;border-radius:12px;font-size:14px}
+ #pages .long,#pages svg,#pages button[aria-pressed=true]:after{display:none}
+ .phone{order:1;height:clamp(425px,calc(100dvh - 142px),800px);max-width:100%;border-radius:25px;box-shadow:0 0 0 1px var(--rule),var(--shade)}
+ .sys{display:none}.grip{height:3px;margin:5px auto 8px}
+ .checks{order:2;display:flex;width:min(100%,420px);margin:0;padding:0;border:0;justify-content:center}
+ .switch{width:auto;gap:6px;font-size:13px;padding:0 7px}
+ .right{order:3;width:min(100%,430px);padding:18px 24px 36px}
+ .bar{padding-top:5px}.scroll{padding-inline:19px}
+}
+@media(max-height:680px){
+ .word{padding:16px 0}.sys{height:26px;padding-top:8px}.dock{padding-top:8px}.bar p{font-size:.76em}
+ .grip{margin:3px auto 8px}.example{margin-block:14px}.homeTitle{padding:10px 0}.meaning{padding-top:14px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-transparency:reduce){.phone .frost{backdrop-filter:none!important;background:var(--paper)!important}}
+</style>
+</head>
+<body>
+<header class="top apart">
+  <div class="brand">
+    <svg viewBox="14 14 80 80" aria-hidden="true" style="stroke:none"><rect x="14" y="14" width="80" height="80" rx="20" fill="currentColor"/>
+      <g transform="translate(54 54) scale(.83) translate(-54 -54)">
+        <circle cx="64" cy="33" r="10" fill="#80adff"/>
+        <path d="M19 37Q39 34 52 50L52 83Q40 68 22 68Z M56 53Q65 42 89 38L85 68Q69 68 56 83Z" fill="var(--on)"/>
+        <path d="M19 57Q39 53 52 74V78Q40 61 19 61ZM56 74Q66 56 88 55V59Q69 60 56 78Z" fill="currentColor"/>
+      </g>
+    </svg>
+    <h1>WordNest</h1><p class="quiet">学习体验预览</p>
+  </div>
+  <div class="tools row">
+    <div class="segment" role="group" aria-label="切换主题">
+      <button data-action="light" aria-pressed="true" aria-label="浅色" data-icon="sun"><span>浅色</span></button>
+      <button data-action="dark" aria-pressed="false" aria-label="深色" data-icon="moon"><span>深色</span></button>
+    </div>
+    <button id="reset" aria-label="重置示例" data-icon="reset" data-action="reset"><span>重置示例</span></button>
+  </div>
+</header>
+<main class="layout">
+  <aside class="left">
+    <h2>体验场景</h2>
+    <nav id="pages" aria-label="体验场景"></nav>
+    <div class="checks">
+      <h2>预览设置</h2>
+      <button class="switch" data-action="compact" role="switch" aria-checked="false"><span>窄屏<span class="long"> 320 px</span></span></button>
+      <button class="switch" data-action="large" role="switch" aria-checked="false">大字号</button>
+      <button class="switch" data-action="solid" role="switch" aria-checked="false">减少透明</button>
+    </div>
+  </aside>
+  <section class="phone" aria-label="拾词手机界面示意">
+    <div class="sys apart" aria-hidden="true">9:41
+      <svg viewBox="0 0 69 16"><path d="M1 13V11M5 13V8M9 13V5M13 13V2" stroke-width="2.7"/>
+        <path d="M21 5Q30 -2 39 5 M24 8Q30 3 36 8 M27 11Q30 8 33 11 M30 13v.4" stroke-width="2.1"/>
+        <rect x="45" y="2" height="12" width="21" rx="3" stroke-width="1.2"/><rect x="47" y="4" width="17" height="8" rx="1.3" stroke="none" fill="currentColor"/><path d="M68 7v2"/>
+      </svg>
+    </div>
+    <div id="app"></div><div class="grip" aria-hidden="true"></div>
+    <div id="overlay" class="shade" hidden></div>
+  </section>
+  <aside class="right">
+    <section id="forecast" aria-label="明日复习示例" aria-live="polite"></section>
+    <section class="note"><h3>试一试</h3><p id="guide"></p></section>
+    <p class="disclaimer">交互示意 · 本地样例数据<br>刷新即可重置。复习量为示例估算，未连接 Android 或 AI 服务。</p>
+  </aside>
+</main>
+<script>
+// Adapted from the bundled Word Atlas TSVs. See the credits in 词书库 and NOTICE.md.
+const cards={
+  A1:[
+    ["library","n.","/ˈlaɪbreri/","图书馆；藏书室","A place where people read or borrow books and other materials.","I borrowed three books from the library after school.","放学后，我从图书馆借了三本书。","public library｜公共图书馆 · library card｜借书证 · digital library｜数字图书馆 · library resources｜图书馆资源","library是借阅书籍的图书馆，bookshop是售书的书店。"],
+    ["Thursday","n.","/ˈθɝːzdeɪ/","星期四","the day after Wednesday and before Friday","We usually meet for lunch at home on Thursday.","我们通常周四在家一起吃午饭。","on Thursday｜在星期四 · Thursday morning｜星期四上午 · every Thursday｜每周四","星期名称首字母大写；具体某天前用on。"],
+    ["bedroom","n.","/ˈbedruːm/","卧室","A room used mainly for sleeping.","My bedroom gets plenty of sunlight in the morning.","我的卧室早晨阳光很充足。","share a bedroom｜共用卧室 · main bedroom｜主卧 · spare bedroom｜备用卧室 · bedroom furniture｜卧室家具","可数名词；a two-bedroom flat指两居室公寓。"],
+    ["clothes","n.","/kloʊðz/","衣服；服装","items worn to cover the body","Your clean clothes are drying outside in the sunshine.","你洗干净的衣服正在外面晒太阳。","casual clothes｜休闲服 · clean clothes｜干净衣物 · change clothes｜换衣服 · try on clothes｜试穿衣服","只有复数形式；一件衣服用an item of clothing。"],
+    ["strong","adj.","/strɔːŋ/","强壮的；有力的","having great physical power or force","My brother is strong enough to lift this sofa.","我哥哥力气很大，能抬起这张沙发。","strong evidence｜有力的证据 · strong winds｜强风 · strong foundation｜牢固的基础 · strong at maths｜擅长数学","strong at表示擅长；strong通常是形容词。"],
+    ["month","n.","/mʌnθ/","月；一个月","one of twelve yearly divisions, or roughly four weeks","I put aside a little money every month.","我每个月都会存下一点钱。","last month｜上个月 · next month｜下个月 · once a month｜每月一次 · per month｜每月","last、next、every month前通常不加介词。"]
+  ],
+  A2:[
+    ["cloud","n.","/klaʊd/","云","a visible mass of tiny water drops in the sky","A dark cloud drifted slowly across the afternoon sky.","一朵乌云缓缓飘过午后的天空。","dark clouds｜乌云 · a cloud of dust｜一团尘土 · cloud someone's judgment｜影响某人的判断","cloud作动词可指使判断不清，如cloud your judgment。"],
+    ["alive","adj.","/əˈlaɪv/","活着的","Living rather than dead","The tiny plant is still alive after our holiday.","我们度假回来后，那株小植物还活着。","stay alive｜活下去 · keep alive｜使存活；使延续 · come alive｜活跃起来 · alive with activity｜热闹非凡","通常放在系动词后；“活鱼”说a live fish。"],
+    ["circle","n.","/ˈsɝːkəl/","圆；圆圈","A round shape whose edge is equally distant from its centre.","The children sat in a circle on the grass.","孩子们在草地上围坐成一圈。","draw a circle｜画圆 · in a circle｜围成一圈 · social circle｜社交圈 · circle overhead｜在上空盘旋","circle是圆或圆圈；cycle才常指循环或周期。"],
+    ["pardon","int.","/ˈpɑːrdən/","请再说一遍","Used politely to ask someone to repeat what they said.","Pardon? I couldn't hear you over the washing machine.","请再说一遍？洗衣机太吵，我没听清。","pardon me｜请原谅；劳驾 · I beg your pardon｜请再说一遍；对不起 · grant a pardon｜给予赦免","没听清时可说Pardon?，语调通常上扬。"],
+    ["succeed","v.","/səkˈsiːd/","成功；达成目标","To achieve what you are trying to do.","After several attempts, I succeeded in fixing the lamp.","尝试了几次后，我终于把灯修好了。","succeed in doing something｜成功做成某事 · succeed as a manager｜作为经理取得成功 · succeed someone as chair｜接替某人担任主席","表示成功做成某事，用succeed in doing，不用to do。"],
+    ["album","n.","/ˈælbəm/","音乐专辑","A collection of recorded music released as one product.","Her new album kept us singing all afternoon.","她的新专辑让我们跟着唱了整整一个下午。","release an album｜发行专辑 · debut album｜首张专辑 · photo album｜相册","音乐专辑用album；单曲用single。"]
+  ],
+  B1:[
+    ["postpone","v.","/poʊˈspoʊn/","推迟；延期","to arrange for something to happen later than originally planned","We postponed our picnic because heavy rain was forecast.","因为天气预报说有大雨，我们推迟了野餐。","postpone a meeting｜推迟会议 · postpone a decision｜推迟决定 · postpone until further notice｜延期至另行通知","后接名词或动名词：postpone doing，不接to do。"],
+    ["submit","v.","/səbˈmɪt/","提交；呈递","To send a document or application for consideration","Please submit your application before the end of Friday.","请在周五结束前提交申请。","submit an application｜提交申请 · submit a report｜提交报告 · submit something to｜向……提交某物 · submit to authority｜服从权威","过去式 submitted；submit sth to sb 表示向某人提交。"],
+    ["opportunity","n.","/ˌɑːpərˈtuːnəti/","机会；时机","A situation that makes it possible to do something.","The school trip gave me an opportunity to try climbing.","学校旅行让我有机会尝试攀岩。","an opportunity to learn｜学习的机会 · seize an opportunity｜抓住机会 · equal opportunities｜平等机会","常用an opportunity to do，表示做某事的机会。"],
+    ["revise","v.","/rɪˈvaɪz/","复习","To study material again in preparation for an examination.","I need to revise for my biology exam tonight.","今晚我得复习，准备生物考试。","revise for an exam｜复习备考 · revise a draft｜修改草稿 · revise an estimate｜修正估算 · revise a policy｜修订政策","复习义主要用于英式英语；美式常用review。"],
+    ["efficient","adj.","/ɪˈfɪʃənt/","高效的；节省资源的","Working well without wasting time, energy, or resources.","Our new washing machine is quieter and more efficient.","我们的新洗衣机更安静，也更节能。","energy-efficient buildings｜节能建筑 · efficient use of resources｜高效利用资源 · highly efficient｜效率很高的 · efficient service｜高效的服务","efficient强调少浪费；effective强调达到预期效果。"],
+    ["confirm","v.","/kənˈfɝːm/","证实；确认属实","To establish that something is true or correct.","Please call the hotel to confirm our booking today.","请今天给酒店打电话，确认我们的预订。","confirm a booking｜确认预订 · confirm that｜证实…… · confirm a diagnosis｜确诊 · confirm receipt｜确认收到","可接名词或that从句；不要用confirm to do。"],
+    ["solution","n.","/səˈluːʃən/","解决办法；解答","a way to solve a problem or answer a question","Adding another shelf was a simple solution to the clutter.","再加一个架子是解决杂乱问题的简单办法。","a solution to a problem｜问题的解决办法 · find a solution｜找到解决办法 · a practical solution｜切实可行的办法 · a salt solution｜盐溶液","表示“……的解决办法”用solution to，不用solution of。"],
+    ["therefore","adv.","/ˈðerfɔːr/","因此；所以","as a result of what has just been stated","The shop was closed; therefore, we went home empty-handed.","商店关门了，因此我们空手回了家。","therefore conclude｜因此得出结论 · therefore necessary｜因此有必要 · and therefore｜因而","是副词，不能仅用逗号连接两个完整句子。"],
+    ["routine","n.","/ruːˈtiːn/","惯例；日常安排","A regular way of doing things in a particular order.","A short walk is part of my morning routine.","短距离散步是我每天早晨的固定安排之一。","daily routine｜日常安排 · routine check｜例行检查 · exercise routine｜一套锻炼动作 · establish a routine｜建立固定规律","名词指固定安排；形容词指按惯例进行的。"]
+  ],
+  B2:[
+    ["clarify","v.","/ˈklerəfaɪ/","澄清；阐明","To make something easier to understand by explaining it clearly.","Could you clarify which entrance we should use?","你能说清楚我们应该走哪个入口吗？","clarify a point｜阐明一点 · clarify the situation｜澄清情况 · clarify the meaning｜解释含义 · clarified butter｜澄清黄油","clarify直接接需要解释的内容，如clarify the rules。"],
+    ["estimate","v.","/ˈestəmeɪt/","估计；估算","To judge an approximate amount, value, or size.","We estimate the repairs will take about three days.","我们估计维修大约需要三天。","estimate the cost｜估算费用 · a rough estimate｜粗略估计 · a conservative estimate｜保守估计 · be estimated at｜估计为","动词末尾读/eɪt/；名词末尾读/ət/。"],
+    ["proposal","n.","/prəˈpoʊzəl/","提议；建议；方案","A suggested plan for others to consider.","Everyone liked my proposal to turn the spare room into an office.","大家都喜欢我把空房间改成办公室的提议。","put forward a proposal｜提出方案 · approve a proposal｜批准方案 · a proposal to do something｜做某事的提议 · a marriage proposal｜求婚","proposal to do表示做某事的提议，通常为可数名词。"],
+    ["justify","v.","/ˈdʒʌstɪfaɪ/","证明合理；为…辩护","Give good reasons for an action, decision, or belief.","I cannot justify buying another coat this winter.","我找不到理由今年冬天再买一件外套。","justify a decision｜为决定提供理由 · justify the cost｜证明费用合理 · justify doing something｜证明做某事合理","justify后接名词或动名词，不接不定式。"],
+    ["analyze","v.","/ˈænəlaɪz/","分析；仔细研究","Examine something carefully to understand its parts or meaning.","We analyzed our spending before planning the next holiday.","我们先分析了自己的开销，再计划下一次假期。","analyze data｜分析数据 · analyze results｜分析结果 · analyze a problem｜分析问题","美式拼写为analyze，英式通常写analyse。"],
+    ["determine","v.","/dɪˈtɝːmɪn/","查明；确定","To discover or establish something through examination.","The mechanic determined why my bicycle brakes were sticking.","修车师傅查明了我的自行车刹车卡住的原因。","determine the cause｜查明原因 · determine whether｜确定是否 · determine the outcome｜决定结果 · be determined to｜决心做……","determine whether 意为查明是否；后接从句。"],
+    ["deadline","n.","/ˈdedlaɪn/","截止日期；最后期限","The latest time by which something must be completed","I stayed up late to meet the application deadline.","我熬夜赶在截止日期前完成了申请。","meet a deadline｜按期完成 · miss a deadline｜错过截止期限 · extend a deadline｜延长截止期限 · a tight deadline｜紧迫的截止期限","按期完成用meet a deadline，不用catch。"],
+    ["priority","n.","/praɪˈɔːrəti/","优先事项；首要任务","something considered more important than other things","Finding a warm home is our main priority now.","找到一个温暖的家是我们现在的首要任务。","top priority｜首要任务 · give priority to｜优先考虑 · take priority over｜比……优先 · set priorities｜确定优先次序","give priority to后接优先考虑的事物。"],
+    ["feedback","n.","/ˈfiːdbæk/","反馈；意见","comments about performance or work that help someone improve","My tutor gave me helpful feedback on my essay.","导师针对我的作文给了我有用的反馈。","constructive feedback｜建设性的反馈 · give feedback on｜对……给予反馈 · customer feedback｜客户反馈 · ask for feedback｜征求反馈","不可数，不说a feedback或feedbacks；用some feedback。"]
+  ],
+  C1:[
+    ["cohesive","adj.","/koʊˈhiːsɪv/","有凝聚力的；紧密结合的","united or closely connected as a whole","Regular practice helped us become a more cohesive team.","定期练习帮助我们成为一支更有凝聚力的队伍。","cohesive team｜有凝聚力的团队 · cohesive society｜团结的社会 · cohesive argument｜衔接紧密的论证","cohesive强调紧密结合；coherent强调条理清楚。"],
+    ["prospectus","n.","/prəˈspektəs/","招生简章","a document describing a school or university for potential students","I checked the college prospectus for photography courses.","我查看了学院的招生简章，寻找摄影课程。","university prospectus｜大学招生简章 · request a prospectus｜索取招生简章 · issue a prospectus｜发布招股说明书","教育语境常指招生简章，金融语境可指招股说明书。"],
+    ["sonnet","n.","/ˈsɑːnɪt/","十四行诗","A fourteen-line poem following a particular rhyme and rhythm pattern.","She read a sonnet aloud beside the open window.","她在敞开的窗边朗读了一首十四行诗。","write a sonnet｜写十四行诗 · sonnet sequence｜十四行组诗 · sonnet form｜十四行诗体","sonnet固定为十四行，但押韵格式不只一种。"],
+    ["concurrent","adj.","/kənˈkɜːrənt/","同时发生的；并行的","Happening or existing at the same time","Two concurrent meetings meant I had to choose one.","两个会议同时举行，我只能选择参加其中一个。","concurrent events｜同时发生的事件 · concurrent sessions｜同期举行的分会 · concurrent with｜与…同时发生","强调时间重叠；表示“与…同时”可用concurrent with。"],
+    ["contemplation","n.","/ˌkɑːntəmˈpleɪʃən/","沉思；深思","the act of thinking deeply and quietly about something","He sat by the lake in quiet contemplation.","他坐在湖边，静静地沉思。","quiet contemplation｜静静的沉思 · deep contemplation｜深思 · in contemplation｜在沉思中","通常不可数；强调安静深思，不一定是痛苦思索。"],
+    ["threshold","n.","/ˈθreʃhoʊld/","阈值；界限","the level at which something starts happening or changes","My brother has a much higher pain threshold than me.","我哥哥比我耐疼得多。","pain threshold｜痛觉阈值 · income threshold｜收入门槛 · cross the threshold｜跨过门槛 · on the threshold of｜即将进入","on the threshold of表示即将进入某个新阶段。"]
+  ],
+  C2:[
+    ["avenge","v.","/əˈvendʒ/","为……报仇；雪耻","to punish someone for harm done to yourself or others","Our team hopes to avenge last year's defeat.","我们队希望一雪去年败北之耻。","avenge a defeat｜一雪败北之耻 · avenge a wrong｜报复不公待遇","avenge是动词，常接所受伤害；revenge常作名词。"],
+    ["bestow","v.","/bɪˈstoʊ/","授予；赐予","To formally give someone an honour, gift, or benefit.","The club bestowed a special award on our coach.","俱乐部向我们的教练颁发了一项特别奖。","bestow an honour on｜授予……荣誉 · bestow a gift on｜向……赠礼 · bestow a title upon｜授予……称号","正式用语：bestow sth on/upon sb。"],
+    ["deplore","v.","/dɪˈplɔːr/","强烈谴责；痛惜","To strongly disapprove of something or deeply regret it","Our neighbours deplore the dumping of rubbish beside the river.","邻居们强烈谴责在河边倾倒垃圾的行为。","deplore violence｜强烈谴责暴力 · deplore the lack of｜对缺乏……深感遗憾 · deplore the decision｜强烈反对该决定","正式及物动词，后直接接所谴责或痛惜的事。"],
+    ["preclude","v.","/prɪˈkluːd/","使不可能；阻止；排除","to prevent something or make it impossible","The heavy rain precluded our planned picnic by the lake.","大雨让我们原定的湖边野餐无法进行。","preclude the possibility｜排除可能性 · preclude someone from doing something｜使某人无法做某事 · preclude further discussion｜使进一步讨论无法进行","正式用词；可用preclude sb from doing sth。"],
+    ["profuse","adj.","/prəˈfjuːs/","大量的；过多的","Produced or expressed in very large amounts","He offered profuse apologies for spilling my tea.","他打翻了我的茶，连声道歉。","profuse apologies｜再三道歉 · profuse sweating｜大量出汗 · profuse thanks｜再三感谢","常修饰出汗、道歉或感谢，强调量大或反复。"],
+    ["vex","v.","/veks/","使烦恼；使恼怒","To make someone annoyed, worried, or frustrated.","The constant dripping from the tap began to vex him.","水龙头不停滴水，开始让他心烦。","vex policymakers｜困扰政策制定者 · a vexed question｜争议难题 · be vexed by delays｜因延误而烦恼","较正式的及物动词，日常多用annoy。"]
+  ]
+};
+
+"use strict";
+const $ = (s,where=document)=>where.querySelector(s);
+const $$ = (s,where=document)=>[...where.querySelectorAll(s)];
+const root=document.documentElement, app=$("#app"), overlay=$("#overlay");
+const paths={
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
+  moon:'<path d="M21 13A9.2 9.2 0 0 1 11 3a9.2 9.2 0 1 0 10 10Z"/>',
+  today:'<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18M8 15h3"/>',
+  learn:'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/>',
+  review:'<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/>',
+  quiz:'<rect x="6" y="6" width="15" height="15" rx="3"/><path d="M16 3H6a3 3 0 0 0-3 3v10m7-2.5 2.5 2.5 5-5"/>',
+  books:'<rect x="3" y="4" width="5" height="16" rx="1"/><path d="M3 8h5m3-4v16m2-15 4-1 4 15-4 1Z"/>',
+  back:'<path d="m14.5 5-7 7 7 7"/>', next:'<path d="m9 5 7 7-7 7"/>',
+  go:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  save:'<path d="M18.5 21 12 16.8 5.5 21V5.5A2.5 2.5 0 0 1 8 3h8a2.5 2.5 0 0 1 2.5 2.5Z"/>',
+  spark:'<path d="M10 4c1.3 6.3 2.5 7.7 8 9-5.5 1.3-6.7 2.7-8 9-1.3-6.3-2.5-7.7-8-9 5.5-1.3 6.7-2.7 8-9ZM19 2v6m-3-3h6"/>',
+  reset:'<path d="M3 9a9 9 0 1 1 1 8M3 3v6h6"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>', check:'<path d="m4 12 5.2 5.2L20 6"/>',
+  goal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  chat:'<path d="M21 11.5a9 9 0 0 1-12.5 8.3L3 21l1.3-5.2A9 9 0 1 1 21 11.5Z"/>',
+  read:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8m-8 4h8m-8 4h4"/>',
+  edit:'<path d="m3 21 5-1 12-12a2.8 2.8 0 0 0-4-4L4 16Zm11-15 4 4"/>'
+};
+const icon=name=>`<svg viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;
+const btn=(action,html,cls="",attrs="")=>`<button class="${cls}" data-action="${action}" ${attrs}>${html}</button>`;
+const ibtn=(action,label,glyph,extra="")=>btn(action,icon(glyph),"icon",`aria-label="${label}" ${extra}`);
+const pages={today:["今日","概览"],learn:["学习","词卡"],review:["复习","词卡"],quiz:["巩固","练习"],books:["词书","库"]};
+$("#pages").innerHTML=Object.entries(pages).map(([id,[short,long]])=>btn(id,
+  `${icon(id)}<span>${short}<span class="long">${long}</span></span>`)).join("");
+$$("[data-icon]").forEach(b=>b.insertAdjacentHTML("afterbegin",icon(b.dataset.icon)));
+const books={
+  A1:["日常入门","785","#89562f"],A2:["生活与出行","1,039","#674b9b"],
+  B1:["学习与交流","1,465","#234c9c"],B2:["新闻与讨论","2,127","#943d4f"],
+  C1:["学术与专业表达","1,608","#313752"],C2:["词义辨析与精确表达","274","#405365"]
+};
+const all=Object.keys(books), uni=["B1","B2","C1"];
+const art=[
+  '<circle cx="48" cy="33" r="10"/><path d="M0 79V69L28 42l36 26v16H0" opacity=".5"/><path d="M15 84 56 49l12 13v23" opacity=".6"/>',
+  '<path d="M0 56Q44 87 64 35v53H0" opacity=".6"/><path d="M2 51q48 23 58-20" fill="none" stroke="white" stroke-width="2"/><circle cx="33" cy="57" r="4"/>',
+  '<path d="m0 38 31 17 33-17v24L31 78 0 63" opacity=".76"/><path d="M31 55v23L0 63V38" opacity=".5"/><path d="m0 72 31 14 33-14v12H0" opacity=".5"/>',
+  '<path d="M13 34h57v13H13Zm0 19h57v3H13Zm0 8h57v3H13Zm0 8h57v3H13Z" opacity=".8"/><path d="M26 34h6v50h-6" opacity=".5"/>',
+  '<path d="M8 86V59a25 25 0 1 1 50 0v27M19 86V59a14 14 0 1 1 28 0v27" fill="none" stroke="#fff" stroke-width="5" opacity=".8"/>',
+  '<path d="M33 32 64 60 33 86 3 60Z" opacity=".4"/><path d="M33 32v54L3 60Z" opacity=".55"/><circle cx="33" cy="60" r="10"/>'
+];
+const cover=id=>`<span aria-hidden="true" class="cover" style="background:${books[id][2]}"><svg viewBox="0 0 64 84"><g fill="white">${art[all.indexOf(id)]}</g></svg><strong>${id}</strong></span>`;
+const source=`<p class="source">分级词书与示例词卡改编自 <a target="_blank" rel="noreferrer" href="https://github.com/designfuchen/word-atlas/tree/a921543afba6b9600030f85617ef0a11c6f4ac55/data">Word Atlas</a> contributors，按 <a target="_blank" rel="noreferrer" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用。例句与释义经节选，部分文案重写。AI 原文未经逐条审校。</p>`;
+const reviewWords=cards.B2.slice(-3);
+const initial=()=>({page:"learn",goal:20,total:19,weak:8,reviewed:0,again:0,reminded:false,rest:false,
+  saved:new Set(),bookIndex:0,selection:["B1"],queue:["B1"],filter:"all",
+  offset:Object.fromEntries(all.map(id=>[id,0])),learn:{shown:true,hint:false},review:{shown:false,hint:false},
+  quizStep:0,pick:-1,quizCorrect:false,recalled:false,bookScroll:0});
+let state=initial(), returnTo=null, draft=[], draftFilter="all";
+const attr=(bool)=>bool?"true":"false";
+const pct=(n,k)=>`<div class="progress"><div style="width:${Math.min(n/k*100,100)}%"></div></div>`;
+const btnFor=(a)=>$(`[data-action="${a}"]`);
+const remaining=id=>state.offset[id] < cards[id].length-(id==="B2"?3:0);
+function nextBook(){
+  if(state.queue.length)return state.queue[0];
+  const n=state.selection.length;
+  for(let i=0;i<n;i++){
+    const id=state.selection[(state.bookIndex+i)%n];
+    if(remaining(id)) return id;
+  }
+}
+function holdNext(){
+  if(!state.queue.length && nextBook()){
+    const id=nextBook();
+    state.queue.push(id);
+    state.bookIndex=(state.selection.indexOf(id)+1)%state.selection.length;
+  }
+}
+const nextCard=()=>state.page==="review"?reviewWords[state.reviewed]:cards[nextBook()]?.[state.offset[nextBook()]];
+function info(){
+  const s=state, old=3, more=s.weak+s.again, total=old+more;
+  $("#forecast").innerHTML=`<h2>明天复习</h2>
+    <div class="amount"><b>${total}</b><span>词</span></div>
+    <div class="blocks" aria-hidden="true">${"<i></i>".repeat(more)}${'<i class="old"></i>'.repeat(old)}</div>
+    <div class="counts">
+      <div class="apart"><span class="row">今天还不熟</span><b>${more}</b></div>
+      <div class="apart"><span class="row">明天到期的旧词</span><b>${old}</b></div>
+    </div>
+    <p class="after">今天学了 ${s.total} 个新词，其中 ${s.total-s.weak} 个回想顺利，过几天再复习。</p>`;
+  const tips={
+    today:"点「每日目标」试着调高或调低数量。已经学过的词不会丢，达标后仍可继续。",
+    learn:s.rest?"继续学习第 "+(s.total+1)+" 个词，或先回今日。再多学几个，今天也不会反复提醒。":
+      s.total===19&&s.goal===20?"滚动例句和搭配，底部按钮始终在原位。点「记得」完成第 20 词，再试试继续学习。":
+      "先回想，再查看释义。没想起就选「不认识」，费力但想对了选「模糊」，这两种都会在明天复习。",
+    review:"试试「忘记」和「记得」。只有忘记的旧词在这个例子里会加入明天的复习。",
+    quiz:"试做两种题型。正式首答已经记过一次，补练只显示进度。这里用同一个词连演两题，实际会隔开。",
+    books:"点右上角选书。先取消 B1，再选 B2，已排的 B1 词仍然保留，之后学 B2。"
+  };
+  $("#guide").textContent=tips[s.page];
+  $$("#pages button").forEach(b=>b.setAttribute("aria-pressed",attr(b.dataset.action===s.page)));
+}
+function bar(title,subtitle="",right="",back="today"){
+  return `<div class="bar">${ibtn(back,"返回今日","back")}<div><h2>${title}</h2>${subtitle?`<p>${subtitle}</p>`:""}</div>${right}</div>`;
+}
+const scroll=(html,extra="")=>`<div class="scroll ${extra}" tabindex="0" aria-label="可滚动内容">${html}</div>`;
+const dock=html=>`<div class="dock frost">${html}</div>`;
+const goalText=()=>state.total>state.goal?`已学 ${state.total} · 超出目标 ${state.total-state.goal}`:`${state.total} / ${state.goal}`;
+function sourceText(){
+  const s=state, selected=s.selection.join("、");
+  if(s.queue.length&&s.queue.some(id=>!s.selection.includes(id))){
+    return `已排 ${s.queue.join("、")} 还剩 ${s.queue.length} 词 · ${selected?"接着学 "+selected:"之后暂停取词"}`;
+  }
+  return selected?selected+" · "+(s.selection.length===1?books[s.selection[0]][0]:"轮流取词"):"选择在学词书";
+}
+function navigation(){
+  return `<nav class="tabs frost" aria-label="应用导航">${[["today","今日"],["books","词本"],["reading","阅读","read"],["chat","问答"]]
+    .map(([name,label,glyph])=>btn(name,icon(glyph||name)+label,"",state.page===name?'aria-current="page"':"")).join("")}</nav>`;
+}
+function today(){
+  const s=state, due=reviewWords.length-s.reviewed;
+  return scroll(`<div class="apart homeTitle"><div><p class="quiet">12 月 17 日　星期四</p><h2>今日</h2></div>${ibtn("goalQuick","修改每日目标","goal")}</div>
+    <div class="stat">
+      <div class="apart"><h3>学习</h3><span class="quiet">${s.total>=s.goal?"已达标":"新词"}</span></div>
+      <div><span class="big">${s.total}</span> <span class="quiet">${s.total>s.goal?"已学 · 超出目标 "+(s.total-s.goal):"/ "+s.goal}</span></div>
+      ${pct(s.total,s.goal)}
+      ${btn(nextBook()?"learn":"books",nextBook()?"继续学习 "+icon("go"):"选择词书","main")}
+    </div>
+    ${btn("review",`${icon("review")}<span><strong>复习</strong><small>${due?`还有 ${due} 词`:"今天已复习完"}</small></span>${icon("next")}`,"entry",due?"":"disabled")}
+    ${btn("picker",`${icon("books")}<span><strong>在学词书</strong><small>${sourceText()}</small></span>${icon("next")}`,"entry")}
+    ${btn("goal",`${icon("goal")}<span><strong>每日目标</strong></span><b>${s.goal} 词</b>${icon("next")}`,"entry")}
+    ${btn("quiz",`${icon("quiz")}<span><strong>巩固练习</strong><small>辨义和回想</small></span>${icon("next")}`,"entry")}`)+navigation();
+}
+
+function endView(title,sub,action,label){
+  return bar(state.page==="review"?"复习":state.page==="learn"?"学习":"巩固练习")+
+    scroll(`<div class="center done"><div class="seal">${icon("check")}</div><h2>${title}</h2><p class="quiet">${sub}</p></div>`)+
+    dock(btn(action,label,"main")+btn("today",state.rest?"先休息":"返回今日","ask"));
+}
+function wordBlock(word,code){
+  const [en,,ipa]=word;
+  return `<div class="word"><div class="term" lang="en" style="--chars:${en.length}">${en}</div>
+    <div class="pron" lang="en">${ipa}</div>
+    <div class="quiet" style="font-size:.8em">${code} · ${books[code][0]}</div></div>`;
+}
+function example(word,translated=true){
+  const [en,,,,,sample,zh]=word;
+  const formatted=sample.replace(new RegExp("\\b"+en.replace(/e$/,"")+"[a-z]*","i"),match=>`<b>${match}</b>`);
+  return `<div class="example"><p class="english" lang="en">${formatted}</p>${translated?`<p class="quiet">${zh}</p>`:""}</div>`;
+}
+function definition(word){
+  const [,pos,,zh,en,,,pairs,tip]=word;
+  const rows=pairs.split(" · ").filter(Boolean).map(pair=>{
+    const [exp,cn]=pair.split("｜");
+    return `<div class="apart pair"><div lang="en">${exp}</div><span class="quiet">${cn||""}</span></div>`;
+  }).join("");
+  return `<div class="meaning"><h3><span class="pos">${pos}</span>${zh}</h3><p lang="en">${en}</p></div>
+    ${example(word)}
+    ${rows?`<h3 class="section">常用搭配</h3>${rows}`:""}
+    ${tip?`<h3 class="section">用法提示</h3><p class="usage">${tip}</p>`:""}`;
+}
+function exercise(){
+  const s=state, review=s.page==="review", data=s[s.page], word=nextCard();
+  if(!review&&s.rest)return endView("今日目标已达成",`今天已学 ${s.total} 个词，休息一下吧。`,
+    word?"continue":"books",word?"继续学习":"选择词书");
+  if(!word)return review?
+    endView("今天已复习完","可以先休息，或试试换个问法。","quiz","巩固练习"):
+    endView(s.selection.length?"本组示例已看完":"还没有在学词书","可选择另一册试读，或重置本地示例。","books","浏览词书");
+  const title=review?"复习":"学习", n=review?s.reviewed:s.total, total=review?reviewWords.length:s.goal;
+  const saved=s.saved.has(word[0]), show=data.shown;
+  const top=bar(title,review?`${n} / ${total}`:goalText(),ibtn("save",saved?"取消收藏":"收藏","save",`aria-pressed="${saved}"`))+pct(n,total);
+  const head=wordBlock(word,review?"B2":nextBook());
+  const content=show?head+definition(word)+(data.hint?"":`<p class="quiet ratingHelp">揭晓前没想起，选「${review?"忘记":"不认识"}」。<br>费力但想对了，选「模糊」。</p>`):
+    `<div class="pending">${head}<span class="quiet">先想一想，它是什么意思？</span>
+    ${data.hint?example(word,false):btn("hint",icon("read")+"看例句提示","accent")}</div>`;
+  const ratings=data.hint?
+    `<p class="quiet center" style="font-size:.86em;margin-bottom:8px">借助提示，明天再练</p>${btn("rate0","下一词","main")}`:
+    `<div class="answers">${[review?"忘记":"不认识","模糊","记得"].map((label,i)=>btn("rate"+i,label,"answer")).join("")}</div>`;
+  return top+scroll(content)+dock((show?ratings:btn("reveal","查看释义","main"))+
+    btn("ask",`${icon("spark")}问问这个词`,"ask",show?"":'disabled aria-label="查看释义后可问问这个词"'));
+}
+function quiz(){
+  const s=state, step=s.quizStep, answered=s.pick!==-1;
+  const dots=`<div class="dots" aria-label="辨义${s.quizCorrect?"已完成":"未完成"}，主动回想${s.recalled?"已完成":"未完成"}，跨日想起待复习">
+    <i class="${s.quizCorrect?"ok":""}"></i><i class="${s.recalled?"ok":""}"></i><i></i><span>${["辨义","主动回想","主动回想","跨日想起"][step]}</span></div>`;
+  const top=bar("巩固练习","不重复计分")+dots;
+  if(step===3)return top+scroll(`<div class="center done"><div class="seal">${icon("check")}</div>
+    <h2>本次练习结束</h2><p>辨义${s.quizCorrect?"正确":"待加强"} · ${s.recalled?"想起了单词":"还需练习"}</p><p class="quiet">跨日回想留到下次复习。</p></div>`)+
+    dock(btn("quizReset","再试一次","main")+btn("today","返回今日","ask"));
+  if(step===0){
+    return top+scroll(`<div class="word"><div class="term" lang="en">postpone</div><p class="quiet">选出最合适的词义</p></div>
+      <div class="options">${["提交","推迟","确认","修改"].map((name,i)=>{
+        const correct=answered&&i===1, wrong=answered&&i===s.pick&&!correct;
+        return btn("pick"+i,`<b>${"ABCD"[i]}</b><span>${name}</span>${correct?icon("check"):wrong?icon("close"):""}`,
+          `choice ${correct?"rightAnswer":wrong?"wrong":""}`,answered?"disabled":"");
+      }).join("")}</div>
+      ${answered?`<p class="accent" role="status">${s.quizCorrect?"答对了。":"这里选「推迟」。"}postpone a meeting 表示推迟会议。</p>`:""}`)+
+      dock(answered?btn("nextQuiz","试试遮词回想","main"):btn("pick4","不确定","outline"));
+  }
+  if(step===1)return top+scroll(`<div class="pending"><h2>把讨论推迟到周五</h2><div class="example english" lang="en">Could we <span class="blank" aria-label="空白"></span> the discussion until Friday?</div><span class="quiet">回想刚才练过的动词</span></div>`)+dock(btn("unmask","揭晓单词","main"));
+  return top+scroll(`${wordBlock(cards.B1[0],"B1")}<p class="center">推迟，延期</p><div class="example english" lang="en">Could we <b>postpone</b> the discussion until Friday?</div><p class="quiet">想起了其他说法也可以。这里只记录你有没有想起目标词。</p>`)+
+    dock(`<div class="row">${btn("missed","没想起","outline")}${btn("knew","想起了","main")}</div>`);
+}
+function filters(filter,inSheet=false){
+  return `<div class="filters" role="group" aria-label="词书分类">${["all","uni"].map((key,i)=>btn((inSheet?"list-":"filter-")+key,
+    i?"大学":"全部","",`aria-pressed="${attr(filter===key)}"`)).join("")}</div>`;
+}
+function bookEntries(filter,inSheet=false){
+  const selected=inSheet?draft:state.selection;
+  return (filter==="all"?all:uni).map(id=>{
+    const active=selected.includes(id),[name,total]=books[id];
+    return btn((inSheet?"toggle-":"book-")+id,
+      `${cover(id)}<span><strong>${name}</strong><small>${id} · ${total} 词</small>${!inSheet&&active?'<span class="accent">在学</span>':""}</span>`+
+        (inSheet?(active?`<span class="accent" style="flex:none">${icon("check")}</span>`:""):icon("next")),
+      "entry book",inSheet?`aria-pressed="${attr(active)}"`:"");
+  }).join("");
+}
+function shelf(){
+  const f=state.filter;
+  return bar("词书库","",ibtn("picker","选择在学词书","edit"))+filters(f)+
+    scroll(`<p class="section">${f==="all"?"分级英语 · 全部 6 册":"大学推荐 · 分级阅读与表达练习"}</p>${bookEntries(f)}${source}`)+navigation();
+}
+function render(focus,keep=false){
+  const y=$(".scroll",app)?.scrollTop||0;
+  app.innerHTML=({today,learn:exercise,review:exercise,quiz,books:shelf})[state.page]();
+  info();
+  const body=$(".scroll",app);
+  if(keep)body.scrollTop=y;
+  else if(state.page==="books")body.scrollTop=state.bookScroll;
+  const target=focus?$(`[data-action="${focus}"]`,app):null;
+  if(target&&!target.disabled)target.focus({preventScroll:true});
+}
+function go(id){
+  if(state.page==="books")state.bookScroll=$(".scroll",app).scrollTop;
+  if(state.page==="learn"&&id!=="learn")state.rest=false;
+  state.page=id;
+  if(id==="learn"&&!state.rest)holdNext();
+  render();
+}
+function answer(value){
+  const s=state, review=s.page==="review", card=nextCard();
+  if(!card||!s[s.page].shown||(!review&&s.rest))return;
+  if(review){
+    if(value===0)s.again++;
+    s.reviewed++;
+  }else{
+    const id=s.queue.shift();
+    s.offset[id]++;
+    s.total++;
+    if(value<2)s.weak++;
+    if(!s.reminded && s.total===s.goal){s.rest=true;s.reminded=true}
+    if(!s.rest)holdNext();
+  }
+  s[s.page]={shown:false,hint:false};
+  render(s.rest&&!review?"continue":nextCard()?"reveal":review?"quiz":"books");
+}
+
+function modal(title,body,focus="close"){
+  if(overlay.hidden)returnTo=document.activeElement?.dataset.action;
+  overlay.innerHTML=`<div class="sheet frost" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="apart"><h2 id="sheetTitle">${title}</h2>${ibtn("close","关闭","close")}</div>${body}</div>`;
+  overlay.hidden=false;
+  [app,$(".left"),$(".right"),$(".top")].forEach(el=>el.inert=true);
+  (focus==="number"?$("#number"):btnFor(focus))?.focus({preventScroll:true});
+}
+function close(refresh=false){
+  if(overlay.hidden)return;
+  overlay.hidden=true;
+  overlay.innerHTML="";
+  [app,$(".left"),$(".right"),$(".top")].forEach(el=>el.inert=false);
+  if(refresh)render(null,true);
+  $(`[data-action="${returnTo}"]`,app)?.focus({preventScroll:true});
+  returnTo=null;
+}
+function editGoal(){
+  modal("每日目标",`<p class="quiet">保存后立即生效。达标后可以继续学。</p>
+    <div class="field">${btn("minus","−","icon",'aria-label="减少一个词"')}
+    <input aria-label="每日新词数" aria-describedby="help" id="number" inputmode="numeric" autocomplete="off" maxlength="5" value="${state.goal}">
+    ${btn("plus","+","icon",'aria-label="增加一个词"')}</div>
+    <p class="quiet" id="help" role="status"></p>${btn("apply","保存","main")}`,"number");
+  $("#number").select();
+  $("#number").addEventListener("input",validate);
+  validate();
+}
+function validate(){
+  const raw=$("#number").value.trim(), n=Number(raw);
+  const valid=/^\d+$/.test(raw)&&n>=1&&n<=200;
+  btnFor("apply").disabled=!valid;
+  btnFor("minus").disabled=!valid||n<=1;
+  btnFor("plus").disabled=!valid||n>=200;
+  $("#number").setAttribute("aria-invalid",attr(!valid));
+  $("#help").className=valid?"quiet":"error";
+  $("#help").textContent=valid?`今天已学 ${state.total} 词，${state.total>=n?"目标已达成。":"还差 "+(n-state.total)+" 词。"}`:"请输入 1 到 200 之间的整数。";
+  return valid;
+}
+function picker(focus="close",restore=0){
+  modal("选择在学词书",`<p class="quiet">今天已排的词照常学完，接着从新选择的词书取词。清空后仍可复习。</p>
+    ${filters(draftFilter,true)}<div id="pickList" class="scroll" style="max-height:32dvh;padding:0 3px">${bookEntries(draftFilter,true)}</div>
+    ${btn("confirm",`完成 · 已选 ${draft.length} 本`,"main")}`,focus);
+  $("#pickList").scrollTop=restore;
+}
+function book(id){
+  const active=state.selection.includes(id);
+  modal(books[id][0],`<div class="entry book">${cover(id)}</div><p class="center">${id} · ${books[id][1]} 词 · ${active?"在学":"可选"}</p>
+    <p class="quiet">试读词汇　${cards[id].slice(0,3).map(w=>w[0]).join(" · ")}</p>
+    ${uni.includes(id)?"<p>大学阶段推荐材料，按英语难度分级，不对应具体考试大纲。</p>":""}
+    ${source}${btn("picker","选择在学词书","main")}`);
+}
+function ask(){
+  const word=nextCard();
+  if(!word)return;
+  modal("问问这个词",`<p class="quiet">已选 1 词 · ${word[0]}</p><p>例句中 ${word[0]} 是什么意思？</p>
+    <div class="example"><p class="english" lang="en">${word[5]}</p><p>${word[6]}</p>
+    <p class="quiet">${word[0]} 在这里表示「${word[3]}」。</p></div>
+    <p class="quiet">本地示例，未发送问题。正式版需主动发送才会联网。</p>${btn("closeAsk","回到词卡","main")}`);
+}
+function act(a){
+  const s=state;
+  if(Object.hasOwn(pages,a)){go(a);return}
+  if(a.startsWith("rate"))return answer(Number(a.slice(-1)));
+  if(a.startsWith("filter-")){
+    s.filter=a.slice(7);s.bookScroll=0;render(a);return;
+  }
+  if(a.startsWith("book-"))return book(a.slice(5));
+  if(a.startsWith("list-")){draftFilter=a.slice(5);picker(a);return}
+  if(a.startsWith("toggle-")){
+    const id=a.slice(7);
+    draft=draft.includes(id)?draft.filter(x=>x!==id):[...draft,id];
+    picker(a,$("#pickList").scrollTop);return;
+  }
+  if(/^pick[0-4]$/.test(a)){
+    s.pick=Number(a.slice(-1));s.quizCorrect=s.pick===1;
+    render("nextQuiz",true);$(".scroll",app).scrollTop=$(".scroll",app).scrollHeight;return;
+  }
+  switch(a){
+    case "light":case "dark":
+      root.dataset.theme=a;
+      ["light","dark"].forEach(id=>btnFor(id).setAttribute("aria-pressed",attr(a===id)));break;
+    case "compact":case "large":case "solid":
+      btnFor(a).setAttribute("aria-checked",attr(root.classList.toggle(a)));break;
+    case "reset":state=initial();render();break;
+    case "goalQuick":case "goal":editGoal();break;
+    case "minus":case "plus":$("#number").value=Number($("#number").value)+(a==="plus"?1:-1);validate();break;
+    case "apply":if(validate()){s.goal=Number($("#number").value);s.rest=false;close(true)}break;
+    case "close":case "closeAsk":close();break;
+    case "picker":draft=[...s.selection];draftFilter=s.page==="books"?s.filter:"all";picker();break;
+    case "confirm":
+      s.selection=all.filter(id=>draft.includes(id));s.bookIndex=0;
+      if(s.page==="books")s.bookScroll=$(".scroll",app).scrollTop;
+      close(true);break;
+    case "hint":s[s.page].hint=true;render("reveal");break;
+    case "reveal":s[s.page].shown=true;render("rate0");break;
+    case "save":{
+      const key=nextCard()[0];if(s.saved.has(key))s.saved.delete(key);else s.saved.add(key);
+      render("save",true);break;
+    }
+    case "ask":ask();break;
+    case "continue":s.rest=false;holdNext();render("reveal");break;
+    case "nextQuiz":s.quizStep=1;render("unmask");break;
+    case "unmask":s.quizStep=2;render("missed");break;
+    case "missed":case "knew":s.recalled=a==="knew";s.quizStep=3;render("quizReset");break;
+    case "quizReset":s.quizStep=0;s.pick=-1;s.quizCorrect=false;s.recalled=false;render("pick0");break;
+    case "reading":modal("今日阅读",`<p class="english" lang="en">A change of plans</p>
+      <p class="english" lang="en">We had to postpone our trip. By Friday, the rain was gone and the whole group could join us.</p><p class="quiet">阅读入口示意 · 本地短文</p>`);break;
+    case "chat":modal("问答",`<p>可以从词卡下方的「问问这个词」带入当前词，核对后再发送。</p>
+      <p class="quiet">演示不连接 DeepSeek，暂不提供发送功能。</p>${btn("send","发送","main","disabled")}`);break;
+  }
+}
+document.addEventListener("click",e=>{
+  if(e.target===overlay){close();return}
+  const b=e.target.closest("button[data-action]");
+  if(b&&!b.disabled)act(b.dataset.action);
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    if(!overlay.hidden)close();
+    else if(state.page!=="today")go("today");
+    e.preventDefault();return;
+  }
+  if(overlay.hidden)return;
+  if(e.key==="Enter"&&e.target.id==="number"){e.preventDefault();act("apply");return}
+  if(e.key==="Tab"){
+    const items=$$("button:enabled,input,a[href]",overlay), idx=items.indexOf(document.activeElement);
+    if(e.shiftKey&&idx<=0){e.preventDefault();items.at(-1).focus()}
+    if(!e.shiftKey&&idx===items.length-1){e.preventDefault();items[0].focus()}
+  }
+});
+render();
+</script>
+</body>
+</html>
