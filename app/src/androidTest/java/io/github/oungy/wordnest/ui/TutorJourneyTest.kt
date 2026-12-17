@@ -11,13 +11,12 @@ import io.github.oungy.wordnest.MainActivity
 import io.github.oungy.wordnest.data.local.settings.AppearancePreferences
 import io.github.oungy.wordnest.data.local.settings.PreferencesStore
 import io.github.oungy.wordnest.data.local.study.StudyDatabase
-import io.github.oungy.wordnest.data.local.study.StudyRepository
+import io.github.oungy.wordnest.data.local.study.seedFixtures
 import io.github.oungy.wordnest.data.remote.deepseek.TutorService
 import io.github.oungy.wordnest.data.security.ApiKeyStore
 import io.github.oungy.wordnest.domain.chat.Prompt
 import io.github.oungy.wordnest.ui.learning.StudyViewModel
 import io.github.oungy.wordnest.ui.theme.WordNestTheme
-import java.time.LocalDate
 import java.util.UUID
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
@@ -58,7 +57,7 @@ class TutorJourneyTest {
         val service = LocalReplies()
         try {
             keys.replace(UUID.randomUUID().toString(), listOf("ui-fixture"))
-            runBlocking { StudyRepository(db, context.assets).dashboard(LocalDate.now()) }
+            runBlocking { db.seedFixtures() }
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 scenario.onActivity { activity ->
                     val factory = object : ViewModelProvider.Factory {

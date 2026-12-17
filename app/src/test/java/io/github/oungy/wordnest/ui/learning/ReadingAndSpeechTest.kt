@@ -20,6 +20,7 @@ class ReadingAndSpeechTest {
         val date = LocalDate.of(2026, 12, 17)
         val set = List(localReadings.size) { recommendReading(date.plusDays(it.toLong()), emptySet()) }.toSet()
         assertEquals(localReadings.toSet(), set)
+        assertEquals("local-sound", recommendReading(date, setOf("atlas-postpone")).article.id)
         assertEquals("local-receipt", recommendReading(date, setOf("book-verb")).article.id)
         assertEquals("local-train", recommendReading(date, setOf("book-noun")).article.id)
         assertEquals("local-sound", recommendReading(date,

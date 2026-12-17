@@ -7,8 +7,11 @@ import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
 import com.google.gson.stream.JsonWriter
 import io.github.oungy.wordnest.data.local.study.DailyLimits
+import io.github.oungy.wordnest.data.local.study.RetiredIds
 import io.github.oungy.wordnest.data.local.study.StudyDatabase
 import io.github.oungy.wordnest.data.local.study.StudyMode
+import io.github.oungy.wordnest.data.local.study.retireBooks
+import io.github.oungy.wordnest.data.local.study.retiredBooks
 import io.github.oungy.wordnest.data.wordpacks.decodeReference
 import io.github.oungy.wordnest.domain.Rating
 import io.github.oungy.wordnest.domain.ReviewRuleVersion
@@ -29,6 +32,7 @@ internal data class BackupPreview(
     val saved: Int, val articles: Int, val notes: Int, val digest: String,
 )
 
+internal class EmptyBackup : Exception()
 internal class IncompatibleBackup : Exception()
 internal class OversizeBackup : Exception()
 
@@ -66,7 +70,31 @@ private val schema = versionOne + listOf(
 )
 
 private const val MaxBytes = 64L * 1024 * 1024
-private const val FormatVersion = 2L
+private const val FormatVersion = 3L
+
+// Match the library's HiddenWordIds without writing unapproved backup data to Room.
+// No extra IDs are retained for ordinary backups that contain no archived books.
+private class CatalogCounts {
+    var archivedBooks = 0
+    private val archived = mutableSetOf<String>()
+    private val visible = mutableSetOf<String>()
+
+    fun count(table: String, row: List<Any>) {
+        if (table == "study_packs" && row[0] in retiredBooks) archivedBooks++
+        if (archivedBooks == 0) return
+        when (table) {
+            "study_pack_words" -> {
+                val ids = if (row[0] in retiredBooks) archived else visible
+                ids.add(row[1] as String)
+            }
+            "daily_plan_sources" -> if (row[2] !in retiredBooks) visible.add(row[1] as String)
+            "notebook_words", "article_words" -> visible.add(row[1] as String)
+            "review_states", "saved_words", "word_notes" -> visible.add(row[0] as String)
+        }
+    }
+
+    val hiddenWords: Int get() = archived.count { it !in visible }
+}
 
 private class Checksum {
     private val hash = MessageDigest.getInstance("SHA-256")
@@ -87,6 +115,7 @@ internal class BackupRepository(private val db: StudyDatabase) {
                 val database = db.openHelper.readableDatabase
                 val created = System.currentTimeMillis()
                 val sum = Checksum()
+                sum.add(FormatVersion)
                 sum.add(created)
                 JsonWriter(temp.bufferedWriter()).use { json ->
                     json.beginObject().name("format").value("WordNest")
@@ -157,10 +186,19 @@ internal class BackupRepository(private val db: StudyDatabase) {
         empty("SELECT day,wordId FROM learning_events WHERE mode='New' EXCEPT SELECT day,wordId FROM daily_plan_words")
         empty("SELECT id FROM study_packs EXCEPT SELECT packId FROM study_pack_words")
         empty("SELECT id FROM articles WHERE promptVersion <> 0 EXCEPT SELECT articleId FROM article_words")
+        // The retired content was immutable. Personal lists may legitimately have lost
+        // a queued word in a later revision, so do not apply this check to them.
+        empty("""
+            SELECT packId,wordId FROM daily_plan_sources WHERE packId IN $RetiredIds
+            EXCEPT SELECT packId,wordId FROM study_pack_words
+        """)
+        sql.retireBooks()
+        sql.query("PRAGMA foreign_key_check").use { check(!it.moveToFirst()) }
     }
 
     private suspend fun read(file: File, sql: SupportSQLiteDatabase? = null): BackupPreview {
         val sizes = mutableMapOf<String, Int>()
+        val catalog = CatalogCounts()
         val sum = Checksum()
         val decoder = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
         JsonReader(InputStreamReader(file.inputStream().buffered(), decoder)).use { reader ->
@@ -178,9 +216,11 @@ internal class BackupRepository(private val db: StudyDatabase) {
             name("format")
             require(text() == "WordNest")
             name("version")
-            val tables = when (number()) {
+            val version = number()
+            val tables = when (version) {
                 1L -> versionOne
-                FormatVersion -> schema
+                2L -> schema
+                FormatVersion -> schema.also { sum.add(version) }
                 else -> throw IncompatibleBackup()
             }
             name("created")
@@ -211,6 +251,7 @@ internal class BackupRepository(private val db: StudyDatabase) {
                         }
                         reader.endArray()
                         validate(table.name, row)
+                        catalog.count(table.name, row)
                         statement?.executeInsert()
                         count++
                     }
@@ -226,9 +267,14 @@ internal class BackupRepository(private val db: StudyDatabase) {
             require(digest == text())
             reader.endObject()
             require(reader.peek() == JsonToken.END_DOCUMENT)
-            require(sizes.getValue("study_words") > 0 && sizes.getValue("study_packs") > 0)
+            if (version < 3) require(sizes.getValue("study_words") > 0 && sizes.getValue("study_packs") > 0)
+            val books = sizes.getValue("study_packs") - catalog.archivedBooks
+            val words = sizes.getValue("study_words") - catalog.hiddenWords
+            require(words >= 0 && (books == 0 || words > 0))
+            val userTables = listOf("review_states", "notebooks", "saved_words", "word_notes", "articles")
+            if (books == 0 && userTables.none { sizes.getValue(it) > 0 }) throw EmptyBackup()
             return BackupPreview(
-                created, sizes.getValue("study_packs"), sizes.getValue("study_words"), sizes.getValue("review_states"),
+                created, books, words, sizes.getValue("review_states"),
                 sizes.getValue("notebooks"), sizes.getValue("saved_words"), sizes.getValue("articles"),
                 sizes.getValue("word_notes"), digest,
             )

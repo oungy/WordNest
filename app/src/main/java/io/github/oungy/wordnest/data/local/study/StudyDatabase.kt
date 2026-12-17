@@ -11,6 +11,7 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
 
 @Database(
     entities = [
@@ -36,7 +37,7 @@ import androidx.room.Upsert
         Article::class,
         ArticleWord::class,
     ],
-    version = 4,
+    version = 5,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -50,7 +51,9 @@ internal abstract class StudyDatabase : RoomDatabase() {
 
     companion object {
         fun open(context: Context, name: String = "wordnest-study.db"): StudyDatabase =
-            Room.databaseBuilder(context.applicationContext, StudyDatabase::class.java, name).build()
+            Room.databaseBuilder(context.applicationContext, StudyDatabase::class.java, name)
+                .addMigrations(retireSampleBooks)
+                .build()
     }
 }
 
@@ -77,13 +80,18 @@ internal interface StudyDao {
     @Insert
     suspend fun insertPackWords(entries: List<StudyPackWord>)
 
-    @Query("SELECT EXISTS(SELECT 1 FROM study_packs)")
-    suspend fun hasCatalog(): Boolean
+    @Query("""
+        SELECT EXISTS(SELECT 1 FROM study_packs WHERE id NOT IN $RetiredIds)
+            OR EXISTS(SELECT 1 FROM review_states) OR EXISTS(SELECT 1 FROM saved_words)
+            OR EXISTS(SELECT 1 FROM notebooks) OR EXISTS(SELECT 1 FROM word_notes)
+            OR EXISTS(SELECT 1 FROM articles)
+    """)
+    fun hasBackupContent(): Flow<Boolean>
 
-    @Query("SELECT EXISTS(SELECT 1 FROM study_packs WHERE id = :id)")
+    @Query("SELECT EXISTS(SELECT 1 FROM study_packs WHERE id = :id AND id NOT IN $RetiredIds)")
     suspend fun hasPack(id: String): Boolean
 
-    @Query("SELECT * FROM study_packs WHERE id = :id")
+    @Query("SELECT * FROM study_packs WHERE id = :id AND id NOT IN $RetiredIds")
     suspend fun pack(id: String): StudyPack?
 
     @Query("SELECT COALESCE(MAX(position), 0) + 1 FROM study_packs")
@@ -101,10 +109,10 @@ internal interface StudyDao {
     @Query("SELECT * FROM study_words WHERE id = :id")
     suspend fun word(id: String): StudyWord?
 
-    @Query("SELECT w.* FROM study_pack_words p JOIN study_words w ON p.wordId = w.id WHERE p.packId = :id ORDER BY p.position")
+    @Query("SELECT w.* FROM study_pack_words p JOIN study_words w ON p.wordId = w.id WHERE p.packId = :id AND p.packId NOT IN $RetiredIds ORDER BY p.position")
     suspend fun packWords(id: String): List<StudyWord>
 
-    @Query("SELECT wordId FROM study_pack_words WHERE packId=:id ORDER BY position")
+    @Query("SELECT wordId FROM study_pack_words WHERE packId=:id AND packId NOT IN $RetiredIds ORDER BY position")
     suspend fun packWordIds(id: String): List<String>
 
     @Query("SELECT * FROM study_words WHERE id IN (:ids)")
@@ -125,6 +133,7 @@ internal interface StudyDao {
         FROM study_packs AS pack
         LEFT JOIN study_pack_words AS entry ON entry.packId = pack.id
         LEFT JOIN review_states AS review ON review.wordId = entry.wordId
+        WHERE pack.id NOT IN $RetiredIds
         GROUP BY pack.id
         ORDER BY pack.position
         """,
@@ -135,6 +144,7 @@ internal interface StudyDao {
         """
         SELECT pack.id FROM study_packs AS pack
         INNER JOIN selected_study_packs AS selected ON pack.id = selected.packId
+        WHERE pack.id NOT IN $RetiredIds
         ORDER BY pack.position
         """,
     )
@@ -155,7 +165,7 @@ internal interface StudyDao {
     @Query(
         """
         SELECT entry.wordId FROM study_pack_words AS entry
-        WHERE entry.packId = :packId
+        WHERE entry.packId = :packId AND entry.packId NOT IN $RetiredIds
           AND NOT EXISTS (SELECT 1 FROM review_states AS review WHERE review.wordId = entry.wordId)
           AND NOT EXISTS (SELECT 1 FROM daily_plan_words AS queued
                           WHERE queued.day = :day AND queued.wordId = entry.wordId)
@@ -177,12 +187,12 @@ internal interface StudyDao {
     @Insert
     suspend fun insertPlanPacks(planPacks: List<DailyPlanPack>)
 
-    @Query("SELECT packId FROM daily_plan_packs WHERE day = :day ORDER BY position")
+    @Query("SELECT packId FROM daily_plan_packs WHERE day = :day AND packId NOT IN $RetiredIds ORDER BY position")
     suspend fun planPackIds(day: Long): List<String>
 
     @Query("""
         SELECT packId FROM daily_plan_packs
-        WHERE day = (SELECT MAX(day) FROM daily_plans WHERE day < :day)
+        WHERE day = (SELECT MAX(day) FROM daily_plans WHERE day < :day) AND packId NOT IN $RetiredIds
         ORDER BY position
     """)
     suspend fun previousPlanPackIds(day: Long): List<String>
@@ -196,7 +206,7 @@ internal interface StudyDao {
     @Query("""
         SELECT source.packId, source.extra FROM daily_plan_sources AS source
         JOIN daily_plan_words AS queued ON queued.day = source.day AND queued.wordId = source.wordId
-        WHERE source.day = :day
+        WHERE source.day = :day AND source.packId NOT IN $RetiredIds
           AND NOT EXISTS (SELECT 1 FROM review_states AS review WHERE review.wordId = source.wordId)
         GROUP BY source.packId, source.extra
         ORDER BY MIN(queued.position)

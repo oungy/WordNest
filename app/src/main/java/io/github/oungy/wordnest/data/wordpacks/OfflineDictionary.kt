@@ -52,6 +52,14 @@ internal class OfflineDictionary(private val assets: AssetManager, private val l
             (listOfNotNull(direct?.takeUnless { it.id in installed }) + prefix + other).take(limit)
         }
 
+    suspend fun readingTargets(ids: List<String>): List<StudyWord> = withContext(Dispatchers.IO) {
+        ids.map { id ->
+            val row = index.getValue(id.removePrefix("atlas-"))
+            check(row.word.id == id)
+            entry(row)
+        }
+    }
+
     suspend fun lookup(raw: String, atlasOnly: Boolean = false): List<StudyWord> = withContext(Dispatchers.IO) {
         val forms = lookupForms(raw)
         if (forms.isEmpty()) return@withContext emptyList()

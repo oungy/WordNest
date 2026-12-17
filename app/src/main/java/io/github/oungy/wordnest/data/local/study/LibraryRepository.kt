@@ -1,6 +1,5 @@
 package io.github.oungy.wordnest.data.local.study
 
-import android.content.res.AssetManager
 import androidx.room.withTransaction
 import io.github.oungy.wordnest.domain.Rating
 import io.github.oungy.wordnest.domain.library.NotebookRules
@@ -12,11 +11,10 @@ internal data class LibrarySnapshot(
     val memberships: List<NotebookWord>,
 )
 
-internal class LibraryRepository(private val database: StudyDatabase, private val assets: AssetManager) {
+internal class LibraryRepository(private val database: StudyDatabase) {
     private val dao = database.libraryDao()
 
     suspend fun snapshot(): LibrarySnapshot = database.withTransaction {
-        database.studyDao().ensureBundledCatalog(assets)
         LibrarySnapshot(
             words = dao.words(Rating.Forgot.name, Rating.Unsure.name, masteryDays = 14),
             notebooks = dao.notebooks(),

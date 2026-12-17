@@ -17,6 +17,7 @@ import io.github.oungy.wordnest.data.local.settings.AppearancePreferences
 import io.github.oungy.wordnest.data.local.settings.PreferencesStore
 import io.github.oungy.wordnest.data.local.study.CampusPackId
 import io.github.oungy.wordnest.data.local.study.StudyDatabase
+import io.github.oungy.wordnest.data.local.study.seedFixtures
 import io.github.oungy.wordnest.data.local.study.StudyMode
 import io.github.oungy.wordnest.data.local.study.StudyRepository
 import io.github.oungy.wordnest.domain.Rating
@@ -44,6 +45,7 @@ class LearningJourneyTest {
         val db = StudyDatabase.open(context, name)
         try {
             runBlocking {
+                db.seedFixtures()
                 val date = if (review) LocalDate.now().minusDays(1) else LocalDate.now()
                 val repo = StudyRepository(db, context.assets) { date }
                 repo.setDailyLimit(goal)
@@ -259,14 +261,14 @@ class LearningJourneyTest {
     }
 
     @Test fun changedBookNoticeNamesOnlyBooksThatContributedPendingCards() =
-        exercise(initialBooks = setOf("foundations", "everyday"), replacement = setOf(CampusPackId)) {
+        exercise(initialBooks = setOf("fixture-foundations", "fixture-everyday"), replacement = setOf(CampusPackId)) {
             waitFor("only the source of the one queued word") {
                 node("基础高频词 还剩 1 词，接着学 校园与项目协作。") != null
             }
         }
 
     @Test fun changedBookNoticeExcludesCardsAlreadyInTheOriginalQueue() =
-        exercise(goal = 200, initialBooks = setOf("foundations", "everyday"), replacement = setOf("everyday")) {
+        exercise(goal = 200, initialBooks = setOf("fixture-foundations", "fixture-everyday"), replacement = setOf("fixture-everyday")) {
             waitFor("all sixteen unique words already queued") {
                 node("基础高频词、日常场景词汇 还剩 16 词，学完后可再选书。") != null
             }

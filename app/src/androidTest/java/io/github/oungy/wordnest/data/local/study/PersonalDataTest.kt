@@ -24,8 +24,8 @@ class PersonalDataTest {
     private val day = LocalDate.of(2026, 12, 17)
     private var clockDay = day
     private val study = StudyRepository(db, context.assets) { clockDay }
-    private val books = WordPackImporter(db, context.assets)
-    private val library = LibraryRepository(db, context.assets)
+    private val books = WordPackImporter(db)
+    private val library = LibraryRepository(db)
     private val dao = db.journal()
     private val file = File(context.cacheDir, "restore-test.tmp")
 
@@ -41,7 +41,7 @@ class PersonalDataTest {
         val installed = android.os.SystemClock.elapsedRealtime()
         study.selectPacks(atlasSizes.keys)
         val dash = study.ensurePlan(day)
-        assertEquals(7338, dash.packs.sumOf { it.total } - 4)
+        assertEquals(7298, dash.packs.sumOf { it.total })
         assertEquals("library", dash.nextNewWord?.spelling)
         assertTrue(dash.nextNewWord!!.uk.isNotEmpty())
         val beforeRate = android.os.SystemClock.elapsedRealtime()
@@ -53,7 +53,7 @@ class PersonalDataTest {
         val backup = BackupRepository(db)
         backup.export(file) { stream }
         val stats = backup.preview(stream.toByteArray().inputStream(), file)
-        assertEquals(7338, stats.words)
+        assertEquals(7298, stats.words)
         backup.restore(file, stats)
         assertEquals(1, study.dashboard(day).newCompleted)
         assertEquals(dash.nextNewWord, db.studyDao().word("atlas-library"))
@@ -61,6 +61,7 @@ class PersonalDataTest {
 
     @Test fun offlineLookupDoesNotInstallBooksAndSavingKeepsStableIds() = runBlocking {
         val lookup = OfflineDictionary(context.assets, db.libraryDao())
+        db.seedFixtures()
         study.selectPacks(setOf(CampusPackId))
         val plan = study.ensurePlan(day)
         val word = lookup.lookup("Libraries").single()
@@ -88,6 +89,7 @@ class PersonalDataTest {
         val previews = readLevel(context.assets, "atlas-A1", 3)
         assertEquals(3, previews.size)
         assertFalse(db.studyDao().hasPack("atlas-A1"))
+        db.seedFixtures()
         study.selectPacks(setOf(CampusPackId))
         val before = study.ensurePlan(day)
         study.addToDictionary("atlas-A1")
@@ -105,6 +107,7 @@ class PersonalDataTest {
     }
 
     @Test fun newNotebookAndFirstWordAreOneTransaction() = runBlocking {
+        db.seedFixtures()
         val word = library.snapshot().words.first().word.id
         library.saveNotebook(null, "Travel", word)
         val book = library.snapshot().notebooks.single()
@@ -115,6 +118,7 @@ class PersonalDataTest {
 
     @Test fun multiWordQueueKeepsCountsAndConsumesOnlyTheDisplayedCard() = runBlocking {
         study.setDailyLimit(6)
+        db.seedFixtures()
         study.selectPacks(setOf(CampusPackId))
         var today = study.ensurePlan(day)
         val learned = mutableListOf<String>()
@@ -204,7 +208,8 @@ class PersonalDataTest {
     }
 
     @Test fun backupKeepsAnExtraCardAndItsRotationButDoesNotExportTheBreakFlag() = runBlocking {
-        study.selectPacks(setOf("foundations", "everyday", CampusPackId))
+        db.seedFixtures()
+        study.selectPacks(setOf("fixture-foundations", "fixture-everyday", CampusPackId))
         study.setDailyLimit(1)
         val id = study.ensurePlan(day).nextNewWord!!.id
         assertTrue(study.rate(day, StudyMode.New, id, Rating.Unsure).offerBreak)
@@ -222,7 +227,7 @@ class PersonalDataTest {
             val restored = StudyRepository(other, context.assets) { day }
             val data = restored.dashboard(day)
             assertEquals("route-noun", data.nextNewWord?.id)
-            assertEquals(listOf("everyday"), data.pendingPackIds)
+            assertEquals(listOf("fixture-everyday"), data.pendingPackIds)
             restored.setDailyLimit(2)
             val answer = restored.rate(day, StudyMode.New, "route-noun", Rating.Unsure)
             assertFalse(answer.offerBreak)
@@ -234,6 +239,7 @@ class PersonalDataTest {
     }
 
     @Test fun backupRoundTripAndRollbackEvenAfterClearingTables() = runBlocking {
+        db.seedFixtures()
         study.selectPacks(setOf(CampusPackId))
         val word = study.ensurePlan(day).nextNewWord!!
         study.rate(day, StudyMode.New, word.id, Rating.Forgot)
@@ -261,7 +267,7 @@ class PersonalDataTest {
         assertTrue(runCatching { repo.restore(file, preview) }.isFailure)
         assertEquals(original, library.snapshot())
         assertTrue(runCatching {
-            repo.preview(raw.replace("\"version\":2", "\"version\":9").byteInputStream(), file)
+            repo.preview(raw.replace("\"version\":3", "\"version\":9").byteInputStream(), file)
         }.exceptionOrNull() is IncompatibleBackup)
         assertTrue(runCatching { repo.preview(raw.dropLast(20).byteInputStream(), file) }.isFailure)
         file.writeText(raw)
@@ -273,7 +279,7 @@ class PersonalDataTest {
         val target = StudyDatabase.open(context, targetName)
         try {
             BackupRepository(target).restore(file, preview)
-            assertEquals(frozen, LibraryRepository(target, context.assets).snapshot())
+            assertEquals(frozen, LibraryRepository(target).snapshot())
             assertEquals("一条笔记", target.journal().note(word.id).first())
             assertEquals(listOf(word), target.journal().articleWords("a"))
             assertEquals(personal.article, target.journal().article(personal.article.id))

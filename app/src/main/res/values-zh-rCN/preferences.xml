@@ -65,4 +65,6 @@
     <string name="privacy_ai">可选联网功能</string>
     <string name="privacy_detail">只有主动使用 DeepSeek 时才联网。提问、选定的词或文章和近期对话可能发往官方接口，按你的账户计费。</string>
     <string name="open_books">选择在学词书</string>
+    <string name="backup_empty">还没有可备份的内容。添加词书、收藏单词或保存文章后就可以导出。</string>
+    <string name="backup_no_content">备份里没有可恢复的内容，当前数据已保留。</string>
 </resources>

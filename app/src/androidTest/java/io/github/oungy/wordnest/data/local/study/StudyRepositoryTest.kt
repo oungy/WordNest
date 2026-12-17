@@ -30,6 +30,7 @@ class StudyRepositoryTest {
     fun openDatabase() {
         context.deleteDatabase(databaseName)
         reopen()
+        runBlocking { database.seedFixtures() }
     }
 
     @After
@@ -42,7 +43,7 @@ class StudyRepositoryTest {
     fun changingTheGoalAndBooksPreservesTheSavedQueueOnReopen() = runBlocking {
         assertTrue(repository.dashboard(today).selectedPackIds.isEmpty())
         assertNull(repository.ensurePlan(today).plan)
-        repository.selectPacks(setOf("everyday", "foundations"))
+        repository.selectPacks(setOf("fixture-everyday", "fixture-foundations"))
         repository.setDailyLimit(3)
         val plans = List(2) { async { repository.ensurePlan(today) } }.awaitAll()
         assertEquals(plans[0], plans[1])
@@ -53,16 +54,16 @@ class StudyRepositoryTest {
             async { repository.rate(today, StudyMode.New, "notice-verb", Rating.Forgot) }
         }.awaitAll()
         assertEquals(listOf(false, true), answers.map { it.accepted }.sorted())
-        repository.selectPacks(setOf("everyday"))
+        repository.selectPacks(setOf("fixture-everyday"))
         repository.setDailyLimit(1)
         database.close()
         reopen()
 
         val saved = repository.dashboard(today)
-        assertEquals(listOf("everyday"), saved.selectedPackIds)
+        assertEquals(listOf("fixture-everyday"), saved.selectedPackIds)
         assertEquals(1, saved.dailyLimit)
         assertEquals(1, saved.plan?.goal)
-        assertEquals(listOf("foundations", "everyday"), saved.planPackIds)
+        assertEquals(listOf("fixture-foundations", "fixture-everyday"), saved.planPackIds)
         assertEquals(1, saved.newCompleted)
         assertEquals(2, saved.pendingCount)
         assertEquals("route-noun", saved.nextNewWord?.id)
@@ -75,13 +76,13 @@ class StudyRepositoryTest {
         assertEquals("notice-verb", repository.dashboard(tomorrow).nextDueWord?.id)
         val nextPlan = repository.ensurePlan(tomorrow)
         assertEquals(1, nextPlan.pendingCount)
-        assertEquals(listOf("everyday"), nextPlan.planPackIds)
+        assertEquals(listOf("fixture-everyday"), nextPlan.planPackIds)
         assertEquals("route-noun", nextPlan.nextNewWord?.id)
     }
 
     @Test
     fun smallGoalsRotateAcrossPlansAndKeepTheSameOrderOnReopen() = runBlocking {
-        val books = listOf("foundations", "everyday", "campus-and-projects")
+        val books = listOf("fixture-foundations", "fixture-everyday", CampusPackId)
         repository.selectPacks(books.toSet())
         repository.setDailyLimit(1)
         val starts = mutableListOf<String>()
@@ -107,11 +108,11 @@ class StudyRepositoryTest {
     }
 
     @Test
-    fun bundledCampusWordsCanBeStudiedReopenedAndReviewedOffline() = runBlocking {
-        val packId = "campus-and-projects"
-        val library = LibraryRepository(database, context.assets)
+    fun fixtureCampusWordsCanBeStudiedReopenedAndReviewedOffline() = runBlocking {
+        val packId = CampusPackId
+        val library = LibraryRepository(database)
         assertEquals(40, library.snapshot().words.size)
-        assertEquals(PackProgress(packId, 0, 24), repository.dashboard(today).packs.single { it.id == packId })
+        assertEquals(PackProgress(packId, 0, 24, "校园与项目协作"), repository.dashboard(today).packs.single { it.id == packId })
         assertTrue(repository.dashboard(today).selectedPackIds.isEmpty())
 
         repository.selectPacks(setOf(packId))
@@ -127,7 +128,7 @@ class StudyRepositoryTest {
         val resumed = repository.ensurePlan(today)
         assertEquals(1, resumed.newCompleted)
         assertEquals("deadline-noun", resumed.nextNewWord?.id)
-        assertEquals(PackProgress(packId, 1, 24), resumed.packs.single { it.id == packId })
+        assertEquals(PackProgress(packId, 1, 24, "校园与项目协作"), resumed.packs.single { it.id == packId })
         repository.selectPacks(emptySet())
         val tomorrow = today.plusDays(1)
         clockDay = tomorrow
@@ -139,7 +140,7 @@ class StudyRepositoryTest {
 
     @Test
     fun reviewSurvivesClearingSelectionAndAdvancesOnlyOnce() = runBlocking {
-        repository.selectPacks(setOf("foundations"))
+        repository.selectPacks(setOf("fixture-foundations"))
         repository.setDailyLimit(1)
         val first = repository.ensurePlan(today).nextNewWord!!.id
         assertTrue(repository.rate(today, StudyMode.New, first, Rating.Forgot).accepted)
@@ -160,7 +161,7 @@ class StudyRepositoryTest {
 
     @Test
     fun exhaustedBooksShowZeroAndNeverScheduleLearnedWordsAsNew() = runBlocking {
-        repository.selectPacks(setOf("foundations"))
+        repository.selectPacks(setOf("fixture-foundations"))
         repository.setDailyLimit(200)
         var snapshot = repository.ensurePlan(today)
         assertNotNull(snapshot.plan)
@@ -182,7 +183,7 @@ class StudyRepositoryTest {
     @Test
     fun goalEditsChangeOnlyTheGoalAndPreserveTheNineteenthAnswerAndNextCard() = runBlocking {
         val day = today
-        repository.selectPacks(setOf("campus-and-projects"))
+        repository.selectPacks(setOf(CampusPackId))
         repository.setDailyLimit(20)
         var current = repository.ensurePlan(day)
         val original = planWords(day)
@@ -204,7 +205,7 @@ class StudyRepositoryTest {
     @Test
     fun failedPlanUpdateRollsBackTheDefaultToo() = runBlocking {
         val day = today
-        repository.selectPacks(setOf("campus-and-projects"))
+        repository.selectPacks(setOf(CampusPackId))
         repository.setDailyLimit(4)
         val plan = repository.ensurePlan(day)
         database.openHelper.writableDatabase.execSQL(
@@ -216,7 +217,7 @@ class StudyRepositoryTest {
 
     @Test
     fun todayContainsOnlyAnsweredWordsAndReviewDoesNotCountAsNew() = runBlocking {
-        repository.selectPacks(setOf("campus-and-projects"))
+        repository.selectPacks(setOf(CampusPackId))
         val new = repository.ensurePlan(today)
         val id = new.nextNewWord!!.id
         suspend fun picked(day: LocalDate) =
@@ -238,7 +239,7 @@ class StudyRepositoryTest {
 
     @Test
     fun movingBackOneDateSkipsWordsLearnedElsewhereWithoutCreditingAnotherAnswer() = runBlocking {
-        repository.selectPacks(setOf("campus-and-projects"))
+        repository.selectPacks(setOf(CampusPackId))
         val first = repository.ensurePlan(today).nextNewWord!!
         val tomorrow = today.plusDays(1)
         clockDay = tomorrow
@@ -253,7 +254,7 @@ class StudyRepositoryTest {
 
     @Test
     fun continueTwiceSchedulesOneWordThenAdvancesWithoutAnotherPause() = runBlocking {
-        repository.selectPacks(setOf("campus-and-projects"))
+        repository.selectPacks(setOf(CampusPackId))
         repository.setDailyLimit(1)
         val first = repository.ensurePlan(today).nextNewWord!!
         val answered = repository.rate(today, StudyMode.New, first.id, Rating.Remembered)
@@ -280,7 +281,7 @@ class StudyRepositoryTest {
 
     @Test
     fun extraWordsRotatePastTheLastContributingBookEvenAfterReopeningAndSharedEntries() = runBlocking {
-        val selection = setOf("foundations", "everyday", "campus-and-projects")
+        val selection = setOf("fixture-foundations", "fixture-everyday", CampusPackId)
         repository.selectPacks(selection)
         repository.setDailyLimit(1)
         val expected = listOf("notice-verb", "route-noun", "schedule-noun", "steady-adjective")
@@ -336,7 +337,7 @@ class StudyRepositoryTest {
 
     @Test
     fun clearingSelectionKeepsTheCurrentQueueAndAReplacementCanStartBeforeGoal() = runBlocking {
-        repository.selectPacks(setOf("foundations", "everyday"))
+        repository.selectPacks(setOf("fixture-foundations", "fixture-everyday"))
         repository.setDailyLimit(50)
         var snapshot = repository.ensurePlan(today)
         val original = planWords(today)
@@ -348,7 +349,7 @@ class StudyRepositoryTest {
         assertNull(repository.ensurePlan(today).nextNewWord)
         assertEquals(50, snapshot.dailyLimit)
         assertTrue(original.containsAll(listOf("book-noun", "book-verb")))
-        repository.selectPacks(setOf("campus-and-projects"))
+        repository.selectPacks(setOf(CampusPackId))
         assertEquals("schedule-noun", repository.ensurePlan(today).nextNewWord?.id)
         assertEquals(original.size, countEvents())
     }
@@ -372,7 +373,7 @@ class StudyRepositoryTest {
     @Test
     fun reachingOnlyByAnswerOffersOneBreakPerDateEvenIfTheGoalChanges() = runBlocking {
         repository.setDailyLimit(1)
-        repository.selectPacks(setOf("campus-and-projects"))
+        repository.selectPacks(setOf(CampusPackId))
         val first = repository.ensurePlan(today).nextNewWord!!
         assertTrue(repository.rate(today, StudyMode.New, first.id, Rating.Unsure).offerBreak)
         database.close()
@@ -391,7 +392,7 @@ class StudyRepositoryTest {
 
     @Test
     fun lateStartAndSubmissionReturnTodaysDashboardWithoutWritingToEitherDate() = runBlocking {
-        repository.selectPacks(setOf("campus-and-projects"))
+        repository.selectPacks(setOf(CampusPackId))
         val id = repository.ensurePlan(today).nextNewWord!!.id
         clockDay = today.plusDays(1)
         val late = repository.rate(today, StudyMode.New, id, Rating.Remembered)
@@ -405,11 +406,11 @@ class StudyRepositoryTest {
     @Test
     fun shortageAndRemovalOfAllBooksDoNotOfferADeadEndContinueButton() = runBlocking {
         repository.setDailyLimit(1)
-        repository.selectPacks(setOf("foundations"))
+        repository.selectPacks(setOf("fixture-foundations"))
         val next = repository.ensurePlan(today).nextNewWord!!
         repository.selectPacks(emptySet())
         val pending = repository.dashboard(today)
-        assertEquals(listOf("foundations"), pending.pendingPackIds)
+        assertEquals(listOf("fixture-foundations"), pending.pendingPackIds)
         assertTrue(pending.canLearn)
         val result = repository.rate(today, StudyMode.New, next.id, Rating.Remembered)
         assertFalse(result.offerBreak)
@@ -418,7 +419,7 @@ class StudyRepositoryTest {
 
     @Test
     fun failedAppendRollsBackTheAnswerAndTurnSoTheSameCardCanBeRetried() = runBlocking {
-        repository.selectPacks(setOf("foundations", "everyday"))
+        repository.selectPacks(setOf("fixture-foundations", "fixture-everyday"))
         repository.setDailyLimit(1)
         val first = repository.ensurePlan(today).nextNewWord!!
         assertTrue(repository.rate(today, StudyMode.New, first.id, Rating.Forgot).offerBreak)

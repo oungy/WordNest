@@ -5,6 +5,7 @@ import io.github.oungy.wordnest.data.local.study.*
 import io.github.oungy.wordnest.data.remote.deepseek.*
 import io.github.oungy.wordnest.data.security.ApiKeyStore
 import io.github.oungy.wordnest.data.security.ServiceConfig
+import io.github.oungy.wordnest.data.wordpacks.OfflineDictionary
 import io.github.oungy.wordnest.domain.chat.*
 import io.github.oungy.wordnest.domain.reading.*
 import java.util.UUID
@@ -38,6 +39,7 @@ internal class TutorController(
     private val scope: CoroutineScope,
     private val db: StudyDatabase,
     private val store: ApiKeyStore,
+    private val dictionary: OfflineDictionary,
     private val client: TutorService = DeepSeekClient(),
 ) {
     private val journal = db.journal()
@@ -220,11 +222,10 @@ internal class TutorController(
         opening = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 val local = localReadings.firstOrNull { it.article.id == id }
-                val reading = db.withTransaction {
-                    if (local != null) {
-                        val entries = db.studyDao().wordsById(local.ids).associateBy { it.id }
-                        Reading(local.article, local.ids.mapNotNull { entries[it] })
-                    } else Reading(checkNotNull(journal.article(id)), journal.articleWords(id))
+                val reading = if (local != null) {
+                    Reading(local.article, dictionary.readingTargets(local.ids))
+                } else db.withTransaction {
+                    Reading(checkNotNull(journal.article(id)), journal.articleWords(id))
                 }
                 currentCoroutineContext().ensureActive()
                 data.update { it.copy(reading = reading) }

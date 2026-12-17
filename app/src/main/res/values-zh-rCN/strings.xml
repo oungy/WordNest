@@ -15,12 +15,6 @@
     <string name="no_books_found">没有符合搜索条件的词书。</string>
     <string name="cancel">取消</string>
     <string name="apply_selection">完成</string>
-    <string name="book_foundations">基础高频词</string>
-    <string name="book_foundations_description">日常英语里常见的基础词汇。</string>
-    <string name="book_everyday">日常场景词汇</string>
-    <string name="book_everyday_description">涵盖出行、购物、外出就餐和问路等生活场景中经常听到的英语词汇。</string>
-    <string name="book_campus_and_projects">校园与项目协作</string>
-    <string name="book_campus_and_projects_description">在课程安排、作业和小组项目中常用的英语词汇。</string>
     <string name="today">今日</string>
     <string name="words_learned">已学 %1$d / %2$d</string>
     <string name="book_name_separator">、</string>

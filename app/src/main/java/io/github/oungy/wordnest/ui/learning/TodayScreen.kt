@@ -1,6 +1,5 @@
 package io.github.oungy.wordnest.ui.learning
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -21,7 +20,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.oungy.wordnest.R
-import io.github.oungy.wordnest.data.local.study.CampusPackId
 import io.github.oungy.wordnest.data.local.study.StudyDashboard
 import io.github.oungy.wordnest.data.wordpacks.atlasSizes
 import io.github.oungy.wordnest.ui.components.*
@@ -32,14 +30,6 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 
 internal enum class TodayAction { Appearance, Books, Goal, Learn, Review, Practice, Reading }
-
-private data class PackLabels(@get:StringRes val title: Int, @get:StringRes val description: Int)
-
-private val packLabels = mapOf(
-    "foundations" to PackLabels(R.string.book_foundations, R.string.book_foundations_description),
-    "everyday" to PackLabels(R.string.book_everyday, R.string.book_everyday_description),
-    CampusPackId to PackLabels(R.string.book_campus_and_projects, R.string.book_campus_and_projects_description),
-)
 
 @Composable
 internal fun TodayScreen(
@@ -237,14 +227,13 @@ internal fun StudyStatus(error: StudyError?) {
 internal fun bookOptions(dashboard: StudyDashboard): List<SelectionOption> {
     val descriptions = listOf(R.string.level_a1, R.string.level_a2, R.string.level_b1,
         R.string.level_b2, R.string.level_c1, R.string.level_c2)
-    val ids = (listOf(CampusPackId) + atlasSizes.keys + dashboard.packs.map { it.id }).distinct()
+    val ids = (atlasSizes.keys + dashboard.packs.map { it.id }).distinct()
     return ids.map { id ->
         val pack = dashboard.packs.firstOrNull { it.id == id }
         SelectionOption(
             id, packTitle(id, dashboard),
             description = when {
                 id in atlasSizes -> stringResource(descriptions[atlasSizes.keys.indexOf(id)])
-                id in packLabels -> stringResource(packLabels.getValue(id).description)
                 else -> stringResource(R.string.book_personal, pack?.contentVersion ?: 1)
             },
             progress = if (pack != null) stringResource(R.string.words_learned, pack.learned, pack.total)
@@ -259,7 +248,6 @@ private fun shortBookName(id: String, dashboard: StudyDashboard) =
 
 @Composable
 internal fun packTitle(id: String, dashboard: StudyDashboard): String = when {
-    id in packLabels -> stringResource(packLabels.getValue(id).title)
     id in atlasSizes -> stringResource(R.string.book_level, id.substringAfter('-'))
     else -> dashboard.packs.firstOrNull { it.id == id }?.title ?: id
 }

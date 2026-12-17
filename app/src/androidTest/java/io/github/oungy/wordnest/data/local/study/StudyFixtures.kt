@@ -1,12 +1,18 @@
 package io.github.oungy.wordnest.data.local.study
 
-internal object SampleCatalog {
+import androidx.room.withTransaction
+import androidx.test.platform.app.InstrumentationRegistry
+import org.json.JSONObject
+
+internal const val CampusPackId = "fixture-campus"
+
+private object SampleCatalog {
     private val packContents = linkedMapOf(
-        "foundations" to listOf(
+        "fixture-foundations" to listOf(
             "notice-verb", "steady-adjective", "effort-noun", "choose-verb", "book-noun",
             "quiet-adjective", "supply-noun", "spare-adjective", "carry-verb", "enough-adverb",
         ),
-        "everyday" to listOf(
+        "fixture-everyday" to listOf(
             "notice-verb", "route-noun", "receipt-noun", "quiet-adjective", "book-verb",
             "aisle-noun", "nearby-adjective", "spare-adjective", "carry-verb", "fresh-adjective",
         ),
@@ -15,7 +21,8 @@ internal object SampleCatalog {
 
     suspend fun insertInto(dao: StudyDao) {
         dao.insertWords(words)
-        dao.insertPacks(packIds.mapIndexed { position, id -> StudyPack(id, position, contentVersion = 1) })
+        dao.insertPacks(packIds.mapIndexed { position, id -> StudyPack(id, position, 1,
+            if (position == 0) "基础高频词" else "日常场景词汇") })
         dao.insertPackWords(packContents.flatMap { (packId, ids) ->
             ids.mapIndexed { position, id -> StudyPackWord(packId, id, position) }
         })
@@ -55,4 +62,32 @@ internal object SampleCatalog {
         StudyWord("fresh-adjective", "fresh", "adj.", "recently made, picked, or prepared", "新鲜的",
             "They serve fresh fruit with breakfast.", "他们早餐供应新鲜水果。"),
     )
+}
+
+internal suspend fun StudyDatabase.seedFixtures() = withTransaction {
+    val dao = studyDao()
+    SampleCatalog.insertInto(dao)
+    val assets = InstrumentationRegistry.getInstrumentation().context.assets
+    val catalog = assets.open("wordpacks/$CampusPackId.json").bufferedReader().use {
+        JSONObject(it.readText())
+    }
+    check(catalog.getString("id") == CampusPackId)
+    val contentVersion = catalog.getInt("contentVersion")
+    val entries = catalog.getJSONArray("words")
+    check(contentVersion > 0 && entries.length() > 0)
+    val words = List(entries.length()) { index ->
+        val entry = entries.getJSONObject(index)
+        StudyWord(
+            id = entry.getString("id"),
+            spelling = entry.getString("spelling"),
+            partOfSpeech = entry.getString("partOfSpeech"),
+            definition = entry.getString("definition"),
+            chineseDefinition = entry.getString("chineseDefinition"),
+            example = entry.getString("example"),
+            chineseExample = entry.getString("chineseExample"),
+        )
+    }
+    dao.insertWords(words)
+    dao.insertPacks(listOf(StudyPack(CampusPackId, SampleCatalog.packIds.size, contentVersion, "校园与项目协作")))
+    dao.insertPackWords(words.mapIndexed { position, word -> StudyPackWord(CampusPackId, word.id, position) })
 }

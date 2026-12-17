@@ -25,6 +25,7 @@ internal fun DataScreen(
     onBack: () -> Unit, onBooks: () -> Unit,
 ) {
     val state by controller.state.collectAsStateWithLifecycle()
+    val hasBackupContent by controller.hasBackupContent.collectAsStateWithLifecycle(initialValue = false)
     val input = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let(controller::inspectBook)
     }
@@ -49,6 +50,7 @@ internal fun DataScreen(
                 DataMessage.Imported -> R.string.import_success
                 DataMessage.Restored -> R.string.backup_restored
                 DataMessage.Exported -> R.string.backup_done
+                DataMessage.Empty -> R.string.backup_no_content
                 DataMessage.Invalid -> R.string.backup_bad
                 DataMessage.Version -> R.string.backup_version
                 DataMessage.Oversize -> R.string.backup_oversize
@@ -83,9 +85,10 @@ internal fun DataScreen(
         Tile {
             Text(stringResource(R.string.backup_title), style = MaterialTheme.typography.titleLarge)
             Caption(stringResource(R.string.backup_warning))
+            if (!hasBackupContent) Caption(stringResource(R.string.backup_empty))
             StudyButton(stringResource(R.string.backup_export), {
                 output.launch("WordNest-" + LocalDate.now() + ".json")
-            }, Modifier.fillMaxWidth(), enabled = !state.busy)
+            }, Modifier.fillMaxWidth(), enabled = !state.busy && hasBackupContent)
             StudyButton(stringResource(R.string.backup_import), { file.launch(arrayOf("*/*")) },
                 Modifier.fillMaxWidth().focusRequester(backupFocus), enabled = !state.busy && canRestore, primary = false)
         }

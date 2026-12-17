@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 internal enum class DataMessage {
-    Imported, Exported, Restored, Invalid, Version, Oversize, CannotWrite, CannotRead, CannotRestore,
+    Imported, Exported, Restored, Empty, Invalid, Version, Oversize, CannotWrite, CannotRead, CannotRestore,
 }
 
 internal data class TransferState(
@@ -30,7 +30,8 @@ internal class DataController(
     database: StudyDatabase,
     private val onChanged: (Boolean) -> Unit,
 ) {
-    private val importer = WordPackImporter(database, app.assets)
+    val hasBackupContent = database.studyDao().hasBackupContent()
+    private val importer = WordPackImporter(database)
     private val repository = BackupRepository(database)
     private val stateFlow = MutableStateFlow(TransferState())
     val state = stateFlow.asStateFlow()
@@ -59,6 +60,8 @@ internal class DataController(
                 throw cancelled
             } catch (e: PackException) {
                 TransferState(issue = e)
+            } catch (_: EmptyBackup) {
+                TransferState(message = DataMessage.Empty)
             } catch (_: IncompatibleBackup) {
                 TransferState(message = DataMessage.Version)
             } catch (_: OversizeBackup) {

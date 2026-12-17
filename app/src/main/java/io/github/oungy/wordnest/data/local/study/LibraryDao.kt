@@ -62,12 +62,13 @@ internal interface LibraryDao {
         LEFT JOIN review_states r ON r.wordId = w.id
         LEFT JOIN history h ON h.wordId = w.id
         LEFT JOIN learning_events AS recent ON recent.rowid = h.lastAnswer
+        WHERE w.id NOT IN $HiddenWordIds
         ORDER BY w.spelling COLLATE NOCASE, w.id
         """,
     )
     suspend fun words(forgot: String, unsure: String, masteryDays: Int): List<LibraryWord>
 
-    @Query("SELECT * FROM study_words WHERE spelling COLLATE NOCASE IN (:spellings) ORDER BY id LIMIT 32")
+    @Query("SELECT * FROM study_words WHERE spelling COLLATE NOCASE IN (:spellings) AND id NOT IN $HiddenWordIds ORDER BY id LIMIT 32")
     suspend fun matches(spellings: List<String>): List<StudyWord>
 
     @Query("SELECT * FROM notebooks ORDER BY nameKey, id")
@@ -105,7 +106,7 @@ internal interface LibraryDao {
 
     @Query("""
         SELECT w.* FROM study_words w
-        WHERE (:source = '*' OR
+        WHERE w.id NOT IN $HiddenWordIds AND (:source = '*' OR
                (:source = 'today' AND w.id IN (SELECT wordId FROM learning_events WHERE day=:day)) OR
                (:source = 'saved' AND w.id IN (SELECT wordId FROM saved_words)) OR
                w.id IN (SELECT wordId FROM notebook_words WHERE notebookId=:source))

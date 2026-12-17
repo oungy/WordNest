@@ -25,22 +25,22 @@ class LibraryMigrationTest {
     }
 
     @Test
-    fun versionOneUpgradesWithItsPendingPlanReviewAndMistakeIntact() = runBlocking {
+    fun versionOneRetiresOnlyTheUnansweredCardAndKeepsReviewAndMistake() = runBlocking {
         val today = LocalDate.ofEpochDay(100)
         createLegacyDatabase(1)
         val database = StudyDatabase.open(context, name)
         try {
             val study = StudyRepository(database, context.assets)
             val dashboard = study.dashboard(today)
-            assertEquals(listOf("foundations"), dashboard.selectedPackIds)
+            assertTrue(dashboard.selectedPackIds.isEmpty())
             assertEquals(2, dashboard.dailyLimit)
-            assertEquals(listOf("foundations"), dashboard.planPackIds)
-            assertEquals(1, dashboard.pendingCount)
+            assertTrue(dashboard.planPackIds.isEmpty())
+            assertEquals(0, dashboard.pendingCount)
             assertEquals(1, dashboard.newCompleted)
-            assertEquals("w2", dashboard.nextNewWord?.id)
-            assertEquals(PackProgress("campus-and-projects", 0, 24), dashboard.packs.last())
+            assertEquals(null, dashboard.nextNewWord)
+            assertTrue(dashboard.packs.isEmpty())
             assertEquals("w1", study.dashboard(today.plusDays(1)).nextDueWord?.id)
-            val library = LibraryRepository(database, context.assets)
+            val library = LibraryRepository(database)
             val initial = library.snapshot()
             assertTrue(initial.notebooks.isEmpty())
             assertTrue(initial.words.single { it.word.id == "w1" }.mistaken)
@@ -65,12 +65,40 @@ class LibraryMigrationTest {
             assertEquals(3, resumed.plan?.goal)
             assertEquals(1, resumed.newCompleted)
             assertEquals("w2", resumed.nextNewWord?.id)
-            assertEquals(listOf("foundations"), resumed.pendingPackIds)
-            study.selectPacks(setOf("campus-and-projects"))
+            assertEquals(listOf("personal-one"), resumed.pendingPackIds)
+            study.selectPacks(setOf("atlas-A1"))
             val answer = study.rate(day, StudyMode.New, "w2", Rating.Remembered)
-            assertEquals("schedule-noun", answer.dashboard.nextNewWord?.id)
-            assertTrue(study.rate(day, StudyMode.New, "schedule-noun", Rating.Unsure).offerBreak)
+            assertEquals("atlas-library", answer.dashboard.nextNewWord?.id)
+            assertTrue(study.rate(day, StudyMode.New, "atlas-library", Rating.Unsure).offerBreak)
             assertEquals("w1", study.dashboard(day.plusDays(1)).nextDueWord?.id)
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
+    fun versionFourRemovesOnlyRetiredSourcesAndKeepsHistoricalAssociations() = runBlocking {
+        val day = LocalDate.ofEpochDay(100)
+        createLegacyDatabase(4)
+        val database = StudyDatabase.open(context, name)
+        try {
+            val study = StudyRepository(database, context.assets) { day }
+            val snapshot = study.ensurePlan(day)
+            assertTrue(snapshot.selectedPackIds.isEmpty())
+            assertTrue(snapshot.packs.isEmpty())
+            assertEquals(null, snapshot.nextNewWord)
+            assertEquals(null, database.studyDao().lastBook(100))
+            assertEquals(1, snapshot.newCompleted)
+            assertEquals("w1", study.dashboard(day.plusDays(1)).nextDueWord?.id)
+            val sql = database.openHelper.readableDatabase
+            sql.query("SELECT wordId,packId FROM daily_plan_sources").use {
+                assertEquals(1, it.count)
+                assertTrue(it.moveToFirst())
+                assertEquals("w1", it.getString(0))
+                assertEquals("foundations", it.getString(1))
+            }
+            study.selectPacks(setOf("atlas-A1"))
+            assertEquals("atlas-library", study.ensurePlan(day).nextNewWord?.id)
         } finally {
             database.close()
         }
@@ -104,7 +132,16 @@ class LibraryMigrationTest {
             db.execSQL("INSERT INTO daily_plan_words VALUES (100,'w1',0), (100,'w2',1)")
             db.execSQL("INSERT INTO learning_events VALUES (100,'New','w1','Forgot',1)")
             db.execSQL("INSERT INTO review_states VALUES ('w1',101,1,1)")
-            if (version == 3) db.execSQL("UPDATE study_preferences SET dailyLimit=3")
+            if (version == 3) {
+                db.execSQL("UPDATE study_preferences SET dailyLimit=3")
+                db.execSQL("INSERT INTO study_packs VALUES ('personal-one',1,1,'Other')")
+                db.execSQL("INSERT INTO study_pack_words VALUES ('personal-one','w2',0)")
+                db.execSQL("INSERT INTO daily_plan_packs VALUES (100,'personal-one',1)")
+            }
+            if (version == 4) {
+                db.execSQL("INSERT INTO daily_plan_sources VALUES (100,'w1','foundations',0), (100,'w2','foundations',0)")
+                db.execSQL("INSERT INTO daily_plan_turns VALUES (100,'foundations')")
+            }
             db.version = version
         }
     }

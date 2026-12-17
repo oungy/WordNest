@@ -59,10 +59,10 @@ internal class StudyViewModel(
     private data class LibraryEdit(val id: String, val result: Deferred<LibrarySnapshot>)
 
     private val repository = StudyRepository(database, application.assets)
-    private val library = LibraryRepository(database, application.assets)
+    private val library = LibraryRepository(database)
     private var lastLibraryEdit: LibraryEdit? = null
     val dictionary = OfflineDictionary(application.assets, database.libraryDao())
-    val tutor = TutorController(viewModelScope, database, keys, service)
+    val tutor = TutorController(viewModelScope, database, keys, dictionary, service)
     private val incoming = MutableStateFlow<ReceivedText?>(null)
     val received = incoming.asStateFlow()
     fun receive(text: ReceivedText?) { incoming.value = text }

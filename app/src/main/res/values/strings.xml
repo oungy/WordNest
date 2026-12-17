@@ -15,12 +15,6 @@
     <string name="no_books_found">No wordbooks match this search.</string>
     <string name="cancel">Cancel</string>
     <string name="apply_selection">Done</string>
-    <string name="book_foundations">Essential vocabulary</string>
-    <string name="book_foundations_description">Common words for everyday English.</string>
-    <string name="book_everyday">English for daily life</string>
-    <string name="book_everyday_description">Words you’ll encounter while travelling, shopping, eating out and asking for directions.</string>
-    <string name="book_campus_and_projects">Campus and Projects</string>
-    <string name="book_campus_and_projects_description">English for classes, deadlines and working with a team.</string>
     <string name="today">Today</string>
     <string name="words_learned">Learned %1$d of %2$d</string>
     <string name="book_name_separator">", "</string>

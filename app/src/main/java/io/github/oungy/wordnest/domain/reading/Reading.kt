@@ -61,13 +61,18 @@ internal fun personalReading(title: String, body: String, translation: String): 
         System.currentTimeMillis(), promptVersion = 0), emptyList())
 }
 
-internal data class LocalReading(val article: Article, val ids: List<String>)
+internal data class LocalReading(
+    val article: Article,
+    val ids: List<String>,
+    // Historical sense IDs inform article ranking only. They never change a word's learning state.
+    val legacyIds: List<String>,
+)
 
 internal fun recommendReading(day: LocalDate, studying: Set<String>): LocalReading {
     // Rotate ties daily so that a day without matching IDs still has a complete article.
     val offset = Math.floorMod(day.toEpochDay(), localReadings.size.toLong()).toInt()
     return localReadings.indices.map { localReadings[(offset + it) % localReadings.size] }
-        .maxBy { article -> article.ids.count { it in studying } }
+        .maxBy { article -> (article.ids + article.legacyIds).count { it in studying } }
 }
 
 internal val localReadings = listOf(
@@ -82,6 +87,7 @@ internal val localReadings = listOf(
                 "“不是呀，”她说着，在树枝上添了一只小小的梨。“这样我就知道什么时候该抬头了。”\n\n" +
                 "下一站，我放下了手机。窗外正好有棵梨树。",
             "", "A2", "", 0),
+        listOf("atlas-choose", "atlas-quiet", "atlas-book", "atlas-notice", "atlas-route"),
         listOf("choose-verb", "quiet-adjective", "book-noun", "notice-verb", "route-noun"),
     ),
     LocalReading(
@@ -93,6 +99,7 @@ internal val localReadings = listOf(
                 "我想把录音往后推，就这样交作业。梅摇了摇头。她带我们走进一间空教室，请大家静坐一分钟。\n\n" +
                 "回去的路上，我们听了录音。灯管的嗡鸣、远处的篮球赛、走廊里翻过一页纸的声音都听得见。我们决定修改开头。现在，影片就从那安静又热闹的一分钟开始。",
             "", "B1", "", 0),
+        listOf("atlas-assignment", "atlas-deadline", "atlas-postpone", "atlas-submit", "atlas-silence"),
         listOf("assignment-noun", "deadline-noun", "postpone-verb", "submit-verb", "revise-verb"),
     ),
     LocalReading(
@@ -104,6 +111,7 @@ internal val localReadings = listOf(
                 "木箱胜出。每位访客都能预订一个，种点东西，再带回家照料一个月。我们以为大家会捐种子，最实用的礼物却是他们留给下一位园丁的纸条。\n\n" +
                 "有张纸条只写了一句话：“下午别让我晒太阳。”收集了一季这样的反馈，院子里长满了植物，每棵都有自己的小传。",
             "", "B2", "", 0),
+        listOf("atlas-budget", "atlas-compare", "atlas-reserve", "atlas-contribute", "atlas-feedback"),
         listOf("budget-noun", "compare-verb", "reserve-verb", "contribute-verb", "feedback-noun"),
     ),
     LocalReading(
@@ -117,6 +125,7 @@ internal val localReadings = listOf(
                 "“谢谢你，”他说，“还有一点空吗？”\n\n" +
                 "我有。他打开门，一只叼着球的小狗朝我跑来。",
             "", "A1", "", 0),
+        listOf("atlas-nearby", "atlas-fresh", "atlas-carry", "atlas-spare"),
         listOf("nearby-adjective", "fresh-adjective", "carry-verb", "spare-adjective"),
     ),
     LocalReading(
@@ -130,6 +139,7 @@ internal val localReadings = listOf(
                 "她急得快哭了。司机笑了，让她把纸翻过来。那天早上打印纸用完了，司机手上倒是攒了不少旧购物清单和收据。\n\n" +
                 "我的车票印在一份汤谱背面。",
             "", "A2", "", 0),
+        listOf("atlas-ticket", "atlas-aisle", "atlas-receipt", "atlas-enough", "atlas-recipe"),
         listOf("book-verb", "aisle-noun", "receipt-noun", "enough-adverb", "supply-noun"),
     ),
     LocalReading(
@@ -141,6 +151,8 @@ internal val localReadings = listOf(
                 "钟的主人请我们解释指针是怎样转动的。我们画出齿轮的大致轮廓，把钟拆开。连续忙了一个小时，还是没什么进展。忽然有人注意到钟壳内侧的日期，四月一日。\n\n" +
                 "我们打电话给制作者。“它倒着走吗？”她问，“太好了。让它倒着走才是最难的。”",
             "", "B1", "", 0),
+        listOf("atlas-request", "atlas-schedule", "atlas-confirm", "atlas-attend", "atlas-explain", "atlas-outline",
+            "atlas-steady", "atlas-progress"),
         listOf("request-noun", "schedule-noun", "confirm-verb", "attend-verb", "explain-verb", "outline-noun",
             "steady-adjective", "progress-noun"),
     ),
@@ -153,6 +165,8 @@ internal val localReadings = listOf(
                 "桌上堆着附近养老院住户寄来的信。每周一，两名志愿者都会先看一部电影，评估内容，再安排到养老院放映，为看不清银幕的观众现场讲解画面。之后，老人们会回信，具体说明讲解还能怎样改进。\n\n" +
                 "说服委员会修改报告花了一番力气。新版报告把看过或听过电影的人都算了进去。",
             "", "B2", "", 0),
+        listOf("atlas-discuss", "atlas-expense", "atlas-suggest", "atlas-advice", "atlas-arrange",
+            "atlas-respond", "atlas-improve", "atlas-effort"),
         listOf("discuss-verb", "expense-noun", "suggest-verb", "review-verb", "arrange-verb",
             "respond-verb", "improve-verb", "effort-noun"),
     ),

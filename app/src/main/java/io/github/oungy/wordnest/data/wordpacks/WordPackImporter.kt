@@ -5,13 +5,11 @@ import io.github.oungy.wordnest.data.local.study.StudyDatabase
 import io.github.oungy.wordnest.data.local.study.StudyPack
 import io.github.oungy.wordnest.data.local.study.StudyPackWord
 import io.github.oungy.wordnest.data.local.study.StudyWord
-import io.github.oungy.wordnest.data.local.study.ensureBundledCatalog
 import java.io.InputStream
 import java.nio.charset.CodingErrorAction
 import java.security.MessageDigest
 import java.text.Normalizer
 import java.util.Locale
-import android.content.res.AssetManager
 
 internal val atlasSizes = linkedMapOf(
     "atlas-A1" to 785, "atlas-A2" to 1039, "atlas-B1" to 1465,
@@ -130,7 +128,7 @@ internal fun parseBook(input: InputStream, fileName: String): PersonalBook {
     return PersonalBook("personal-" + fingerprint(key), name, version, rows.values.toList(), skipped)
 }
 
-internal class WordPackImporter(private val db: StudyDatabase, private val assets: AssetManager) {
+internal class WordPackImporter(private val db: StudyDatabase) {
     private val dao = db.studyDao()
 
     suspend fun checkVersion(book: PersonalBook): Int? {
@@ -144,7 +142,7 @@ internal class WordPackImporter(private val db: StudyDatabase, private val asset
     }
 
     suspend fun install(book: PersonalBook) = db.withTransaction {
-        dao.ensureBundledCatalog(assets)
+        require(book.id.startsWith("personal-"))
         checkVersion(book)
         val old = dao.pack(book.id)
         dao.putPack(StudyPack(book.id, old?.position ?: dao.nextPosition(), book.version, book.name))

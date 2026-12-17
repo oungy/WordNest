@@ -17,6 +17,7 @@ import io.github.oungy.wordnest.data.local.study.CampusPackId
 import io.github.oungy.wordnest.data.local.study.StudyMode
 import io.github.oungy.wordnest.domain.Rating
 import io.github.oungy.wordnest.data.local.study.StudyDatabase
+import io.github.oungy.wordnest.data.local.study.seedFixtures
 import io.github.oungy.wordnest.data.local.study.StudyRepository
 import io.github.oungy.wordnest.ui.components.WordPicker
 import io.github.oungy.wordnest.ui.theme.WordNestTheme
@@ -40,7 +41,7 @@ class WordPickerTest {
         val database = StudyDatabase.open(context, name)
         val picked = AtomicReference<List<String>>()
         try {
-            runBlocking { StudyRepository(database, context.assets).dashboard(LocalDate.now()) }
+            runBlocking { database.seedFixtures() }
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 scenario.onActivity { activity ->
                     activity.setContent {
@@ -74,6 +75,7 @@ class WordPickerTest {
         val picked = AtomicReference<List<String>>()
         try {
             runBlocking {
+                database.seedFixtures()
                 val repo = StudyRepository(database, context.assets) { day.value }
                 repo.selectPacks(setOf(CampusPackId))
                 val card = repo.ensurePlan(day.value).nextNewWord!!

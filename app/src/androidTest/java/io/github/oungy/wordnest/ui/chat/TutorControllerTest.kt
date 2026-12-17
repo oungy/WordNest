@@ -3,13 +3,13 @@ package io.github.oungy.wordnest.ui.chat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.oungy.wordnest.data.local.study.StudyDatabase
-import io.github.oungy.wordnest.data.local.study.StudyRepository
+import io.github.oungy.wordnest.data.local.study.seedFixtures
+import io.github.oungy.wordnest.data.wordpacks.OfflineDictionary
 import io.github.oungy.wordnest.data.remote.deepseek.*
 import io.github.oungy.wordnest.data.security.ApiKeyStore
 import io.github.oungy.wordnest.domain.chat.Prompt
 import io.github.oungy.wordnest.domain.chat.wordContext
 import io.github.oungy.wordnest.domain.reading.localReadings
-import java.time.LocalDate
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.*
@@ -50,8 +50,18 @@ class TutorControllerTest {
         val key = "fixture-secret-example"
         try {
             store.clear()
-            StudyRepository(db, context.assets).dashboard(LocalDate.now())
-            val tutor = TutorController(scope, db, store, service)
+            val tutor = TutorController(scope, db, store, OfflineDictionary(context.assets, db.libraryDao()), service)
+            for (local in localReadings) {
+                tutor.read(local.article.id)
+                val reading = tutor.idle().reading!!
+                assertEquals(local.article.title, local.ids.size, reading.words.size)
+                assertTrue(reading.words.all { it.id.startsWith("atlas-") })
+                assertTrue(reading.missing.isEmpty())
+            }
+            tutor.closeReading()
+            assertTrue(db.studyDao().packProgress().isEmpty())
+            assertTrue(db.libraryDao().pick("*", "", 0L, 1).isEmpty())
+            db.seedFixtures()
             assertFalse(tutor.idle().service.ready)
             tutor.configure(key)
             assertEquals("fixture-flash", tutor.idle().service.model)

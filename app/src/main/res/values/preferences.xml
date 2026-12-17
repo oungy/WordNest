@@ -65,4 +65,6 @@
     <string name="privacy_ai">Optional online features</string>
     <string name="privacy_detail">Only actions you initiate with DeepSeek send data. Your chosen words or article, prompt and recent conversation may be sent. API usage may cost money.</string>
     <string name="open_books">Select study books</string>
+    <string name="backup_empty">Nothing to export yet. Add a book, save a word or keep an article to create a backup.</string>
+    <string name="backup_no_content">This backup has no content to restore. Your data is unchanged.</string>
 </resources>

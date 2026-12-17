@@ -28,7 +28,8 @@ class LibraryRepositoryTest {
     fun open() {
         context.deleteDatabase(databaseName)
         database = StudyDatabase.open(context, databaseName)
-        library = LibraryRepository(database, context.assets)
+        runBlocking { database.seedFixtures() }
+        library = LibraryRepository(database)
     }
 
     @After
@@ -55,7 +56,7 @@ class LibraryRepositoryTest {
     @Test
     fun changingMembershipAndDeletingNotebookPreserveOtherOwnersAndHistory() = runBlocking {
         val study = StudyRepository(database, context.assets) { today }
-        study.selectPacks(setOf("foundations"))
+        study.selectPacks(setOf("fixture-foundations"))
         val word = study.ensurePlan(today).nextNewWord!!.id
         study.rate(today, StudyMode.New, word, Rating.Forgot)
         library.saveNotebook(null, "A")
@@ -75,7 +76,7 @@ class LibraryRepositoryTest {
         library.deleteNotebook(a.id)
         database.close()
         database = StudyDatabase.open(context, databaseName)
-        library = LibraryRepository(database, context.assets)
+        library = LibraryRepository(database)
         val reopened = library.snapshot()
         assertEquals(listOf(NotebookWord(b.id, word)), reopened.memberships)
         assertEquals(2, reopened.words.count { it.word.spelling == "book" })
@@ -97,7 +98,7 @@ class LibraryRepositoryTest {
     fun successfulReviewsClearCurrentPracticeButKeepTheMistakeRecord() = runBlocking {
         var date = today
         val study = StudyRepository(database, context.assets) { date }
-        study.selectPacks(setOf("foundations"))
+        study.selectPacks(setOf("fixture-foundations"))
         val id = study.ensurePlan(today).nextNewWord!!.id
         study.rate(today, StudyMode.New, id, Rating.Forgot)
         date = today.plusDays(1)

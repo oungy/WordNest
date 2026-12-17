@@ -55,12 +55,10 @@ internal class StudyRepository(
     private val dao = database.studyDao()
 
     suspend fun dashboard(day: LocalDate): StudyDashboard = database.withTransaction {
-        dao.ensureBundledCatalog(assets)
         readDashboard(day)
     }
 
     suspend fun selectPacks(packIds: Set<String>) = database.withTransaction {
-        dao.ensureBundledCatalog(assets)
         for (id in packIds) dao.installLevel(assets, id)
         require(packIds.all { dao.hasPack(it) })
         if (dao.selectedPackIds().toSet() == packIds) return@withTransaction
@@ -76,7 +74,6 @@ internal class StudyRepository(
     }
 
     suspend fun addToDictionary(id: String) = database.withTransaction {
-        dao.ensureBundledCatalog(assets)
         dao.installLevel(assets, id)
         require(dao.hasPack(id))
     }
@@ -93,7 +90,6 @@ internal class StudyRepository(
     }
 
     suspend fun ensurePlan(day: LocalDate): StudyDashboard = database.withTransaction {
-        dao.ensureBundledCatalog(assets)
         val actual = currentDay()
         if (day != actual) return@withTransaction readDashboard(actual)
         val date = day.toEpochDay()
