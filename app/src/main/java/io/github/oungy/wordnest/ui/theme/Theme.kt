@@ -13,57 +13,66 @@ import androidx.compose.ui.unit.sp
 import io.github.oungy.wordnest.data.local.settings.AppearancePreferences
 import io.github.oungy.wordnest.data.local.settings.Accent
 
-internal val ControlShape = RoundedCornerShape(17.dp)
-internal val PanelShape = RoundedCornerShape(25.dp)
+internal val ControlShape = RoundedCornerShape(16.dp)
+internal val PanelShape = RoundedCornerShape(23.dp)
 internal val SheetShape = RoundedCornerShape(topStart = 29.dp, topEnd = 29.dp)
 internal val LocalOptions = staticCompositionLocalOf { AppearancePreferences() }
 internal val LocalGlass = staticCompositionLocalOf { false }
 internal val LocalNight = staticCompositionLocalOf { false }
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF176351), onPrimary = Color.White,
-    primaryContainer = Color(0xFFDCEFE7), onPrimaryContainer = Color(0xFF124C40),
-    background = Color(0xFFF4F6F3), onBackground = Color(0xFF172E2A),
-    surface = Color(0xFFF4F6F3), onSurface = Color(0xFF172E2A),
-    onSurfaceVariant = Color(0xFF526864), surfaceVariant = Color(0xFFE6EBE7),
-    surfaceContainer = Color(0xFFE9EFEB), surfaceContainerHigh = Color.White,
-    surfaceContainerHighest = Color(0xFFDFE9E4),
-    outline = Color(0xFF738581), outlineVariant = Color(0xFFDDE6E1),
-    secondary = Color(0xFF8B5326), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFFAEAD5), onSecondaryContainer = Color(0xFF77441F),
-    tertiary = Color(0xFF545F90), tertiaryContainer = Color(0xFFE9EAF9),
-    onTertiaryContainer = Color(0xFF404B78),
-    error = Color(0xFFA63733), errorContainer = Color(0xFFFDE5E1), onErrorContainer = Color(0xFF8F2C29),
+    primary = Color(0xFF2458D3), onPrimary = Color.White,
+    primaryContainer = Color(0xFFEAF0FF), onPrimaryContainer = Color(0xFF173F9F),
+    background = Color.White, onBackground = Color(0xFF18181B),
+    surface = Color.White, onSurface = Color(0xFF18181B),
+    surfaceDim = Color(0xFFE9E9ED), surfaceBright = Color.White,
+    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFFAFAFB),
+    surfaceContainer = Color(0xFFF5F5F7), surfaceContainerHigh = Color.White,
+    surfaceContainerHighest = Color(0xFFECECF0),
+    surfaceVariant = Color(0xFFECECF0), onSurfaceVariant = Color(0xFF5D606A),
+    outline = Color(0xFF858791), outlineVariant = Color(0xFFE2E3E8),
+    secondary = Color(0xFF40434D), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFF5F5F7), onSecondaryContainer = Color(0xFF292C35),
+    tertiary = Color(0xFF53565F), onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFF5F5F7), onTertiaryContainer = Color(0xFF323540),
+    error = Color(0xFFB22434), onError = Color.White,
+    errorContainer = Color(0xFFFFEAEC), onErrorContainer = Color(0xFF94202B),
+    surfaceTint = Color.Transparent, inverseSurface = Color(0xFF242428), inverseOnSurface = Color.White,
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF9BDAC4), onPrimary = Color(0xFF10392F),
-    primaryContainer = Color(0xFF214A40), onPrimaryContainer = Color(0xFFC1F2DE),
-    background = Color(0xFF101B1A), onBackground = Color(0xFFE8F1EB),
-    surface = Color(0xFF101B1A), onSurface = Color(0xFFE8F1EB),
-    onSurfaceVariant = Color(0xFFB0C4BE), surfaceVariant = Color(0xFF324642),
-    surfaceContainer = Color(0xFF263A36), surfaceContainerHigh = Color(0xFF1B2C29),
-    surfaceContainerHighest = Color(0xFF2B413B),
-    outline = Color(0xFF8BA39C), outlineVariant = Color(0xFF354B46),
-    secondary = Color(0xFFF1BE82), onSecondary = Color(0xFF493111),
-    secondaryContainer = Color(0xFF493727), onSecondaryContainer = Color(0xFFFFDDB2),
-    tertiary = Color(0xFFC0C6F6), tertiaryContainer = Color(0xFF303B60),
-    onTertiaryContainer = Color(0xFFDFE1FF),
-    error = Color(0xFFFFB4AB), errorContainer = Color(0xFF542D2B), onErrorContainer = Color(0xFFFFD9D6),
+    primary = Color(0xFF8BB4FF), onPrimary = Color(0xFF0D2247),
+    primaryContainer = Color(0xFF142441), onPrimaryContainer = Color(0xFFD7E5FF),
+    background = Color.Black, onBackground = Color(0xFFF5F5F7),
+    surface = Color.Black, onSurface = Color(0xFFF5F5F7),
+    surfaceDim = Color.Black, surfaceBright = Color(0xFF252529),
+    surfaceContainerLowest = Color.Black, surfaceContainerLow = Color(0xFF101012),
+    surfaceContainer = Color(0xFF19191C), surfaceContainerHigh = Color(0xFF111113),
+    surfaceContainerHighest = Color(0xFF252528),
+    surfaceVariant = Color(0xFF28282D), onSurfaceVariant = Color(0xFFABADB6),
+    outline = Color(0xFF7C7E88), outlineVariant = Color(0xFF303036),
+    secondary = Color(0xFFE1E1E7), onSecondary = Color(0xFF18181B),
+    secondaryContainer = Color(0xFF19191C), onSecondaryContainer = Color(0xFFEBEBEE),
+    tertiary = Color(0xFFCDD0D7), onTertiary = Color(0xFF18181B),
+    tertiaryContainer = Color(0xFF19191C), onTertiaryContainer = Color(0xFFDADCE2),
+    error = Color(0xFFFFA5AF), onError = Color(0xFF430B16),
+    errorContainer = Color(0xFF3B171C), onErrorContainer = Color(0xFFFFD7DB),
+    surfaceTint = Color.Transparent, inverseSurface = Color(0xFFF5F5F7), inverseOnSurface = Color(0xFF18181B),
 )
 
 private val type = Typography().let { base ->
     base.copy(
-        displaySmall = base.displaySmall.copy(fontSize = 34.sp, lineHeight = 42.sp,
+        displaySmall = base.displaySmall.copy(fontSize = 32.sp, lineHeight = 40.sp,
             fontWeight = FontWeight.Bold, letterSpacing = (-0.7).sp),
         headlineMedium = base.headlineMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp),
-        headlineSmall = base.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
+        headlineSmall = base.headlineSmall.copy(fontSize = 22.sp, lineHeight = 29.sp,
+            letterSpacing = (-0.3).sp, fontWeight = FontWeight.SemiBold),
         titleLarge = base.titleLarge.copy(fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold),
         titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
         titleSmall = base.titleSmall.copy(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium),
         labelLarge = base.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
         bodyLarge = base.bodyLarge.copy(fontFamily = FontFamily.SansSerif, lineHeight = 26.sp, letterSpacing = 0.sp),
-        bodyMedium = base.bodyMedium.copy(lineHeight = 21.sp, letterSpacing = 0.sp),
+        bodyMedium = base.bodyMedium.copy(lineHeight = 20.sp, letterSpacing = 0.sp),
         bodySmall = base.bodySmall.copy(fontSize = 13.sp, lineHeight = 19.sp, letterSpacing = 0.sp),
     )
 }
@@ -71,33 +80,27 @@ private val type = Typography().let { base ->
 internal fun palette(dark: Boolean, accent: Accent): ColorScheme {
     val base = if (dark) DarkColors else LightColors
     return when (accent) {
-        Accent.Pine -> base
-        Accent.Tide -> if (dark) base.copy(
-            primary = Color(0xFFA7CCFF), onPrimary = Color(0xFF113259),
-            primaryContainer = Color(0xFF244669), onPrimaryContainer = Color(0xFFD6E9FF),
-            surface = Color(0xFF121A23), background = Color(0xFF121A23), surfaceContainerHigh = Color(0xFF1D2936),
-            onSurface = Color(0xFFE7EFF9), onBackground = Color(0xFFE7EFF9), onSurfaceVariant = Color(0xFFB6C6DB),
+        Accent.Tide -> base
+        Accent.Pine -> if (dark) base.copy(
+            primary = Color(0xFF91D8BF), onPrimary = Color(0xFF0C3328),
+            primaryContainer = Color(0xFF123127), onPrimaryContainer = Color(0xFFC9F8E9),
         ) else base.copy(
-            primary = Color(0xFF2F5F92), primaryContainer = Color(0xFFDFECFF), onPrimaryContainer = Color(0xFF1C436C),
-            background = Color(0xFFF3F6FA), surface = Color(0xFFF3F6FA),
-            onSurface = Color(0xFF1C2F43), onBackground = Color(0xFF1C2F43), onSurfaceVariant = Color(0xFF50647C),
+            primary = Color(0xFF14614F), primaryContainer = Color(0xFFE4F4EE),
+            onPrimaryContainer = Color(0xFF164737),
         )
         Accent.Berry -> if (dark) base.copy(
-            primary = Color(0xFFF4B6CD), onPrimary = Color(0xFF512137),
-            primaryContainer = Color(0xFF583548), onPrimaryContainer = Color(0xFFFFDCE8),
-            background = Color(0xFF21181E), surface = Color(0xFF21181E), surfaceContainerHigh = Color(0xFF32242D),
-            onSurface = Color(0xFFF8E8F0), onBackground = Color(0xFFF8E8F0), onSurfaceVariant = Color(0xFFD5BBC9),
+            primary = Color(0xFFF3AFCA), onPrimary = Color(0xFF48182D),
+            primaryContainer = Color(0xFF3C1A2C), onPrimaryContainer = Color(0xFFFFDCE8),
         ) else base.copy(
-            primary = Color(0xFF8C4162), primaryContainer = Color(0xFFF8E4ED), onPrimaryContainer = Color(0xFF622A46),
-            background = Color(0xFFFAF5F7), surface = Color(0xFFFAF5F7),
-            onSurface = Color(0xFF382431), onBackground = Color(0xFF382431), onSurfaceVariant = Color(0xFF715966),
+            primary = Color(0xFF923C64), primaryContainer = Color(0xFFFFEBF1),
+            onPrimaryContainer = Color(0xFF682442),
         )
     }
 }
 
 @Composable
 fun WordNestTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(), accent: Accent = Accent.Pine, content: @Composable () -> Unit,
+    darkTheme: Boolean = isSystemInDarkTheme(), accent: Accent = Accent.Tide, content: @Composable () -> Unit,
 ) {
     androidx.compose.runtime.CompositionLocalProvider(LocalNight provides darkTheme) {
         MaterialTheme(

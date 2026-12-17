@@ -2,6 +2,7 @@ package io.github.oungy.wordnest.ui.settings
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
@@ -13,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
@@ -26,6 +28,7 @@ import io.github.oungy.wordnest.data.local.settings.Accent
 import io.github.oungy.wordnest.ui.theme.LocalNight
 import io.github.oungy.wordnest.ui.theme.palette
 import io.github.oungy.wordnest.ui.components.*
+import io.github.oungy.wordnest.ui.theme.ControlShape
 import io.github.oungy.wordnest.ui.theme.LocalGlass
 import io.github.oungy.wordnest.ui.theme.LocalOptions
 
@@ -66,7 +69,7 @@ internal fun SettingsScreen(
                 detail = stringResource(R.string.import_book), icon = Glyph.Download)
             Line()
             ActionRow(stringResource(R.string.screen_about), { open(SettingsPage.Credits) },
-                icon = Glyph.Leaf, detail = "WordNest  " + BuildConfig.VERSION_NAME, warm = true)
+                icon = Glyph.Leaf, detail = "WordNest  " + BuildConfig.VERSION_NAME)
         }
     }
 }
@@ -79,13 +82,21 @@ internal fun AppearanceScreen(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         PageTitle(stringResource(R.string.screen_appearance), back = onBack)
         if (saveFailed) Notice(stringResource(R.string.settings_save_failed), true)
+        if (options.accent != Accent.Tide || options.landscape) {
+            Tile(color = MaterialTheme.colorScheme.surfaceContainer, inset = 16.dp) {
+                Caption(stringResource(R.string.new_look_note))
+                StudyButton(stringResource(R.string.new_look), {
+                    update(options.copy(accent = Accent.Tide, landscape = false))
+                }, Modifier.fillMaxWidth())
+            }
+        }
         Tile(inset = 0.dp, gap = 0.dp) {
             ChooseSetting(stringResource(R.string.theme_label),
                 linkedMapOf(ThemeMode.System to R.string.theme_system, ThemeMode.Light to R.string.theme_light,
                     ThemeMode.Dark to R.string.theme_dark), options.theme) { update(options.copy(theme = it)) }
             Line()
             ChooseSetting(stringResource(R.string.accent),
-                linkedMapOf(Accent.Pine to R.string.pine, Accent.Tide to R.string.tide, Accent.Berry to R.string.berry),
+                linkedMapOf(Accent.Tide to R.string.tide, Accent.Pine to R.string.pine, Accent.Berry to R.string.berry),
                 options.accent) { update(options.copy(accent = it)) }
             Line()
             ChooseSetting(stringResource(R.string.display_language),
@@ -120,8 +131,10 @@ internal val readingSizes = linkedMapOf(17 to R.string.reading_small, 19 to R.st
 internal fun ToggleSetting(
     label: Int, value: Boolean, detail: Int? = null, change: (Boolean) -> Unit,
 ) {
+    var focused by remember { mutableStateOf(false) }
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp)
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).onFocusChanged { focused = it.isFocused }
+            .then(if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, ControlShape) else Modifier)
             .toggleable(value, role = Role.Switch, onValueChange = change)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -147,9 +160,10 @@ internal fun <T> ChooseSetting(
             if (description != null) Caption(description)
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for ((value, label) in choices) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        if (value is Accent) Box(Modifier.size(20.dp).background(palette(LocalNight.current, value).primary, CircleShape))
-                        ChoiceRow(stringResource(label), current == value, { open = false; select(value) })
+                    ChoiceRow(stringResource(label), current == value, { open = false; select(value) }) {
+                        if (value is Accent) {
+                            Box(Modifier.size(20.dp).background(palette(LocalNight.current, value).primary, CircleShape))
+                        }
                     }
                 }
             }

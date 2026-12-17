@@ -85,9 +85,9 @@ internal fun ReadingScreen(
                     PageTitle(stringResource(R.string.reading))
                 }
                 item {
-                    Tile(color = MaterialTheme.colorScheme.primaryContainer) {
+                    Tile(color = MaterialTheme.colorScheme.surfaceContainer) {
                         Text(stringResource(R.string.reading_new), style = MaterialTheme.typography.titleLarge)
-                        Caption(stringResource(R.string.reading_choose), color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Caption(stringResource(R.string.reading_choose))
                         StudyButton(stringResource(R.string.reading_hint), {
                             tutor.clearError()
                             creating = true
@@ -121,17 +121,13 @@ internal fun ReadingScreen(
                     val article = item.article
                     val count = article.body.split(Regex("\\s+")).size
                     val colors = MaterialTheme.colorScheme
-                    val tint = when (i % 3) {
-                        0 -> colors.secondaryContainer
-                        1 -> colors.tertiaryContainer
-                        else -> colors.primaryContainer
-                    }
                     Surface(onClick = { tutor.read(article.id) }, enabled = state.canRead, shape = PanelShape,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant),
                         color = colors.surfaceContainerHigh, contentColor = colors.onSurface) {
                         Row(Modifier.fillMaxWidth().padding(16.dp),
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Surface(shape = ControlShape, color = tint, contentColor = colors.onSurface) {
+                            Surface(shape = ControlShape, color = colors.surfaceContainer, contentColor = colors.onSurface) {
                                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                                     Mark(listOf(Glyph.Leaf, Glyph.Speaker, Glyph.Read)[i % 3], 23.dp)
                                     Text(article.level, style = MaterialTheme.typography.titleSmall)

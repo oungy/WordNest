@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -24,7 +23,8 @@ import io.github.oungy.wordnest.data.local.study.StudyDashboard
 import io.github.oungy.wordnest.ui.library.rememberBooks
 import io.github.oungy.wordnest.ui.library.CurrentBooks
 import io.github.oungy.wordnest.ui.components.*
-import io.github.oungy.wordnest.ui.theme.LocalNight
+import io.github.oungy.wordnest.ui.library.BookFan
+import io.github.oungy.wordnest.ui.library.StudyBook
 import io.github.oungy.wordnest.ui.theme.LocalOptions
 import io.github.oungy.wordnest.ui.theme.PanelShape
 import java.time.format.DateTimeFormatter
@@ -47,7 +47,7 @@ internal fun TodayScreen(
         DateTimeFormatter.ofPattern(if (locale.language == "zh") "M月d日  EEEE" else "EEEE, MMMM d", locale)
     }
     fun request(action: TodayAction) = Modifier.focusRequester(focus.getValue(action))
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         PageTitle(stringResource(R.string.today), dashboard?.day?.format(format)) {
             SymbolButton(Glyph.Settings, stringResource(R.string.settings), { onAction(TodayAction.Appearance) },
                 request(TodayAction.Appearance))
@@ -62,61 +62,8 @@ internal fun TodayScreen(
         val books = dashboard.selectedPackIds.mapNotNull { catalog[it] }
         fun shortBookName(id: String) = catalog[id]?.let { it.level ?: it.title }.orEmpty()
         val activity = dashboard.todayActivity
-        val empty = !dashboard.canLearn && books.isEmpty()
-        val large = LocalDensity.current.fontScale > 1.35f
-        val landscape = LocalOptions.current.landscape
-        val foreground = if (!landscape) MaterialTheme.colorScheme.onPrimaryContainer else if (LocalNight.current) Color(0xFFE8F9F0) else Color(0xFF133F34)
-        val learned = dashboard.newCompleted
-        val goal = dashboard.dailyLimit
-        Box(Modifier.fillMaxWidth().clip(PanelShape)) {
-            if (landscape) LakeArt(Modifier.matchParentSize())
-            else Box(Modifier.matchParentSize().background(MaterialTheme.colorScheme.primaryContainer))
-            Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.new_study_title), style = MaterialTheme.typography.titleSmall, color = foreground)
-                if (empty && learned == 0) {
-                    Text(stringResource(R.string.choose_first), style = MaterialTheme.typography.headlineSmall,
-                        color = foreground, modifier = Modifier.fillMaxWidth(if (large) 0.83f else 0.65f))
-                } else {
-                    if (learned > goal) {
-                        Text(stringResource(R.string.goal_extra, learned, learned - goal),
-                            style = MaterialTheme.typography.headlineSmall, color = foreground)
-                    } else {
-                        FlowRow(itemVerticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(learned.toString(), fontSize = 51.sp, lineHeight = 57.sp,
-                                fontWeight = FontWeight.SemiBold, letterSpacing = (-1.8).sp, color = foreground)
-                            Text("/  $goal", style = MaterialTheme.typography.headlineSmall,
-                                color = foreground.copy(alpha = .85f))
-                            if (learned == goal) {
-                                Text(stringResource(R.string.goal_achieved), color = foreground,
-                                    style = MaterialTheme.typography.titleMedium)
-                            }
-                        }
-                    }
-                    LinearProgressIndicator(
-                        progress = { (learned.toFloat() / goal).coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth(if (landscape) .66f else 1f),
-                        color = foreground, trackColor = foreground.copy(alpha = .14f),
-                        drawStopIndicator = {},
-                    )
-                    if (!dashboard.canLearn) {
-                        Text(stringResource(if (empty) R.string.no_study_books else R.string.selected_books_complete),
-                            style = MaterialTheme.typography.titleMedium, color = foreground)
-                    }
-                }
-                Spacer(Modifier.height(6.dp))
-                StudyButton(
-                    stringResource(when {
-                        empty -> R.string.choose_book
-                        !dashboard.canLearn -> R.string.select_another
-                        learned > 0 -> R.string.continue_study
-                        else -> R.string.start_study
-                    }),
-                    { onAction(TodayAction.Learn) },
-                    request(TodayAction.Learn),
-                    enabled = !state.busy, icon = if (dashboard.canLearn) Glyph.Arrow else Glyph.Books,
-                )
-            }
+        LearnPanel(dashboard, catalog.values, books.isEmpty(), request(TodayAction.Learn), !state.busy) {
+            onAction(TodayAction.Learn)
         }
         if (dashboard.waitingForBookChange) {
             val separator = stringResource(R.string.book_name_separator)
@@ -132,7 +79,7 @@ internal fun TodayScreen(
             ActionRow(
                 title = stringResource(R.string.review_title),
                 onClick = { onAction(TodayAction.Review) }, modifier = request(TodayAction.Review),
-                icon = Glyph.Review, warm = true,
+                icon = Glyph.Review,
                 detail = when {
                     due > 0 -> pluralStringResource(R.plurals.reviews_due, due, due)
                     reviewed > 0 -> stringResource(R.string.now_reviewed, reviewed)
@@ -140,11 +87,6 @@ internal fun TodayScreen(
                 },
                 enabled = due > 0 && !state.busy,
             )
-            if (activity != null) {
-                Line()
-                ActionRow(stringResource(R.string.practice), { onAction(TodayAction.Practice) }, request(TodayAction.Practice),
-                    icon = Glyph.Pen, value = numberOfWords(minOf(activity.total, 20)))
-            }
         }
         Tile(inset = 0.dp, gap = 0.dp) {
             CurrentBooks(books, request(TodayAction.Books), !state.busy) { onAction(TodayAction.Books) }
@@ -156,12 +98,89 @@ internal fun TodayScreen(
         val article = remember(dashboard.day, dashboard.todayIds) {
             io.github.oungy.wordnest.domain.reading.recommendReading(dashboard.day, dashboard.todayIds)
         }
-        Tile(inset = 0.dp) {
+        Tile(inset = 0.dp, gap = 0.dp) {
+            if (activity != null) {
+                ActionRow(stringResource(R.string.practice), { onAction(TodayAction.Practice) }, request(TodayAction.Practice),
+                    icon = Glyph.Pen, value = numberOfWords(minOf(activity.total, 20)))
+                Line()
+            }
             ActionRow(stringResource(R.string.today_reading), { onAction(TodayAction.Reading) },
                 request(TodayAction.Reading), icon = Glyph.Read, detail = article.article.title + "  ·  " + article.article.level,
                 enabled = canRead)
         }
         Week(dashboard)
+    }
+}
+
+@Composable
+private fun LearnPanel(
+    dashboard: StudyDashboard, catalog: Collection<StudyBook>, noBooks: Boolean,
+    target: Modifier, enabled: Boolean, start: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val empty = !dashboard.canLearn && noBooks
+    val learned = dashboard.newCompleted
+    val goal = dashboard.dailyLimit
+    val first = empty && learned == 0
+    val large = LocalDensity.current.fontScale > 1.35f
+    val lake = LocalOptions.current.landscape
+    val inset = if (tightLayout()) 16.dp else 20.dp
+    Column(Modifier.fillMaxWidth().clip(PanelShape).background(colors.surfaceContainer)) {
+        Box(Modifier.fillMaxWidth()) {
+            if (lake) {
+                LakeArt(Modifier.align(Alignment.TopEnd).width(260.dp).height(130.dp))
+            }
+            Row(Modifier.fillMaxWidth().padding(start = inset, top = inset, end = inset, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(stringResource(R.string.new_study_title), style = MaterialTheme.typography.titleMedium,
+                        color = colors.onSurface, modifier = Modifier.semantics { heading() })
+                    when {
+                        first -> Text(stringResource(R.string.choose_first),
+                            style = MaterialTheme.typography.headlineSmall)
+                        learned > goal -> Text(stringResource(R.string.goal_extra, learned, learned - goal),
+                            style = MaterialTheme.typography.headlineSmall)
+                        else -> FlowRow(itemVerticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(learned.toString(), fontSize = 48.sp, lineHeight = 54.sp,
+                                fontWeight = FontWeight.SemiBold, letterSpacing = (-1.4).sp)
+                            Text("/  $goal", style = MaterialTheme.typography.headlineSmall,
+                                color = colors.onSurfaceVariant)
+                            if (learned == goal) Text(stringResource(R.string.goal_achieved),
+                                style = MaterialTheme.typography.titleMedium, color = colors.primary)
+                        }
+                    }
+                }
+                when {
+                    lake -> Spacer(Modifier.width(if (large) 78.dp else 100.dp))
+                    first && !large -> BookFan(catalog.filter { it.college })
+                }
+            }
+        }
+        Column(Modifier.padding(start = inset, end = inset, bottom = inset),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            if (!first) {
+                LinearProgressIndicator(
+                    progress = { (learned.toFloat() / goal).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth().height(5.dp),
+                    color = colors.primary, trackColor = colors.outlineVariant,
+                    gapSize = 0.dp, drawStopIndicator = {},
+                )
+                if (!dashboard.canLearn) {
+                    Caption(stringResource(if (empty) R.string.no_study_books else R.string.selected_books_complete))
+                }
+            }
+            StudyButton(
+                stringResource(when {
+                    empty -> R.string.choose_book
+                    !dashboard.canLearn -> R.string.select_another
+                    learned > 0 -> R.string.continue_study
+                    else -> R.string.start_study
+                }),
+                start, target.fillMaxWidth(), enabled = enabled,
+                icon = if (dashboard.canLearn) Glyph.Arrow else Glyph.Books,
+            )
+        }
     }
 }
 

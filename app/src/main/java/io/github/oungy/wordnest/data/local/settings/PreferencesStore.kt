@@ -1,6 +1,7 @@
 package io.github.oungy.wordnest.data.local.settings
 
 import android.content.Context
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
@@ -30,8 +31,8 @@ data class AppearancePreferences(
     val autoSpeak: Boolean = false,
     val voice: String = "",
     val language: String = "",
-    val accent: Accent = Accent.Pine,
-    val landscape: Boolean = true,
+    val accent: Accent = Accent.Tide,
+    val landscape: Boolean = false,
     val answerLanguage: String = "",
     val detailedAnswers: Boolean = false,
     val reminderMinutes: Int = -1,
@@ -45,23 +46,7 @@ class PreferencesStore(context: Context) {
         .catch { error ->
             if (error is IOException) emit(emptyPreferences()) else throw error
         }
-        .map { preferences ->
-            AppearancePreferences(
-                theme = ThemeMode.entries.firstOrNull { it.storedValue == preferences[ThemeKey] }
-                    ?: ThemeMode.System,
-                reduceTransparency = preferences[TransparencyKey] ?: false,
-                readingSize = preferences[ReadingSize]?.takeIf { it == 17 || it == 19 || it == 23 } ?: 19,
-                highlight = preferences[Highlight] ?: true,
-                autoSpeak = preferences[AutoSpeak] ?: false,
-                voice = preferences[Voice]?.takeIf { it == "US" || it == "GB" }.orEmpty(),
-                language = preferences[Language]?.takeIf { it == "zh-CN" || it == "en" }.orEmpty(),
-                accent = Accent.entries.firstOrNull { it.code == preferences[AccentKey] } ?: Accent.Pine,
-                landscape = preferences[LandscapeKey] ?: true,
-                answerLanguage = preferences[AnswerLanguage]?.takeIf { it == "zh-CN" || it == "en" }.orEmpty(),
-                detailedAnswers = preferences[DetailedKey] ?: false,
-                reminderMinutes = preferences[ReminderKey]?.takeIf { it in 0..1439 } ?: -1,
-            )
-        }
+        .map { decode(it) }
 
     suspend fun setTheme(theme: ThemeMode) {
         store.edit { it[ThemeKey] = theme.storedValue }
@@ -93,18 +78,35 @@ class PreferencesStore(context: Context) {
         }
     }
 
-    private companion object {
-        val ThemeKey = stringPreferencesKey("theme")
-        val TransparencyKey = booleanPreferencesKey("reduce_transparency")
-        val ReadingSize = intPreferencesKey("reading_size")
-        val Highlight = booleanPreferencesKey("highlight")
-        val AutoSpeak = booleanPreferencesKey("auto_speak")
-        val Voice = stringPreferencesKey("voice")
-        val Language = stringPreferencesKey("language")
-        val AccentKey = stringPreferencesKey("accent")
-        val LandscapeKey = booleanPreferencesKey("landscape")
-        val AnswerLanguage = stringPreferencesKey("answer_language")
-        val DetailedKey = booleanPreferencesKey("detailed_answers")
-        val ReminderKey = intPreferencesKey("reminder_minute_of_day")
+    internal companion object {
+        fun decode(preferences: Preferences): AppearancePreferences =
+            AppearancePreferences(
+                theme = ThemeMode.entries.firstOrNull { it.storedValue == preferences[ThemeKey] }
+                    ?: ThemeMode.System,
+                reduceTransparency = preferences[TransparencyKey] ?: false,
+                readingSize = preferences[ReadingSize]?.takeIf { it == 17 || it == 19 || it == 23 } ?: 19,
+                highlight = preferences[Highlight] ?: true,
+                autoSpeak = preferences[AutoSpeak] ?: false,
+                voice = preferences[Voice]?.takeIf { it == "US" || it == "GB" }.orEmpty(),
+                language = preferences[Language]?.takeIf { it == "zh-CN" || it == "en" }.orEmpty(),
+                accent = Accent.entries.firstOrNull { it.code == preferences[AccentKey] } ?: Accent.Tide,
+                landscape = preferences[LandscapeKey] ?: false,
+                answerLanguage = preferences[AnswerLanguage]?.takeIf { it == "zh-CN" || it == "en" }.orEmpty(),
+                detailedAnswers = preferences[DetailedKey] ?: false,
+                reminderMinutes = preferences[ReminderKey]?.takeIf { it in 0..1439 } ?: -1,
+            )
+
+        private val ThemeKey = stringPreferencesKey("theme")
+        private val TransparencyKey = booleanPreferencesKey("reduce_transparency")
+        private val ReadingSize = intPreferencesKey("reading_size")
+        private val Highlight = booleanPreferencesKey("highlight")
+        private val AutoSpeak = booleanPreferencesKey("auto_speak")
+        private val Voice = stringPreferencesKey("voice")
+        private val Language = stringPreferencesKey("language")
+        private val AccentKey = stringPreferencesKey("accent")
+        private val LandscapeKey = booleanPreferencesKey("landscape")
+        private val AnswerLanguage = stringPreferencesKey("answer_language")
+        private val DetailedKey = booleanPreferencesKey("detailed_answers")
+        private val ReminderKey = intPreferencesKey("reminder_minute_of_day")
     }
 }

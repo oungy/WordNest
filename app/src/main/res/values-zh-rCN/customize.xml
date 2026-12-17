@@ -10,4 +10,6 @@
     <string name="answer_detail">展开讲解</string>
     <string name="answer_detail_note">回答中加入搭配、例句和一道练习。较长的回答可能增加用量。</string>
     <string name="ai_single">这个词怎么用？请给一个简短例句。</string>
+    <string name="new_look">使用新版外观</string>
+    <string name="new_look_note">改用潮蓝强调色，关闭今日页湖景。其他设置保持不变。</string>
 </resources>

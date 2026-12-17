@@ -44,9 +44,9 @@ internal fun StudyNavigation(
     Surface(
         modifier = Modifier.widthIn(max = 460.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 7.dp),
         shape = RoundedCornerShape(32.dp),
-        color = colors.surfaceContainerHigh.copy(alpha = if (LocalGlass.current) .94f else 1f),
+        color = colors.surfaceContainerHigh.copy(alpha = if (LocalGlass.current) .92f else 1f),
         border = BorderStroke(.6.dp, colors.outlineVariant),
-        shadowElevation = 3.dp,
+        shadowElevation = 5.dp,
     ) {
         Row(Modifier.padding(5.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Destination.entries.forEach { tab ->
@@ -58,7 +58,7 @@ internal fun StudyNavigation(
                 Column(
                     Modifier.weight(1f).heightIn(min = 54.dp)
                         .focusRequester(targets.getValue(tab)).onFocusChanged { focused = it.isFocused }
-                        .clip(shape).background(if (active) colors.primaryContainer else Color.Transparent)
+                        .clip(shape).background(if (active) colors.surfaceContainer else Color.Transparent)
                         .then(if (focused) Modifier.border(2.dp, colors.primary, shape) else Modifier)
                         .selectable(active, role = Role.Tab, onClick = { open(tab) })
                         .semantics { if (compact) contentDescription = label }

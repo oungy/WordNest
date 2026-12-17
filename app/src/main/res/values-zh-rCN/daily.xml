@@ -53,4 +53,5 @@
     <string name="level_c2">词义辨析与精确表达</string>
     <string name="today_reading">今日阅读</string>
     <string name="play_article">朗读全文</string>
+    <string name="goal_range_short">%1$d–%2$d 的整数</string>
 </resources>

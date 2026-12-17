@@ -59,7 +59,7 @@ internal fun ExerciseActions(
                     StudyButton(
                         label, { rate(rating) },
                         Modifier.weight(1f).fillMaxHeight().then(if (rating == Rating.Forgot) target else Modifier),
-                        enabled = !busy, primary = false, compact = true,
+                        enabled = !busy, primary = rating == Rating.Remembered, compact = true,
                     )
                 }
             }
@@ -77,7 +77,7 @@ internal fun ExerciseActions(
                 shape = ControlShape,
                 border = if (focused) BorderStroke(2.dp, colors.primary) else null,
                 interactionSource = source,
-                colors = ButtonDefaults.textButtonColors(disabledContentColor = colors.onSurfaceVariant.copy(alpha = .7f)),
+                colors = ButtonDefaults.textButtonColors(disabledContentColor = colors.onSurfaceVariant),
             ) {
                 Mark(Glyph.Ai, 19.dp)
                 Spacer(Modifier.width(8.dp))

@@ -12,7 +12,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.*
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -49,6 +51,7 @@ internal fun WordNestPicker(
     title: String,
     onDismiss: () -> Unit,
     actions: @Composable () -> Unit,
+    initialFocus: FocusRequester? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val visibility = LocalSheetVisibility.current
@@ -68,13 +71,16 @@ internal fun WordNestPicker(
             val colors = MaterialTheme.colorScheme
             val view = LocalView.current
             val night = LocalNight.current
+            val inputMode = LocalInputModeManager.current
             SideEffect {
                 val window = (view.parent as? DialogWindowProvider)?.window ?: return@SideEffect
                 WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !night
             }
-            LaunchedEffect(Unit) { focus.requestFocus() }
+            LaunchedEffect(Unit) { (initialFocus ?: focus).requestFocus() }
             Box(Modifier.fillMaxSize().onPreviewKeyEvent {
                 if (it.type != KeyEventType.KeyDown || it.key != Key.Escape) return@onPreviewKeyEvent false
+                // Escape can be the first key after a touch opened the picker.
+                inputMode.requestInputMode(InputMode.Keyboard)
                 dismiss()
                 true
             }.focusRequester(focus).focusable(), contentAlignment = Alignment.BottomCenter) {

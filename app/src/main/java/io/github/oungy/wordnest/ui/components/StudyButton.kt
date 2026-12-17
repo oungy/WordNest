@@ -8,7 +8,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.oungy.wordnest.ui.theme.ControlShape
@@ -29,24 +28,32 @@ internal fun StudyButton(
     val colors = MaterialTheme.colorScheme
     val fill = when {
         destructive -> colors.errorContainer
-        primary -> colors.primary
-        else -> colors.primaryContainer
+        primary -> colors.onSurface
+        else -> colors.surfaceContainerHigh
     }
     val ink = when {
         destructive -> colors.onErrorContainer
-        primary -> colors.onPrimary
-        else -> colors.onPrimaryContainer
+        primary -> colors.surface
+        else -> colors.onSurface
     }
     Button(
         onClick, modifier.heightIn(min = 50.dp).focusProperties { canFocus = enabled }, enabled,
         shape = ControlShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = fill, contentColor = ink, disabledContainerColor = colors.surfaceVariant,
-            disabledContentColor = colors.onSurfaceVariant.copy(alpha = 0.7f),
+            disabledContentColor = colors.onSurfaceVariant,
         ),
         contentPadding = if (compact) PaddingValues(horizontal = 4.dp, vertical = 8.dp)
             else PaddingValues(horizontal = 17.dp, vertical = 12.dp),
-        border = if (focused) BorderStroke(2.dp, ink) else null,
+        elevation = ButtonDefaults.buttonElevation(
+            defaultElevation = if (primary) 2.dp else 1.dp, focusedElevation = 3.dp,
+            hoveredElevation = 3.dp, pressedElevation = 0.dp, disabledElevation = 0.dp,
+        ),
+        border = when {
+            focused -> BorderStroke(2.dp, if (primary || destructive) ink else colors.primary)
+            !primary && enabled && !destructive -> BorderStroke(1.dp, colors.outlineVariant)
+            else -> null
+        },
         interactionSource = source,
     ) {
         if (icon != null) {

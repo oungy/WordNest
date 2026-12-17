@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -25,8 +27,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.dp
 import io.github.oungy.wordnest.ui.components.Glyph
 import io.github.oungy.wordnest.ui.components.Mark
+import io.github.oungy.wordnest.ui.components.tightLayout
 
 private enum class Edition(val ink: Color, val paper: Color, val detail: Color) {
     Dawn(Color(0xFFAF381E), Color(0xFFFFB170), Color(0xFFFFE9AE)),
@@ -52,7 +56,8 @@ private fun edition(book: StudyBook): Edition = when (book.level) {
 @Composable
 internal fun BookCover(book: StudyBook, width: Dp = 76.dp) {
     val art = edition(book)
-    val shape = RoundedCornerShape(width * .045f, width * .1f, width * .1f, width * .045f)
+    // A uniform round rect keeps the hardware clip intact for rotated covers on API 26.
+    val shape = RoundedCornerShape(width * .075f)
     val density = LocalDensity.current
     val titleSize = with(density) { (width * .102f).toSp() }
     val levelSize = with(density) { (width * .29f).toSp() }
@@ -160,6 +165,20 @@ private fun DrawScope.illustration(art: Edition) {
                         close()
                     }, if (i % 2 == 0) detail else paper)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun BookFan(books: List<StudyBook>) {
+    val width = if (tightLayout()) 40.dp else 52.dp
+    Box(Modifier.size(width * 2, width * 1.7f), contentAlignment = Alignment.Center) {
+        for ((index, offset) in listOf(1 to -1, 2 to 1, 0 to 0)) {
+            val book = books.getOrNull(index) ?: continue
+            Box(Modifier.offset(x = width * (.38f * offset), y = if (offset == 0) (-3).dp else 2.dp)
+                .rotate(offset * 17f)) {
+                BookCover(book, width)
             }
         }
     }

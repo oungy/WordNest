@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="browse_books">Browse books</string>
-    <string name="browse_detail">Preview each book and choose what to keep in your dictionary.</string>
+    <string name="shelf_count">%1$d books · %2$d in use</string>
     <string name="book_detail">About this book</string>
     <string name="series_import">Your imports</string>
     <string name="pack_progress">Learned %1$d / %2$d</string>

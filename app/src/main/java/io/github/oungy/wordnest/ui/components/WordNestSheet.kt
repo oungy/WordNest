@@ -105,6 +105,7 @@ internal fun WordNestSheet(
         scrimColor = Color.Black.copy(alpha = 0.39f),
     ) {
         CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides configuration) {
+            val inputMode = LocalInputModeManager.current
             // Handle Escape as soon as the dialog is attached, even during the opening animation.
             LaunchedEffect(sheetState) {
                 sheetFocus.requestFocus()
@@ -116,6 +117,7 @@ internal fun WordNestSheet(
                     .fillMaxWidth()
                     .onPreviewKeyEvent {
                         if (it.type == KeyEventType.KeyDown && it.key == Key.Escape) {
+                            inputMode.requestInputMode(InputMode.Keyboard)
                             dismiss()
                             true
                         } else {

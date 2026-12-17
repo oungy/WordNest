@@ -282,7 +282,7 @@ internal fun WordNestNavHost(
                         },
                     )
                     TodayAction.Goal -> DailyLimitSheet(
-                        limit = dashboard.dailyLimit, canConfirm = !state.busy, useGlass = glass,
+                        limit = dashboard.dailyLimit, canConfirm = !state.busy,
                         onDismiss = ::dismissPanel, onConfirm = { limit ->
                             if (!study.state.value.busy) { study.setDailyLimit(limit); dismissPanel() }
                         },

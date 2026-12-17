@@ -1,6 +1,13 @@
 package io.github.oungy.wordnest.ui.components
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
@@ -20,15 +27,16 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import io.github.oungy.wordnest.R
 import io.github.oungy.wordnest.data.local.study.DailyLimits
 import io.github.oungy.wordnest.ui.theme.ControlShape
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DailyLimitSheet(
     limit: Int,
     canConfirm: Boolean,
-    useGlass: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (Int) -> Unit,
 ) {
@@ -36,6 +44,7 @@ internal fun DailyLimitSheet(
     val selected = draft.toIntOrNull()?.takeIf { it in DailyLimits }
     val keyboard = LocalSoftwareKeyboardController.current
     val inputMode = LocalInputModeManager.current
+    val brief = WindowInsets.isImeVisible && tightLayout()
     val inputFocus = remember { FocusRequester() }
     val confirm = {
         if (selected != null && canConfirm) {
@@ -43,36 +52,41 @@ internal fun DailyLimitSheet(
             onConfirm(selected)
         }
     }
-    WordNestSheet(
+    WordNestPicker(
         title = stringResource(if (tightLayout()) R.string.today_goal else R.string.daily_goal),
-        useGlass = useGlass,
         onDismiss = onDismiss,
-        onExpanded = {
-            if (inputMode.inputMode == InputMode.Keyboard) inputFocus.requestFocus()
+        initialFocus = inputFocus.takeIf { inputMode.inputMode == InputMode.Keyboard },
+        actions = {
+            StudyButton(
+                label = stringResource(R.string.apply_selection),
+                modifier = Modifier.fillMaxWidth(),
+                enabled = selected != null && canConfirm,
+                onClick = confirm,
+            )
         },
     ) {
-        OutlinedTextField(
-            value = draft,
-            onValueChange = { draft = it.take(8) },
-            modifier = Modifier.fillMaxWidth().focusRequester(inputFocus),
-            label = { FieldLabel(stringResource(R.string.daily_goal_input)) },
-            supportingText = {
-                Text(stringResource(
-                    if (selected == null) R.string.daily_goal_range else R.string.goal_hint,
-                    DailyLimits.first, DailyLimits.last,
-                ))
-            },
-            shape = ControlShape,
-            singleLine = true,
-            isError = selected == null && draft.isNotEmpty(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { confirm() }),
-        )
-        StudyButton(
-            label = stringResource(R.string.apply_selection),
-            modifier = Modifier.fillMaxWidth(),
-            enabled = selected != null && canConfirm,
-            onClick = confirm,
-        )
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = 4.dp)) {
+            OutlinedTextField(
+                value = draft,
+                onValueChange = { draft = it.take(8) },
+                modifier = Modifier.fillMaxWidth().focusRequester(inputFocus),
+                label = { FieldLabel(stringResource(R.string.daily_goal_input)) },
+                supportingText = {
+                    Text(stringResource(
+                        when {
+                            brief -> R.string.goal_range_short
+                            selected == null -> R.string.daily_goal_range
+                            else -> R.string.goal_hint
+                        },
+                        DailyLimits.first, DailyLimits.last,
+                    ))
+                },
+                shape = ControlShape,
+                singleLine = true,
+                isError = selected == null && draft.isNotEmpty(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { confirm() }),
+            )
+        }
     }
 }

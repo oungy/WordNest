@@ -10,4 +10,6 @@
     <string name="answer_detail">Detailed explanations</string>
     <string name="answer_detail_note">Request collocations, examples and a short practice question. Longer answers may cost more.</string>
     <string name="ai_single">Show me how to use this word, with one short example.</string>
+    <string name="new_look">Use new look</string>
+    <string name="new_look_note">Switch to Tide blue and hide the lake on Today. Keep all other settings.</string>
 </resources>

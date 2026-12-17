@@ -3,6 +3,7 @@ package io.github.oungy.wordnest.ui.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
@@ -15,28 +16,31 @@ import io.github.oungy.wordnest.ui.theme.LocalNight
 @Composable
 internal fun LakeArt(modifier: Modifier) {
     val night = LocalNight.current
-    Box(modifier.drawWithCache {
-        val base = if (night) Color(0xff193e3b) else Color(0xffdfefe6)
+    Box(modifier.clipToBounds().drawWithCache {
+        val base = if (night) Color(0xff19191c) else Color(0xfff5f5f7)
         val sky = Brush.linearGradient(
-            if (night) listOf(Color(0xff214349), Color(0xff25475a), Color(0xff775d58))
-            else listOf(Color(0xffb9ded8), Color(0xfff8e9c8), Color(0xffffce99)),
+            if (night) listOf(Color(0xff212c50), Color(0xff374b74), Color(0xff906969))
+            else listOf(Color(0xffbad8ff), Color(0xfffdeccf), Color(0xffffd59f)),
             Offset(size.width * .88f, 0f), Offset(size.width * .75f, size.height * .66f),
         )
         val lake = Brush.verticalGradient(
-            if (night) listOf(Color(0xff527579), Color(0xff264c54))
-            else listOf(Color(0xffe3eece), Color(0xff85c2b6)),
+            if (night) listOf(Color(0xff59719f), Color(0xff2c385f))
+            else listOf(Color(0xffd9e6f8), Color(0xff7fa9da)),
             132f, 208f,
         )
         val mist = Brush.horizontalGradient(
-            0f to base, .25f to base, .47f to base.copy(alpha = .88f),
-            .72f to base.copy(alpha = 0f), 1f to base.copy(alpha = 0f),
+            0f to base, .55f to base, .65f to base.copy(alpha = .88f),
+            .78f to base.copy(alpha = .04f), 1f to base.copy(alpha = 0f),
+        )
+        val haze = Brush.verticalGradient(
+            0f to base.copy(alpha = 0f), .76f to base.copy(alpha = 0f), 1f to base,
         )
         val sun = if (night) Color(0xfff6e7c5) else Color(0xfff4a25e)
-        val ink = if (night) Color(0xff102d33) else Color(0xff286b60)
-        val wing = if (night) Color(0xffc4dcd6) else Color(0xff27554f)
-        val far = if (night) Color(0xff456268) else Color(0xffadc9b2)
-        val mid = if (night) Color(0xff2d535c) else Color(0xff7bb0a3)
-        val near = if (night) Color(0xff1d4149) else Color(0xff478e83)
+        val ink = if (night) Color(0xff151c39) else Color(0xff314e87)
+        val wing = if (night) Color(0xffd0e0f9) else Color(0xff2e4167)
+        val far = if (night) Color(0xff525c85) else Color(0xffb0c6e6)
+        val mid = if (night) Color(0xff32406b) else Color(0xff7c9bcc)
+        val near = if (night) Color(0xff242e55) else Color(0xff5d83bf)
         fun path(d: String) = PathParser().parsePathString(d).toPath()
         val ridges = listOf(
             path("M0 90Q72 80 126 69T211 89Q231 103 249 99Q264 94 280 98Q299 97 321 81T367 75V132H0Z") to far,
@@ -94,6 +98,7 @@ internal fun LakeArt(modifier: Modifier) {
                 }
             }
             drawRect(mist)
+            drawRect(haze)
         }
     })
 }

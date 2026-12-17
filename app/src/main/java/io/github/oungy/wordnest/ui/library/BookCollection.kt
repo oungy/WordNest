@@ -24,6 +24,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -281,5 +282,39 @@ internal fun CurrentBooks(books: List<StudyBook>, modifier: Modifier, enabled: B
                 maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
         Mark(Glyph.Next, 17.dp, colors.onSurfaceVariant)
+    }
+}
+
+@Composable
+internal fun ShelfSummary(
+    books: List<StudyBook>, browse: () -> Unit, choose: () -> Unit, onImport: () -> Unit,
+    focus: @Composable (String) -> Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val covers = remember(books) {
+        books.sortedBy { if (it.selected) 0 else if (it.college) 1 else 2 }.take(3)
+    }
+    var focused by remember { mutableStateOf(false) }
+    val large = LocalDensity.current.fontScale > 1.3f
+    Tile(color = colors.surfaceContainer, inset = 14.dp, gap = 10.dp) {
+        Row(focus("shelf").fillMaxWidth().clip(ControlShape)
+            .onFocusChanged { focused = it.isFocused }
+            .then(if (focused) Modifier.border(2.dp, colors.primary, ControlShape) else Modifier)
+            .clickable(role = Role.Button, onClick = browse).padding(horizontal = 6.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(R.string.browse_books), style = MaterialTheme.typography.titleLarge)
+                Caption(stringResource(R.string.shelf_count, books.size, books.count { it.selected }))
+            }
+            if (!large) BookFan(covers)
+            Mark(Glyph.Next, 17.dp, colors.onSurfaceVariant)
+        }
+        FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = if (large) 1 else 2,
+            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            StudyButton(stringResource(R.string.choose_book), choose,
+                focus("books").bookPickerTrigger().weight(1f), compact = true)
+            StudyButton(stringResource(R.string.import_book), onImport,
+                focus("import").weight(1f), primary = false, compact = true)
+        }
     }
 }

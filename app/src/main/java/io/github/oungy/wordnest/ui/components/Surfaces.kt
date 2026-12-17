@@ -82,10 +82,12 @@ internal fun SymbolButton(
         colors = IconButtonDefaults.iconButtonColors(
             containerColor = when {
                 selected -> colors.primaryContainer
-                solid -> colors.surfaceContainerHigh
+                solid -> colors.surfaceContainer
                 else -> Color.Transparent
             },
             contentColor = if (selected) colors.primary else colors.onSurface,
+            disabledContainerColor = if (solid) colors.surfaceVariant else Color.Transparent,
+            disabledContentColor = colors.onSurfaceVariant,
         ),
     ) { Mark(icon, filled = selected && icon == Glyph.Heart) }
 }
@@ -134,8 +136,10 @@ internal fun Tile(
     modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     inset: Dp = 18.dp, gap: Dp = 12.dp, content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(modifier.fillMaxWidth(), shape = PanelShape, color = color, contentColor = MaterialTheme.colorScheme.onSurface) {
-        Column(Modifier.padding(inset), verticalArrangement = Arrangement.spacedBy(gap), content = content)
+    val colors = MaterialTheme.colorScheme
+    Surface(modifier.fillMaxWidth(), shape = PanelShape, color = color, contentColor = colors.onSurface,
+        border = if (color == colors.surfaceContainerHigh) BorderStroke(1.dp, colors.outlineVariant) else null) {
+        Column(Modifier.padding(inset.coerceAtLeast(3.dp)), verticalArrangement = Arrangement.spacedBy(gap), content = content)
     }
 }
 
@@ -148,7 +152,7 @@ internal fun Line() {
 @Composable
 internal fun ActionRow(
     title: String, onClick: () -> Unit, modifier: Modifier = Modifier, detail: String? = null,
-    icon: Glyph? = null, value: String? = null, enabled: Boolean = true, warm: Boolean = false,
+    icon: Glyph? = null, value: String? = null, enabled: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
     val stackValue = value != null && tightLayout()
@@ -163,9 +167,9 @@ internal fun ActionRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Box(Modifier.size(38.dp).background(if (warm) colors.secondaryContainer else colors.primaryContainer,
+            Box(Modifier.size(38.dp).background(colors.surfaceContainer,
                 RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
-                Mark(icon, 21.dp, if (warm) colors.secondary else colors.primary)
+                Mark(icon, 21.dp, if (enabled) colors.onSurface else colors.onSurfaceVariant)
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -183,7 +187,7 @@ internal fun ActionRow(
 internal fun Notice(message: String, error: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     Text(message, Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-        .background(if (error) colors.errorContainer else colors.primaryContainer)
+        .background(if (error) colors.errorContainer else colors.surfaceContainer)
         .padding(14.dp).semantics { liveRegion = LiveRegionMode.Polite },
-        style = MaterialTheme.typography.bodyMedium, color = if (error) colors.onErrorContainer else colors.onPrimaryContainer)
+        style = MaterialTheme.typography.bodyMedium, color = if (error) colors.onErrorContainer else colors.onSurface)
 }

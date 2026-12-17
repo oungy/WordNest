@@ -37,11 +37,12 @@ internal fun ChoiceRow(
     description: String? = null,
     enabled: Boolean = true,
     multiple: Boolean = false,
+    leading: @Composable (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     var focused by remember { mutableStateOf(false) }
     val titleColor = when {
-        !enabled -> colors.onSurfaceVariant.copy(alpha = 0.72f)
+        !enabled -> colors.onSurfaceVariant
         selected -> colors.onPrimaryContainer
         else -> colors.onSurface
     }
@@ -69,6 +70,7 @@ internal fun ChoiceRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        leading?.invoke()
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = titleColor)
             if (description != null) {

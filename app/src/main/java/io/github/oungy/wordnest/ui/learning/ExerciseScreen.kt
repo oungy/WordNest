@@ -152,14 +152,15 @@ private fun WordCard(word: StudyWord, revealed: Boolean, busy: Boolean, speech: 
     val chinese = LocalConfiguration.current.locales[0]?.language == "zh"
     val hasExample = word.example.isNotBlank()
     var hint by rememberSaveable { mutableStateOf(false) }
-    Tile(inset = 22.dp, gap = 14.dp) {
+    Tile(inset = if (tightLayout()) 16.dp else 22.dp, gap = 14.dp) {
         Column(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text(word.spelling, style = MaterialTheme.typography.displaySmall.copy(fontFamily = FontFamily.Serif,
                 fontSize = if (word.spelling.length > 11) 30.sp else 40.sp, lineHeight = 48.sp,
                 letterSpacing = (-0.5).sp), textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
             val phonetics = if (word.uk.isEmpty()) "" else stringResource(R.string.uk_us, word.uk, word.us)
-            if (phonetics.isNotEmpty()) Caption(phonetics)
+            if (phonetics.isNotEmpty()) Text(phonetics, color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp),
                 itemVerticalAlignment = Alignment.CenterVertically) {
                 if (word.partOfSpeech.isNotBlank()) Caption(word.partOfSpeech)
@@ -169,7 +170,7 @@ private fun WordCard(word: StudyWord, revealed: Boolean, busy: Boolean, speech: 
         }
         HorizontalDivider(color = colors.outlineVariant)
         if (revealed) {
-            Text(word.definitionForLocale(), style = MaterialTheme.typography.titleLarge, color = colors.primary)
+            Text(word.definitionForLocale(), style = MaterialTheme.typography.titleLarge, color = colors.onSurface)
             if (chinese && word.definition != word.chineseDefinition) Caption(word.definition)
         } else {
             Text(stringResource(R.string.recall_prompt), Modifier.fillMaxWidth(), color = colors.onSurfaceVariant,
@@ -217,7 +218,11 @@ internal fun SpeakButton(text: String, part: SpeechPart, speech: OfflinePronunci
         modifier = Modifier.heightIn(min = 48.dp).semantics { if (playing) stateDescription = state },
         shape = CircleShape,
         enabled = !busy && speech?.status == PronunciationStatus.Ready,
-        colors = ButtonDefaults.textButtonColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        colors = ButtonDefaults.textButtonColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
         contentPadding = PaddingValues(horizontal = 15.dp, vertical = 10.dp),
     ) {
         Mark(if (playing) Glyph.Stop else Glyph.Speaker, 18.dp)

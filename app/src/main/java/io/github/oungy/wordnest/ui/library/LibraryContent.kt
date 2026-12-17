@@ -40,7 +40,7 @@ internal enum class LibraryGroup(@get:StringRes val title: Int, @get:StringRes v
 
 @Composable
 internal fun LibraryHome(
-    snapshot: LibrarySnapshot,
+    snapshot: LibrarySnapshot, dashboard: StudyDashboard?,
     onGroup: (LibraryGroup) -> Unit,
     onNotebook: (String) -> Unit,
     onCreate: () -> Unit,
@@ -50,20 +50,20 @@ internal fun LibraryHome(
     focusTarget: @Composable (String) -> Modifier,
 ) {
     val counts = remember(snapshot) { LibraryGroup.entries.associateWith { snapshot.words.count(it::contains) } }
+    if (dashboard != null) {
+        ShelfSummary(rememberBooks(dashboard), onBrowse, onBooks, onImport, focusTarget)
+    }
     Tile(inset = 0.dp, gap = 0.dp) {
         ActionRow(stringResource(R.string.library_search_words), { onGroup(LibraryGroup.All) },
             focusTarget(LibraryGroup.All.name), icon = Glyph.Search,
             detail = stringResource(R.string.lookup_hint, wordCount(snapshot.words.size)))
-        Line()
-        ActionRow(stringResource(R.string.browse_books), onBrowse, focusTarget("shelf"),
-            detail = stringResource(R.string.browse_detail), icon = Glyph.Read)
     }
     SectionLabel(stringResource(R.string.library_records))
     Tile(inset = 0.dp, gap = 0.dp) {
         LibraryGroup.entries.filter { it != LibraryGroup.All }.forEachIndexed { i, group ->
             if (i > 0) Line()
             ActionRow(stringResource(group.title), { onGroup(group) }, focusTarget(group.name),
-                icon = group.icon, value = counts.getValue(group).toString(), warm = i < 2)
+                icon = group.icon, value = counts.getValue(group).toString())
         }
     }
     SectionLabel(stringResource(R.string.library_notebooks))
@@ -77,12 +77,6 @@ internal fun LibraryHome(
             ActionRow(book.name, { onNotebook(book.id) }, focusTarget(book.id), icon = Glyph.Note,
                 value = (memberships[book.id] ?: 0).toString())
         }
-    }
-    SectionLabel(stringResource(R.string.library_local_dictionary))
-    Tile(inset = 0.dp, gap = 0.dp) {
-        ActionRow(stringResource(R.string.choose_book), onBooks, focusTarget("books").bookPickerTrigger(), icon = Glyph.Books)
-        Line()
-        ActionRow(stringResource(R.string.import_book), onImport, focusTarget("import"), icon = Glyph.Download)
     }
 }
 

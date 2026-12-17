@@ -93,7 +93,7 @@ internal fun ChatScreen(
                 }
             }
             if (last == null) item("examples") {
-                Tile {
+                Tile(color = MaterialTheme.colorScheme.surfaceContainer) {
                     Mark(Glyph.Ai, 32.dp, MaterialTheme.colorScheme.primary)
                     Text(stringResource(R.string.ai_empty_title), style = MaterialTheme.typography.headlineSmall)
                     Caption(stringResource(R.string.ai_empty_body))
@@ -124,7 +124,7 @@ internal fun ChatScreen(
             }
         }
         if (state.busy && !active) Caption(stringResource(R.string.ai_in_progress))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = question, onValueChange = tutor::setQuestion,
@@ -168,8 +168,8 @@ internal fun ChatScreen(
 private fun MessagePair(message: Exchange, tutor: TutorController, streaming: Boolean, retry: () -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Surface(Modifier.align(Alignment.End).widthIn(max = 360.dp), shape = ControlShape,
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface) {
             SelectionContainer { Text(message.question, Modifier.padding(16.dp)) }
         }
         Tile {

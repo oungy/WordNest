@@ -317,7 +317,8 @@ internal fun LibraryScreen(
                 SymbolButton(Glyph.Settings, stringResource(R.string.settings), onSettings)
             }
             if (saveError != null && panel == null) Notice(saveError, true)
-            LibraryHome(snapshot, { group = it }, { notebookId = it }, { openPanel(Panel.Create) },
+            val state by study.state.collectAsStateWithLifecycle()
+            LibraryHome(snapshot, state.dashboard, { group = it }, { notebookId = it }, { openPanel(Panel.Create) },
                 onImport, onBooks, { browsing = true }, focusTarget)
         }
     }

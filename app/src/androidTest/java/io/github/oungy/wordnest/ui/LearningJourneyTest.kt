@@ -5,7 +5,9 @@ import android.graphics.Rect
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import androidx.activity.compose.setContent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -236,6 +238,17 @@ class LearningJourneyTest {
             automation.serviceInfo = automation.serviceInfo.apply {
                 this.flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
             }
+            val input = nodes().first { it.isEditable }
+            assertTrue(input.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            waitFor("goal input focused") { nodes().any { it.isEditable && it.isFocused } }
+            automation.waitForIdle(500, 4_000)
+            assertReachable("Done")
+            val keyboard = automation.windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+            if (keyboard != null) {
+                val area = Rect().also { requireNotNull(button("Done")).getBoundsInScreen(it) }
+                val ime = Rect().also { keyboard.getBoundsInScreen(it) }
+                assertFalse("Done $area hidden by keyboard $ime", Rect.intersects(area, ime))
+            }
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
             waitFor("goal focus restored") { button("Daily goal")?.isFocused == true }
         } finally {
@@ -345,7 +358,32 @@ class LearningJourneyTest {
 
     @Test fun shelfKeepsItsFilterAndReturnsFocusToManageBooks() = exercise(initialBooks = setOf("atlas-B1")) { db ->
         clickText("词本")
-        clickText("浏览词书")
+        // The library summary counts the shelf, not only the books already installed.
+        // Six levels plus three personal test fixtures, with B1 counted only once.
+        find("共 9 本 · 在学 1 本")
+        assertReachable("选择词书")
+        assertReachable("导入词表")
+        // A touch can open the dialog before the first hardware key (Escape).
+        val trigger = location("选择词书")
+        val now = SystemClock.uptimeMillis()
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val event = MotionEvent.obtain(now, SystemClock.uptimeMillis(), action,
+                trigger.exactCenterX(), trigger.exactCenterY(), 0)
+            try { instrumentation.sendPointerSync(event) } finally { event.recycle() }
+        }
+        find("完成 · 1")
+        val originalFlags = automation.serviceInfo.flags
+        try {
+            automation.serviceInfo = automation.serviceInfo.apply {
+                flags = originalFlags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+            }
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
+            waitFor("quick picker focus") { button("选择词书")?.isFocused == true }
+            // Older Android may leave the dismissed dialog as the active accessibility window.
+            assertTrue(requireNotNull(button("浏览词书")).performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        } finally {
+            automation.serviceInfo = automation.serviceInfo.apply { flags = originalFlags }
+        }
         clickText("大学")
         find("适合大学阶段")
         clickText("学习与交流")
