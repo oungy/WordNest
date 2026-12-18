@@ -1,16 +1,46 @@
 package io.github.oungy.wordnest.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.oungy.wordnest.ui.theme.ControlShape
+import kotlinx.coroutines.flow.first
+
+@Composable
+internal fun AskButton(
+    label: String, enabled: Boolean, primary: Boolean, scroll: ScrollState, ask: () -> Unit,
+) {
+    val focus = remember { FocusRequester() }
+    var returnOffset by rememberSaveable { mutableStateOf<Int?>(null) }
+    // The navigation host saves this page while the contextual chat is open.
+    LaunchedEffect(Unit) {
+        val offset = returnOffset ?: return@LaunchedEffect
+        returnOffset = null
+        if (!enabled) return@LaunchedEffect
+        focus.requestFocus()
+        // Near the end of a word the initial layout may be shorter while speech
+        // and notes load. Recover the unclamped offset unless the user moves first.
+        if (offset > 0) {
+            snapshotFlow { scroll.isScrollInProgress || scroll.maxValue in offset until Int.MAX_VALUE }.first { it }
+            if (!scroll.isScrollInProgress && scroll.value < offset) scroll.scrollTo(offset)
+        }
+    }
+    StudyButton(label, {
+        returnOffset = scroll.value
+        ask()
+    }, Modifier.fillMaxWidth().focusRequester(focus), enabled, primary, icon = Glyph.Ai)
+}
 
 @Composable
 internal fun StudyButton(

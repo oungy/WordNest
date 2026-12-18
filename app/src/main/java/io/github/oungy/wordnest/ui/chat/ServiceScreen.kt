@@ -123,11 +123,7 @@ internal fun ServiceScreen(
         Caption(stringResource(R.string.privacy_detail))
     }
     if (choosing && config.ready) {
-        WordNestSheet(stringResource(R.string.service_model), LocalGlass.current, { choosing = false }) {
-            for (model in config.choices) {
-                ChoiceRow(model, config.model == model, { tutor.choose(model); choosing = false })
-            }
-        }
+        ModelSheet(config, state.busy, tutor::choose) { choosing = false }
     }
     if (removing && config.ready) {
         WordNestSheet(stringResource(R.string.key_clear), LocalGlass.current, { removing = false }) {

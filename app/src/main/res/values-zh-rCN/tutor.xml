@@ -12,6 +12,11 @@
     <string name="test_connection">发送测试问题</string>
     <string name="test_note">向当前模型发送一次关于 nest 的例句请求，可能产生费用。</string>
     <string name="service_model">问答与阅读模型</string>
+    <string name="service_model_note">所选模型用于后续问答和文章生成。</string>
+    <string name="chat_model_title">选择模型</string>
+    <string name="chat_model_setup">配置 DeepSeek</string>
+    <string name="chat_model_setup_short">配置</string>
+    <string name="chat_model_view">查看模型</string>
     <string name="service_waiting">验证 Key 后选择</string>
     <string name="service_busy">正在连接 DeepSeek…</string>
     <string name="ai_no_key">配置 DeepSeek 后即可提问或生成文章，离线学习和内置阅读可直接使用。</string>

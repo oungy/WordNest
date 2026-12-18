@@ -1,10 +1,10 @@
 # 拾词 WordNest · 学习与 AI 问答迭代规划
 
-2026 年 12 月 18 日　·　第二版　·　Android 1.0.2 本地验收包，versionCode 11，代码基线 `d2de158`
+2026 年 12 月 18 日　·　第二版　·　问题复现基线为 1.0.2（11，`d2de158`），1C 本地验收包为 1.0.3（12）
 
 [体验问答排版](../../../design/tutor-preview.html)　·　[查看原学习方案](2026-12-17-learning-experience-design.md)　·　[查看当前产品规则](../../product-design.md)
 
-**先让问答界面稳定，再把学习闭环做好，最后扩展 AI。** 你已认可 1B 的方向，并选定跨日复习和日内巩固都排在 AI 能力扩展之前。本版替换上一版的交付顺序，保留其中关于目标、换书、复习和巩固的约定。界面方案、推理默认值、联网范围和测试阈值供评审，尚未进入 Android 安装包。
+**先让问答界面稳定，再把学习闭环做好，最后扩展 AI。** 你已认可 1B 的方向，并选定跨日复习和日内巩固都排在 AI 能力扩展之前。本版替换上一版的交付顺序，保留其中关于目标、换书、复习和巩固的约定。1C 问答界面已在 Android 实现。推理默认值、联网范围和后续学习策略仍为规划。
 
 ## 一览
 
@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | [1A · 已交付](../plans/2026-12-17-learning-1a.md) | 1.0.1 目标即时生效，达标能继续，词卡操作固定 | 从 20 学到 21，换书先答完原队列，重启能接上 |
 | [1B · 已交付](../plans/2026-12-17-learning-1b.md) | 1.0.2 黑白主题、六册分级书、大学推荐、统一封面 | 旧小词书下架，旧记录和个人导入书保留 |
-| **1C · 下一步** | 收键盘时四个入口顺势出现。模型移至页头，底部单独提示 | 输入框不反跳，约 360 dp 下不再孤零零显示「法。」 |
+| [1C · 待手机体验](../plans/2026-12-18-learning-1c.md) | 1.0.3 收键盘时四个入口顺势出现。模型移至页头，底部单独提示 | 输入框不反跳，约 360 dp 下不再孤零零显示「法。」 |
 | **2 · 跨日复习** | 陌生和勉强想起的词优先，熟词延后 | 20 个新词里 12 个熟，另有 3 个到期旧词，次日复习 11 个 |
 | **3 · 日内巩固** | 隔几题再辨义、遮词回想，保留独立拼写 | 同一词今天练 3 次只计 1 个，次日任务不被补练抹掉 |
 | **4A · 思考档位** | 能为下一问选快速、轻度、深入或最高，讲解详略另设 | 对照请求验证实际档位。可停止，未完成内容不污染下轮 |
@@ -62,13 +62,15 @@ Android 16（API 36）只读模拟器，AOSP LatinIME，三键系统导航，420
 
 数据按录屏帧时间和输入框上边缘的位置估算。计时起点仍可能看到一小段键盘，不能当作「键盘消失后固定等待了多少毫秒」。两组屏宽和配置不同，不能单凭差值判断因果。约 360 dp 时第二行仅有「法。」，同一模型名在约 411 dp 时可放下一行。此处仅报告模拟器结果，用户手机、其他输入法和手势返回仍需复验。
 
-### 为什么会有第二下
+### 1.0.2 为什么会有第二下
 
-- [根容器](../../../app/src/main/java/io/github/oungy/wordnest/ui/navigation/WordNestNavHost.kt#L176) 的 `safeDrawingPadding()` 已经跟随输入法调整可用高度。[四个入口](../../../app/src/main/java/io/github/oungy/wordnest/ui/navigation/WordNestNavHost.kt#L267)又受 `showNav && !WindowInsets.isImeVisible` 控制。输入法高度是连续变化的，导航却在一个布尔条件翻转时整块重新占位。
-- [问答输入区](../../../app/src/main/java/io/github/oungy/wordnest/ui/chat/ChatScreen.kt#L130)也读同一可见性。键盘出现时只留 8 dp 间距，收起后重新插入整段说明，输入框在普通屏还会从最多 2 行切回 4 行。短输入已能复现，长草稿可能进一步放大变化。附近的 220 毫秒延时只管今日和词本页的加载进度条。
-- [底部文字](../../../app/src/main/java/io/github/oungy/wordnest/ui/chat/ChatScreen.kt#L145)将长度不定的模型 ID、分隔点和[中文提示](../../../app/src/main/res/values-zh-rCN/tutor.xml#L47)拼给同一个 Text。不同屏宽、语言或字体会在不同位置折行。提示变成两行时也会增大回跳幅度。
+以下定位对应旧版 `d2de158`。当前实现见下方的代码导读。
 
-### 布局提案
+- `WordNestNavHost.kt` 的根容器 的 `safeDrawingPadding()` 已经跟随输入法调整可用高度。四个入口又受 `showNav && !WindowInsets.isImeVisible` 控制。输入法高度是连续变化的，导航却在一个布尔条件翻转时整块重新占位。
+- `ChatScreen.kt` 的问答输入区也读同一可见性。键盘出现时只留 8 dp 间距，收起后重新插入整段说明，输入框在普通屏还会从最多 2 行切回 4 行。短输入已能复现，长草稿可能进一步放大变化。附近的 220 毫秒延时只管今日和词本页的加载进度条。
+- 旧版底部文字将长度不定的模型 ID、分隔点和中文提示拼给同一个 Text。不同屏宽、语言或字体会在不同位置折行。提示变成两行时也会增大回跳幅度。
+
+### 1.0.3 的布局
 
 **页头显示当前模型，底部只留一句提醒。** 页头「问答」下显示短名和下拉箭头，例如「Flash ⌄」。点开可查看完整 ID，并通过已有选择逻辑切换，注明当前设置也影响生成阅读。保留新建、历史和设置。未配置显示「配置 DeepSeek」，未知长名称提供「查看模型」入口。单条历史回答仍标记实际使用的模型。
 
@@ -141,7 +143,7 @@ Android 16（API 36）只读模拟器，AOSP LatinIME，三键系统导航，420
 
 **学习效果单独看。** 依照[原复验方法](2026-12-17-learning-experience-design.md#4如何判断这次改动值得保留)记录一周基线和两周使用情况。看弱词次日独立回想、熟词首次到期表现、日均耗时和逾期数。标清样本量和未复习数，无证据的历史不补填。AI 单独记录等到第一段正文的时间、完整率、引用可核对比例和账户用量，不默认上报个人学习或聊天记录。
 
-### 下一步可以照着验收的清单
+### 1C 手机复验清单
 
 | 场景 | 1C 通过标准 |
 | --- | --- |
@@ -153,11 +155,11 @@ Android 16（API 36）只读模拟器，AOSP LatinIME，三键系统导航，420
 
 ### 跟读代码与交付
 
-- **1C**　从 [WordNestNavHost](../../../app/src/main/java/io/github/oungy/wordnest/ui/navigation/WordNestNavHost.kt#L234) 跟到 [ChatScreen](../../../app/src/main/java/io/github/oungy/wordnest/ui/chat/ChatScreen.kt#L40) 与 [StudyNavigation](../../../app/src/main/java/io/github/oungy/wordnest/ui/navigation/StudyNavigation.kt#L39)。建议将问答输入和底部占位拆成独立 Compose 组件，复用 [ServiceScreen 的模型选择](../../../app/src/main/java/io/github/oungy/wordnest/ui/chat/ServiceScreen.kt#L125)。用录屏对比同一位置，补充原生 UI 测试。
+- **1C**　从 [WordNestNavHost](../../../app/src/main/java/io/github/oungy/wordnest/ui/navigation/WordNestNavHost.kt#L175) 跟到 [ChatScreen](../../../app/src/main/java/io/github/oungy/wordnest/ui/chat/ChatScreen.kt#L31)。[ChatLayout](../../../app/src/main/java/io/github/oungy/wordnest/ui/chat/ChatLayout.kt) 组合输入框、提醒、键盘和底部入口。[ChatHeader](../../../app/src/main/java/io/github/oungy/wordnest/ui/chat/ChatHeader.kt) 和 [ServiceScreen](../../../app/src/main/java/io/github/oungy/wordnest/ui/chat/ServiceScreen.kt) 共用模型面板。
 - **2、3**　Kotlin 规则放在 `domain`，Room 迁移放在 `data/local/study`，和 `data/backup` 版本校验一起改。分别回归固定日期、首次正式评分、跨日、补练与恢复。
 - **4A、4B**　建议在 `domain/chat` 新增单次问答选项，在 `data/remote/deepseek` 分离请求构建和流式事件解析，在 `ui/chat` 展示状态与来源。以 [请求测试](../../../app/src/test/java/io/github/oungy/wordnest/data/remote/deepseek/DeepSeekClientTest.kt)、[控制器测试](../../../app/src/androidTest/java/io/github/oungy/wordnest/ui/chat/TutorControllerTest.kt)、[问答旅程测试](../../../app/src/androidTest/java/io/github/oungy/wordnest/ui/TutorJourneyTest.kt) 为起点。若保存新字段，安排非破坏性 Room 迁移和旧聊天回归。
 - **每轮开发**　按[开发指南](../../development.md)跑构建、Lint、单元与设备测试，附覆盖安装验证、版本号、实际 Git 差异和未测项。真实服务、模拟响应、模拟器和手机结果分别记录。开发 AI 时需复核接口与用量，确认真实联网回答才能标为已接通。
 
-**本轮交付范围**　定位 1.0.2 行为、修订路线与提供可交互的设计示意。网页演示使用固定例子，可切换阶段、主题、屏宽、字号和模拟键盘。它不会发送请求，无法代替 Android 输入法动画测试或真实账号验证。本轮保留原 APK 和应用代码。
+**规划阶段**　定位 1.0.2 行为、修订路线与提供可交互的设计示意。网页演示使用固定例子，可切换阶段、主题、屏宽、字号和模拟键盘。它不会发送请求，无法代替 Android 输入法动画测试或真实账号验证。后续 1C 开发和验收另见 [1.0.3 的实施与验收记录](../plans/2026-12-18-learning-1c.md)。
 
 **示意验证**　Chrome 中的 30 项检查通过。覆盖键盘动画轨迹、主题、320 像素窄屏、大字号、超长模型名、弹层选中与禁用、取消还焦、模拟发送和单次设置重置。另在断网状态直接打开本地 HTML，复核允许搜索的标记可开可关、Esc 关闭模拟键盘后焦点回到输入区，未发生外部请求。

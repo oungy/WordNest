@@ -172,8 +172,22 @@ internal fun WordNestNavHost(
                     ask(it)
                 })
             }
+            val chatVisible = currentPage == null && (asking || (showNav && tab == Destination.Tutor))
+            // Chat combines the IME and its measured footer in one place. Consuming the IME
+            // here as well would make the tabs move with the keyboard.
+            val safeArea = if (chatVisible) WindowInsets.systemBars.union(WindowInsets.displayCutout)
+                else WindowInsets.safeDrawing
+            val navigation: @Composable (Boolean) -> Unit = { enabled ->
+                StudyNavigation(tab, tabFocus, enabled) { next ->
+                    if (next != tab) {
+                        tab = next
+                        returnFocus = null
+                    }
+                }
+            }
             Column(
-                Modifier.fillMaxSize().safeDrawingPadding().then(if (sheetOpen && glass) Modifier.blur(10.dp) else Modifier),
+                Modifier.fillMaxSize().windowInsetsPadding(safeArea)
+                    .then(if (sheetOpen && glass) Modifier.blur(10.dp) else Modifier),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
@@ -231,7 +245,7 @@ internal fun WordNestNavHost(
                             }
                             tab == Destination.Reading -> ReadingScreen(width, study,
                                 { open(SettingsPage.Service) }, ::ask, update)
-                            tab == Destination.Tutor -> ChatScreen(width, study, { open(SettingsPage.Service) }, null)
+                            tab == Destination.Tutor -> ChatScreen(width, study, { open(SettingsPage.Service) }, null, navigation)
                             else -> TodayScreen(page, state, focus, { action ->
                                 when (action) {
                                     TodayAction.Learn -> {
@@ -264,14 +278,7 @@ internal fun WordNestNavHost(
                         if (showProgress) LinearProgressIndicator(width.align(Alignment.TopCenter))
                     }
                 }
-                if (showNav && !WindowInsets.isImeVisible) {
-                    StudyNavigation(tab, tabFocus) { next ->
-                        if (next != tab) {
-                            tab = next
-                            returnFocus = null
-                        }
-                    }
-                }
+                if (showNav && !chatVisible && !WindowInsets.isImeVisible) navigation(true)
             }
             if (dashboard != null) {
                 when (panel) {

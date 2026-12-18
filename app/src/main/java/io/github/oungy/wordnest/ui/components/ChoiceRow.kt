@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import io.github.oungy.wordnest.ui.theme.ControlShape
 
@@ -37,6 +38,7 @@ internal fun ChoiceRow(
     description: String? = null,
     enabled: Boolean = true,
     multiple: Boolean = false,
+    titleStyle: TextStyle = MaterialTheme.typography.titleSmall,
     leading: @Composable (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -72,7 +74,7 @@ internal fun ChoiceRow(
     ) {
         leading?.invoke()
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = titleColor)
+            Text(title, style = titleStyle, color = titleColor)
             if (description != null) {
                 Text(
                     description,

@@ -12,6 +12,11 @@
     <string name="test_connection">Send a test question</string>
     <string name="test_note">Sends one billed request for an example using “nest”.</string>
     <string name="service_model">Chat and reading model</string>
+    <string name="service_model_note">Applies to new replies and generated readings.</string>
+    <string name="chat_model_title">Model</string>
+    <string name="chat_model_setup">Set up DeepSeek</string>
+    <string name="chat_model_setup_short">Set up</string>
+    <string name="chat_model_view">View model</string>
     <string name="service_waiting">Load models to choose one</string>
     <string name="service_busy">Contacting DeepSeek…</string>
     <string name="ai_no_key">Configure DeepSeek to send a question or generate a reading. Offline study and reading still work.</string>

@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -37,7 +38,7 @@ internal enum class Destination(@get:StringRes val title: Int, val icon: Glyph) 
 
 @Composable
 internal fun StudyNavigation(
-    selected: Destination, targets: Map<Destination, FocusRequester>, open: (Destination) -> Unit,
+    selected: Destination, targets: Map<Destination, FocusRequester>, enabled: Boolean, open: (Destination) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val compact = LocalDensity.current.fontScale > 1.5f
@@ -57,10 +58,11 @@ internal fun StudyNavigation(
                 val label = stringResource(tab.title)
                 Column(
                     Modifier.weight(1f).heightIn(min = 54.dp)
+                        .focusProperties { canFocus = enabled }
                         .focusRequester(targets.getValue(tab)).onFocusChanged { focused = it.isFocused }
                         .clip(shape).background(if (active) colors.surfaceContainer else Color.Transparent)
                         .then(if (focused) Modifier.border(2.dp, colors.primary, shape) else Modifier)
-                        .selectable(active, role = Role.Tab, onClick = { open(tab) })
+                        .selectable(active, enabled = enabled, role = Role.Tab, onClick = { open(tab) })
                         .semantics { if (compact) contentDescription = label }
                         .padding(vertical = 5.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),

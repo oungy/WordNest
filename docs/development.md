@@ -64,7 +64,7 @@ python tools/check_release.py app/build/outputs/apk/release/app-release-unsigned
 1. 递增 `app/build.gradle.kts` 中的版本名和整数版本号，更新 [CHANGELOG](../CHANGELOG.md)。检查工作树和拟发布提交，确认不存在个人配置、备份和签名材料。
 2. 从发布提交构建并运行上面的检查。运行 `python tools/check_release.py` 前设置 `ANDROID_HOME`，并将 JDK 的 `java` 加入 PATH。检查会验证包名、版本号、CPU 架构、SDK、词书、许可、Baseline Profile、调试标志和 ZIP 对齐。生产包的 `assets/wordpacks/` 必须恰好包含 A1–C2 六份 TSV 与 `lookup.tsv`，逐份比对源码。
 3. 使用 Android Build Tools 的 [apksigner](https://developer.android.com/studio/command-line/apksigner) 和离线保存的发布密钥在仓库外签名。密码通过交互提示或受保护的进程环境传入，不写入脚本、Gradle、命令行参数或 Git。不得用调试证书替换发布证书。
-4. 以本地 1.0.2 为例，执行 `python tools/check_release.py /path/to/WordNest-1.0.2-android-universal.apk --official`。该模式会额外验证文件名、签名和固定的公开证书指纹。自行构建的衍生项目应使用自己的安装标识、证书和仓库链接。
+4. 以本地 1.0.3 为例，执行 `python tools/check_release.py /path/to/WordNest-1.0.3-android-universal.apk --official`。该模式会额外验证文件名、签名和固定的公开证书指纹。自行构建的衍生项目应使用自己的安装标识、证书和仓库链接。
 5. 在测试设备进行首次安装和覆盖更新，验证旧版与正式版并存、学习备份可导入。保留私有的 R8 映射文件。经确认公开发布后，在对应提交建立版本标签，发布签名 APK 和 `SHA256SUMS.txt`，下载已发布的附件复核签名及完整性。
 
 ### 设备测试
@@ -139,7 +139,15 @@ design/                   # HTML 交互设计预览
 docs/                     # 产品、设计、架构与开发说明
 ```
 
-以下段落保留历次 alpha 验收记录，版本、样例词数与测试项数以当次记录为准。
+## 1.0.3 问答与键盘验收
+
+见 [实施与验收计划](superpowers/plans/2026-12-18-learning-1c.md)。在独立测试设备上从 1.0.2 覆盖，比较首次安装时间、收藏、进度、下一词和语言。断网也能测试未配置入口、草稿和键盘。
+
+1. 进入主问答。连续点输入框、系统返回各 10 次，换用手势返回和收键盘键。逐帧查看聚焦边框上缘，关闭期间不应低于最终静止位置。录屏像素先按缩放比例和屏幕密度换算。另测快速反向、关闭动画、旋转、多行选区、悬浮和实体键盘。
+2. 在 320–412 dp 下切换中英文、深浅色、减少透明和 200% 字号，展开选择器，检查选中、取消、忙碌禁用与焦点返回。用 `TutorJourneyTest` 的隔离回复检查停止、重试、历史原模型和阅读所用模型。用 `LearningJourneyTest` 复查返回后词卡位置、评分和到期数。
+3. 由 `ui/navigation/WordNestNavHost.kt` 的 `chatVisible` 跟到 `ui/chat/ChatScreen.kt`，再看 `ChatLayout.kt` 如何合并输入法和实测底栏。Android 11 及以上只在问答路由使用 [adjustNothing](https://developer.android.com/guide/topics/manifest/activity-element#wsoft)，离开时恢复窗口原值。较早系统保留 Manifest 的 [adjustResize](https://developer.android.com/develop/ui/compose/system/setup-e2e)。共用的模型面板见 `ChatHeader.kt`，选择经 `TutorController.choose` 写入 `ApiKeyStore`。
+
+以下段落保留历次验收记录，版本、样例词数与测试项数以当次记录为准。
 
 ## 1.0.2 书架和外观验收
 

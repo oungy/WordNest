@@ -207,8 +207,11 @@ internal fun LibraryScreen(
     val saveError = if (saveFailed) stringResource(R.string.study_save_error) else null
     fun label(word: IndexWord) = if (chinese) word.chineseDefinition else word.definition
     val padding = PaddingValues(horizontal = 20.dp, vertical = 18.dp)
+    // Attaching a restored scroll state to the short loading skeleton clamps its
+    // offset to zero. Wait for the actual dictionary card before measuring the page.
+    val current = detail
     when {
-        entry != null -> {
+        entry != null && current != null -> {
             val id = entry.id
             val saved = listed?.saved == true
             Column(modifier.verticalScroll(detailScroll).padding(padding), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -217,12 +220,10 @@ internal fun LibraryScreen(
                         { write { setSaved(id, !saved) } }, enabled = !writing, selected = saved)
                 }
                 if (saveError != null && panel == null) Notice(saveError, true)
-                detail?.let { current ->
-                    val tutor by study.tutor.state.collectAsStateWithLifecycle()
-                    DictionaryCard(current)
-                    StudyButton(stringResource(if (tutor.busy) R.string.ai_in_progress else R.string.ask_word), { onAsk(wordContext(listOf(current))) },
-                        Modifier.fillMaxWidth(), enabled = !tutor.busy, primary = false, icon = Glyph.Ai)
-                }
+                val tutor by study.tutor.state.collectAsStateWithLifecycle()
+                DictionaryCard(current)
+                AskButton(stringResource(if (tutor.busy) R.string.ai_in_progress else R.string.ask_word),
+                    enabled = !tutor.busy, primary = false, scroll = detailScroll) { onAsk(wordContext(listOf(current))) }
                 Tile {
                     Text(stringResource(R.string.library_word_notebooks), style = MaterialTheme.typography.titleMedium)
                     val names = snapshot.notebooks.filter { it.id in wordNotebookIds }.map { it.name }

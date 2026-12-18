@@ -249,7 +249,8 @@ private fun Reader(
             }
         }
     }
-    Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 21.dp, vertical = 16.dp),
+    val scroll = rememberScrollState()
+    Column(modifier.verticalScroll(scroll).padding(horizontal = 21.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SymbolButton(Glyph.Back, stringResource(R.string.go_back), tutor::closeReading)
@@ -293,8 +294,9 @@ private fun Reader(
         if (article.translation.isNotBlank()) StudyButton(stringResource(if (expanded) R.string.reading_hide else R.string.reading_translation),
             { expanded = !expanded }, Modifier.fillMaxWidth(), primary = false, icon = Glyph.Read)
         if (expanded) Tile { Text(article.translation, lineHeight = (size * 1.55f).sp, fontSize = (size - 2).sp) }
-        StudyButton(stringResource(R.string.reading_ask), { onAsk(ContextSelection(article.title, article.body, isArticle = true)) },
-            Modifier.fillMaxWidth(), enabled = available, icon = Glyph.Ai)
+        AskButton(stringResource(R.string.reading_ask), enabled = available, primary = true, scroll = scroll) {
+            onAsk(ContextSelection(article.title, article.body, isArticle = true))
+        }
     }
     if (options) WordNestSheet(stringResource(R.string.reading_mode), LocalGlass.current, { options = false }) {
         for ((value, label) in readingSizes) {

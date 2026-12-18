@@ -210,6 +210,12 @@ class LearningJourneyTest {
         location("忘记")
         assertNull(node("不认识"))
         assertFalse(nodes().any { it.text?.contains("天后") == true })
+        clickText("问问这个词")
+        find("查看上下文")
+        assertNull(button("词本"))
+        back()
+        waitFor("return to review") { button("问问这个词")?.isFocused == true }
+        assertEquals(1, runBlocking { StudyRepository(db, context.assets).dashboard(LocalDate.now()) }.dueCount)
         clickText("忘记")
         clickText("返回今日")
         find("今天已复习 1 词")
@@ -377,6 +383,29 @@ class LearningJourneyTest {
         find("带入单词")
         assertTrue(runBlocking { db.studyDao().selectedPackIds() }.isEmpty())
         assertTrue(runBlocking { StudyRepository(db, context.assets).dashboard(LocalDate.now()).packs }.isEmpty())
+    }
+
+    @Test fun askingAboutASavedWordReturnsToItsActionWithoutRatingIt() = exercise(goal = 2, longCard = true) { db ->
+        clickText("开始学习")
+        clickText("收藏为生词")
+        find("取消收藏")
+        back()
+        clickText("词本")
+        clickText("生词")
+        clickText("schedule")
+        find("我的笔记", timeoutMillis = 60_000)
+        automation.waitForIdle(500, 4_000)
+        val before = location("问问这个词")
+        clickText("问问这个词")
+        find("查看上下文")
+        automation.waitForIdle(350, 4_000)
+        assertFalse("No keyboard until a tap", nodes().any { it.isEditable && it.isFocused })
+        assertNull(button("词本"))
+        back()
+        waitFor("return to word") { button("问问这个词")?.isFocused == true }
+        automation.waitForIdle(500, 4_000)
+        assertEquals(before, location("问问这个词"))
+        assertEquals(0, runBlocking { StudyRepository(db, context.assets).dashboard(LocalDate.now()) }.newCompleted)
     }
 
     @Test fun removingTheLastReferenceKeepsTheOldWordOpenForUndo() = exercise { db ->
