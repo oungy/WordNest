@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>拾词 WordNest · 问答布局对照</title>
+<style>
+@property --ime { syntax:"<length>";inherits:true;initial-value:0px }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--paper:#fff;--bg:#f5f6f8;--soft:#f4f5f7;--line:#dedfe5;--ink:#18181b;--muted:#575a65;--blue:#2458d3;--tint:#e9f0ff;--board:#e1e5ec;--shadow:0 6px 20px #15182912,0 2px 4px #12172a08;--glass:#f6f7fbee;--frame:#17181b;color-scheme:light}
+:root.dark{--paper:#000;--bg:#101012;--soft:#19191c;--line:#34353c;--ink:#f5f5f7;--muted:#b8bac4;--blue:#8bb4ff;--tint:#182647;--board:#24252a;--shadow:0 5px 22px #0005;--glass:#17171bed;--frame:#404045;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.62;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;cursor:pointer;border:0;padding:0;min-height:48px;border-radius:14px;line-height:1.35}
+button:disabled{color:var(--muted);cursor:default;opacity:.7}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:active:enabled{transform:scale(.985)}
+button:hover:enabled{background-color:var(--tint);color:var(--blue)}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8;vertical-align:middle;flex-shrink:0}
+.defs{position:absolute;width:0;height:0}
+main{max-width:1000px;margin:auto;padding:38px 34px;min-height:100svh;display:grid;grid-template-columns:minmax(320px,406px) minmax(330px,1fr);gap:clamp(26px,6vw,86px);align-items:center;justify-content:center}
+.brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650}
+.brand svg{width:30px;height:30px;background:var(--ink);color:var(--paper);border-radius:10px;padding:5px}
+.brand span{font-size:12px;color:var(--muted);font-weight:450;padding-left:8px;border-left:1px solid var(--line)}
+h1{font-size:clamp(30px,3vw,41px);letter-spacing:-.035em;line-height:1.25;margin:26px 0 12px}
+p{margin:0} .sub,.hint,.fine{font-size:14px;color:var(--muted)} .sub{font-size:15px;max-width:26em}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:23px;padding:18px 19px;margin-top:22px}
+.label{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;gap:8px}
+.label span{color:var(--muted);font-weight:400;font-size:12px}
+.seg{display:flex;gap:3px;border-radius:16px;background:var(--soft);padding:4px;margin:9px 0 14px}
+.seg button{flex:1;font-size:14px;font-weight:620;min-width:0}
+.seg small{font-size:11px;font-weight:400;color:var(--muted);display:block;margin-top:2px}
+.seg button[aria-pressed=true]{background:var(--paper);box-shadow:var(--shadow);color:var(--blue)}
+.hint{min-height:3.25em;margin-bottom:16px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts button{border:1px solid var(--line);font-size:14px;flex:auto;padding:0 8px}
+.opts button[aria-pressed=true]{color:var(--blue);background:var(--tint);border-color:var(--blue)}
+#keyboard{margin-top:14px;width:100%;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+#keyboard,.apply,.go{background:var(--ink);color:var(--paper)}
+.fine{font-size:12px;margin:13px 4px 0}
+.holder{display:grid;justify-items:center;align-items:center;min-width:0;gap:10px}
+.phone{--scale:1;--ime:0px;--footer:107px;--rise:244px;--gap:7px;--edge:16px;--curve:cubic-bezier(.2,.68,.18,1);font-size:calc(16px * var(--scale));isolation:isolate;position:relative;width:min(360px,100%);height:clamp(655px,88svh,756px);border-radius:36px;background:var(--paper);outline:6px solid var(--frame);box-shadow:0 24px 55px #0f18251a;overflow:hidden;display:flex;flex-direction:column;transition:--ime .32s var(--curve)}
+.phone.narrow{width:min(320px,100%)}
+.phone.large{--scale:2}
+.phone.typing{--ime:var(--rise)}
+.app{position:relative;display:flex;flex-direction:column;height:100%;min-width:0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:16px var(--edge) 10px}
+#model{min-width:0;text-align:left;border-radius:12px;display:flex;flex-wrap:wrap;gap:3px;align-items:center;max-width:100%;padding:2px 0}
+#model:disabled{color:var(--ink);opacity:1}
+#title{font-size:1.54em;font-weight:700;letter-spacing:-.04em;width:100%;line-height:1.23}
+#modelLine{font-size:.88em;color:var(--muted);display:flex;gap:4px;align-items:center;flex-wrap:wrap;overflow-wrap:anywhere}
+#modelLine svg{width:15px;height:16px}
+#webMark{color:var(--blue)}
+.icons{display:flex;gap:6px;color:var(--ink);align-self:flex-start;margin-top:6px}
+.icons svg{background:var(--soft);padding:9px;width:39px;height:39px;border-radius:50%}
+.phone.large #title{font-size:1.02em}.phone.large #modelLine{font-size:.66em}.phone.large .icons svg:not(:last-child){display:none}
+.thread{flex:1;overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:12px var(--edge) 4px;scrollbar-width:thin;font-size:1em;line-height:1.68;overflow-wrap:anywhere}
+.user{background:var(--soft);padding:.65em 1em;max-width:90%;width:fit-content;border-radius:21px 21px 5px 21px;margin-left:auto}
+.answer{margin:19px 0 4px;padding:0 4px}
+.author{color:var(--blue);font-weight:550;display:flex;align-items:center;gap:6px;font-size:.82em;margin-bottom:9px}
+.answer p+p{margin-top:.75em}
+.example{color:var(--muted);border-left:2px solid var(--line);padding-left:12px}
+.follow{margin-top:18px;border:1px solid var(--line);font-size:.86em;padding:8px 15px;text-align:left;border-radius:17px}
+#result{font-size:.85em;margin-top:10px;color:var(--blue);padding:12px;background:var(--tint);border-radius:16px}
+.well{display:flex;align-items:center;gap:8px;padding:9px var(--edge) 0;background:var(--paper);margin-bottom:max(var(--footer),calc(var(--ime) + var(--gap)))}
+#compose{background:var(--soft);flex:1;border:1px solid var(--line);text-align:left;min-width:0;padding:11px 13px;font-size:.96em;color:var(--muted);border-radius:18px;min-height:54px;overflow-wrap:anywhere;max-height:4.5em;overflow-y:auto}
+#compose[data-filled=true]{color:var(--ink)}
+.typing #compose{border-color:var(--blue)}
+.go{width:48px;height:48px;flex-shrink:0;border-radius:50%}
+.go:disabled{background:var(--soft)}
+.foot{position:absolute;bottom:0;left:0;right:0;z-index:-1;display:flow-root}
+.notice{font-size:.875em;line-height:1.45;text-align:center;color:var(--muted);margin:9px var(--edge) 12px;text-wrap:balance}
+.notice b{font-weight:400;display:inline-block}
+.rail{margin:0 var(--edge) 16px;border-radius:34px;min-height:62px;border:1px solid var(--line);background:var(--soft);display:flex;padding:4px;box-shadow:var(--shadow)}
+.rail span{flex:1;font-size:.75em;display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:30px;gap:1px;padding:2px 0;color:var(--muted)}
+.rail span:last-child{color:var(--blue);background:var(--paper);font-weight:600}
+.large .rail i{display:none} .rail i{font-style:normal}
+.board{background:var(--board);display:grid;align-content:space-between;position:absolute;inset:auto 0 0 0;height:var(--rise);padding:6px 8px 12px;transform:translateY(calc(var(--rise) - var(--ime)));font-size:14px;visibility:visible}
+.board[aria-hidden=true]{pointer-events:none}
+.board-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 8px;color:var(--muted)}
+.board-top button{padding:6px 13px;font-weight:600;color:var(--blue)}
+.keyrow{display:flex;gap:4px;justify-content:center}
+.keyrow span{display:grid;place-items:center;flex:1;max-width:10%;height:35px;border-radius:6px;background:var(--paper);box-shadow:0 1px 1px #2222}
+.space{width:57%;margin:auto;border-radius:7px;height:24px;background:var(--paper)}
+.phone.old .notice{text-align:left;text-wrap:wrap;letter-spacing:.12px}
+.phone.old .foot{visibility:hidden}
+.phone.old.settled .foot{visibility:visible}
+.phone.old:not(.settled) .well{margin-bottom:calc(var(--ime) + var(--gap))}
+.shade{position:absolute;inset:0;z-index:3;background:#0b0c1252;display:flex;align-items:flex-end}
+.sheet{width:100%;max-height:96%;overflow:auto;border-radius:26px 26px 0 0;padding:19px 17px 20px;background:var(--paper);overscroll-behavior:contain}
+@supports(backdrop-filter:blur(16px)){.rail,.sheet{background:var(--glass);backdrop-filter:blur(16px)}}
+.sheet h2{font-size:1.23em;margin:0}
+.sheet h3{font-size:.83em;margin:16px 0 6px;color:var(--muted)}
+.sheet .note{font-size:.82em;color:var(--muted);margin-top:7px;text-wrap:balance}
+.sheet .choice{display:flex;text-align:left;width:100%;gap:8px;align-items:center;justify-content:space-between;padding:9px 12px;font-size:.94em;margin:3px 0;overflow-wrap:anywhere}
+.choice[aria-pressed=true]{background:var(--tint);color:var(--blue);font-weight:600}
+.choice[aria-pressed=true]::after{content:"✓";display:block}
+.sheet .group{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.sheet .group .choice{background:var(--soft);justify-content:center}
+.sheet .group .choice[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 1px}
+.sheet #search{border:1px solid var(--line);margin-top:14px}
+.end{display:flex;gap:8px;padding:12px 0 0}
+.end button{flex:1} .end button:first-child{border:1px solid var(--line)}
+.large .sheet .group{grid-template-columns:1fr}
+.large .sheet{font-size:.85em}
+@media(max-width:785px){main{display:flex;flex-direction:column;align-items:center;padding:24px 12px 40px;gap:24px} .guide,.holder{width:100%;max-width:440px} h1{font-size:29px;margin-top:18px} .panel{margin-top:14px;padding:13px} .phone{height:710px}.seg{margin-bottom:10px}.hint{margin-bottom:10px}.fine{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){.phone{transition:none}}
+@media(prefers-reduced-transparency:reduce){.sheet,.rail{backdrop-filter:none;background:var(--paper)}}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol viewBox="0 0 24 24" id="book"><path d="M3 5q5-1 9 2 4-3 9-2v14q-5-1-9 2-4-3-9-2zM12 7v14"/></symbol>
+ <symbol viewBox="0 0 24 24" id="ai"><path d="M11 4Q10 12 3 13Q10 14 11 22Q12 14 19 13Q12 12 11 4ZM19 2v6m-3-3h6M4 4v4M2 6h4"/></symbol>
+ <symbol viewBox="0 0 24 24" id="add"><path d="M12 4v16M4 12h16"/></symbol>
+ <symbol viewBox="0 0 24 24" id="clock"><path d="M3 5v5h5M3 10a9 9 0 1 1 1 7M12 7v5l3 2"/></symbol>
+ <symbol viewBox="0 0 24 24" id="settings"><path d="M4 7h5m4 0h7M4 17h9m4 0h3"/><circle cx="11" cy="7" r="2.4"/><circle cx="15" cy="17" r="2.4"/></symbol>
+ <symbol viewBox="0 0 24 24" id="down"><path d="M6 9l6 6 6-6"/></symbol>
+ <symbol viewBox="0 0 24 24" id="sun"><path d="M2 16h20M5 20h14M6 16a6 6 0 0 1 12 0M12 3v3M4 7l2 2m14-2-2 2"/></symbol>
+ <symbol viewBox="0 0 24 24" id="books"><path d="M4 4v16M8 4v16M4 9h4m-4 7h4m4-12 5 16M16 4l5 16"/></symbol>
+ <symbol viewBox="0 0 24 24" id="up"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
+ <symbol viewBox="0 0 24 24" id="kb"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.5m3.5 0h.5m3.5 0h.5M18 9h.3M6 12h.5m3.5 0h.5m3.5 0h.5m3.5 0h.3M8 15h8"/></symbol>
+</svg>
+<main>
+ <section class="guide">
+  <div class="brand"><svg aria-hidden="true"><use href="#book"/></svg> 拾词 WordNest <span>设计预览 · 本地运行</span></div>
+  <h1>键盘收起，底栏归位</h1>
+  <p class="sub">切换阶段，试着打开再收起键盘。留意输入框最后停在哪里，也看看模型名称和提示语的距离。</p>
+  <div class="panel">
+   <div class="label">对照阶段 <span>跨日复习和日内巩固先于 4A</span></div>
+   <div class="seg" role="group" aria-label="对照阶段">
+    <button data-stage="1B">1B<small>现状</small></button>
+    <button data-stage="1C" aria-pressed="true">1C<small>布局</small></button>
+    <button data-stage="4A">4A<small>思考</small></button>
+    <button data-stage="4B">4B<small>搜索</small></button>
+   </div>
+   <p id="hint" class="hint" aria-live="polite"></p>
+   <div class="opts">
+    <button id="night" aria-pressed="false">深色</button>
+    <button id="narrow" aria-pressed="false">窄屏 320</button>
+    <button id="large" aria-pressed="false">大字号</button>
+   </div>
+   <button id="keyboard" aria-pressed="false"><svg aria-hidden="true"><use href="#kb"/></svg><span id="keyText">展开模拟键盘</span></button>
+  </div>
+  <p class="fine">文字和问答均为固定示例，发送只在本页模拟。顶部图标、导航与键帽用于位置对照。浏览器动画不能代表手机实测速度。</p>
+ </section>
+ <section class="holder" aria-label="问答页面模拟">
+  <div class="phone" id="phone">
+   <div class="app" id="app">
+    <div class="bar">
+     <button id="model" aria-haspopup="dialog" aria-expanded="false"><span id="title">问答</span><span id="modelLine"><span id="short"></span><strong id="webMark" hidden>允许搜索</strong><svg aria-hidden="true"><use href="#down"/></svg></span></button>
+     <div class="icons" aria-hidden="true"><svg><use href="#add"/></svg><svg><use href="#clock"/></svg><svg><use href="#settings"/></svg></div>
+    </div>
+    <div class="thread" id="thread" tabindex="0" aria-label="对话示例">
+     <div class="user">postpone 后面可以接 to do 吗？</div>
+     <div class="answer">
+      <div class="author"><svg aria-hidden="true"><use href="#ai"/></svg>DeepSeek · 示例</div>
+      <p>用 <b>postpone doing</b>，表示推迟做某事。</p>
+      <p class="example">We postponed <b>sending</b> the invitations until Friday.<br>我们推迟到周五才发邀请。</p>
+      <button class="follow" id="follow">追问一个例句 <span aria-hidden="true">↗</span></button>
+      <p id="result" role="status" hidden></p>
+     </div>
+    </div>
+    <div class="well">
+     <button id="compose" aria-expanded="false">问一个单词，或一句话</button>
+     <button class="go" id="send" aria-label="模拟发送" disabled><svg aria-hidden="true"><use href="#up"/></svg></button>
+    </div>
+    <div class="foot" id="foot">
+     <p class="notice" id="notice"></p>
+     <div class="rail" role="img" aria-label="今日、词本、阅读、问答四个导航位置">
+      <span><svg><use href="#sun"/></svg><i>今日</i></span>
+      <span><svg><use href="#books"/></svg><i>词本</i></span>
+      <span><svg><use href="#book"/></svg><i>阅读</i></span>
+      <span><svg><use href="#ai"/></svg><i>问答</i></span>
+     </div>
+    </div>
+    <div class="board" id="board" aria-hidden="true" inert>
+     <div class="board-top"><button id="fill">填入示例</button><button id="dismiss">收起 <svg aria-hidden="true"><use href="#down"/></svg></button></div>
+     <div class="keyrow" aria-hidden="true"></div><div class="keyrow" aria-hidden="true"></div><div class="keyrow" aria-hidden="true"></div>
+     <div class="space"></div>
+    </div>
+   </div>
+   <div class="shade" id="shade" hidden>
+    <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+     <h2 id="sheetTitle">问答设置</h2>
+     <h3>问答与生成阅读共用模型</h3>
+     <div id="models" role="group" aria-label="模型"></div>
+     <div id="levels"><h3>这一次想多深</h3>
+      <div class="group" role="group" aria-label="思考档位"><button class="choice">快速</button><button class="choice">轻度</button><button class="choice">深入</button><button class="choice">最高</button></div>
+      <p class="note">思考越深，等待时间和用量可能增加。<br>发送后恢复快速模式。</p>
+     </div>
+     <div id="searchRow">
+      <button class="choice" id="search" aria-pressed="false">本次允许搜索</button>
+      <p class="note" id="searchNote"></p>
+     </div>
+     <div class="end"><button id="cancel">取消</button><button class="apply" id="apply">确定</button></div>
+    </section>
+   </div>
+  </div>
+ </section>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const phone = $('phone')
+const hints = {
+  '1B':'模型 ID 和提醒排在一起。模拟收起键盘时，先让输入框落到底，再插回导航和提示。',
+  '1C':'点页头的 Flash 查看模型全名。底部保留完整提醒，关闭键盘时输入框停在最终位置。',
+  '4A':'点页头的「Flash · 快速」为下一问选择思考档位。点「追问一个例句」可模拟发送。',
+  '4B':'点页头选择本次是否允许搜索。可切到 Pro 查看受限状态。允许搜索后，服务端仍可能直接回答。'
+}
+const levels = ['快速','轻度','深入','最高']
+const modelOptions = ['deepseek-flash','deepseek-v4-pro','长名称示例 · preview-model-with-a-long-version-name']
+const labels = ['Flash','V4 Pro','查看模型']
+const press = (el,state)=>el.setAttribute('aria-pressed',String(state))
+let stage='1C', opened=false, timer, selected={model:0,level:0,web:false}, draft
+const levelButtons=[...document.querySelectorAll('#levels button')]
+const modelButtons=modelOptions.map((id,i)=>{
+  const b=document.createElement('button')
+  b.className='choice'
+  b.textContent=id
+  b.onclick=()=>{draft.model=i;if(i!==0)draft.web=false;if(i===2)draft.level=0;paintSheet()}
+  $('models').append(b)
+  return b
+})
+document.querySelectorAll('.keyrow').forEach((row,i)=>{
+  for(const c of ['qwertyuiop','asdfghjkl','zxcvbnm'][i]){
+    const key=document.createElement('span')
+    key.textContent=c
+    row.append(key)
+  }
+})
+function measure(){phone.style.setProperty('--footer',$('foot').offsetHeight+'px')}
+new ResizeObserver(measure).observe($('foot'))
+function draw(){
+  const old=stage==='1B'
+  phone.classList.toggle('old',old)
+  $('hint').textContent=hints[stage]
+  document.querySelectorAll('[data-stage]').forEach(b=>press(b,b.dataset.stage===stage))
+  $('model').disabled=old
+  $('modelLine').hidden=old
+  $('short').textContent=labels[selected.model]+(stage.startsWith('4')?' · '+levels[selected.level]:'')
+  $('webMark').hidden=!selected.web
+  $('notice').innerHTML=old?'deepseek-v4-flash · AI 讲解可能有误，请核对关键用法。':'<b>AI 讲解可能有误，</b><b>请核对关键用法。</b>'
+  $('levels').hidden=!stage.startsWith('4')
+  $('searchRow').hidden=stage!=='4B'
+  $('sheetTitle').textContent=stage==='1C'?'选择模型':'问答设置'
+  modelButtons[0].textContent=stage==='1C'?'deepseek-v4-flash':modelOptions[0]
+  measure()
+}
+function keyboard(on,immediate=false){
+  clearTimeout(timer)
+  opened=on
+  phone.classList.toggle('typing',on)
+  phone.classList.remove('settled')
+  const legacy=stage==='1B'&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+  if(!on){
+    if(immediate||!legacy) phone.classList.add('settled')
+    else timer=setTimeout(()=>phone.classList.add('settled'),510)
+  }
+  $('foot').setAttribute('aria-hidden',String(on))
+  $('board').setAttribute('aria-hidden',String(!on))
+  $('board').inert=!on
+  $('keyText').textContent=on?'收起模拟键盘':'展开模拟键盘'
+  $('compose').setAttribute('aria-expanded',String(on))
+  press($('keyboard'),on)
+}
+function fill(on){
+  const compact=phone.classList.contains('large')
+  $('compose').textContent=on?(compact?'再举个例子？':'能再给一个简短例句吗？'):(compact?'提问':'问一个单词，或一句话')
+  $('compose').dataset.filled=String(on)
+  $('send').disabled=!on
+}
+function paintSheet(){
+  modelButtons.forEach((b,i)=>press(b,draft.model===i))
+  levelButtons.forEach((b,i)=>{press(b,draft.level===i);b.disabled=draft.model===2&&i!==0})
+  $('search').disabled=draft.model!==0
+  press($('search'),draft.web)
+  $('searchNote').textContent=draft.model===0?'可能把本次上下文用于检索并增加用量。是否实际搜索由模型判断。':'此示意只对已确认支持搜索的 Flash 开放。'
+}
+function closeSheet(save){
+  if(save)selected={...draft}
+  $('shade').hidden=true
+  $('app').inert=false
+  document.querySelector('.guide').inert=false
+  $('model').setAttribute('aria-expanded','false')
+  draw()
+  $('model').focus({preventScroll:true})
+}
+$('model').onclick=()=>{
+  keyboard(false,true)
+  draft={...selected}
+  paintSheet()
+  $('shade').hidden=false
+  $('model').setAttribute('aria-expanded','true')
+  $('app').inert=true
+  document.querySelector('.guide').inert=true
+  $('sheet').scrollTop=0
+  modelButtons[draft.model].focus({preventScroll:true})
+}
+levelButtons.forEach((b,i)=>b.onclick=()=>{draft.level=i;paintSheet()})
+$('search').onclick=()=>{draft.web=!draft.web;paintSheet()}
+$('apply').onclick=()=>closeSheet(true)
+$('cancel').onclick=()=>closeSheet(false)
+$('shade').onclick=e=>{if(e.target===$('shade'))closeSheet(false)}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(!$('shade').hidden)closeSheet(false)
+    else if(opened){keyboard(false);$('compose').focus()}
+    return
+  }
+  if($('shade').hidden)return
+  if(e.key==='Tab'){
+    const buttons=[...$('sheet').querySelectorAll('button:enabled')].filter(b=>b.offsetWidth)
+    const edge=buttons[e.shiftKey?0:buttons.length-1]
+    if(document.activeElement===edge){e.preventDefault();buttons[e.shiftKey?buttons.length-1:0].focus()}
+  }
+  const group=e.target.closest('[role=group]')
+  if(group&&['ArrowDown','ArrowUp','ArrowRight','ArrowLeft','Home','End'].includes(e.key)){
+    e.preventDefault()
+    const buttons=[...group.querySelectorAll('button:enabled')]
+    let pos=buttons.indexOf(e.target)+(['ArrowDown','ArrowRight'].includes(e.key)?1:-1)
+    if(e.key==='Home')pos=0
+    if(e.key==='End')pos=buttons.length-1
+    buttons[(pos+buttons.length)%buttons.length].focus()
+  }
+})
+document.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{
+  stage=b.dataset.stage
+  selected={model:0,level:0,web:false}
+  $('result').hidden=true
+  $('thread').scrollTop=0
+  fill(false)
+  draw()
+  keyboard(opened,true)
+})
+$('keyboard').onclick=$('compose').onclick=()=>keyboard(!opened)
+$('follow').onclick=$('fill').onclick=()=>{fill(true);keyboard(true);$('compose').focus({preventScroll:true})}
+$('dismiss').onclick=()=>{keyboard(false);$('compose').focus({preventScroll:true})}
+$('send').onclick=()=>{
+  const mode=stage.startsWith('4')?' · '+levels[selected.level]:''
+  const note=selected.web?'已允许搜索。本例无需检索，本次未搜索。':'仅使用示例内容。'
+  $('result').textContent='模拟发送 · '+labels[selected.model]+mode+'。'+note+' We postponed leaving until noon.'
+  $('result').hidden=false
+  fill(false)
+  keyboard(false)
+  selected.level=0
+  selected.web=false
+  draw()
+  $('thread').scrollTop=$('thread').scrollHeight
+  $('compose').focus({preventScroll:true})
+}
+for(const [id,el,cls] of [['night',document.documentElement,'dark'],['narrow',phone,'narrow'],['large',phone,'large']]){
+  $(id).onclick=()=>{press($(id),el.classList.toggle(cls));fill(!$('send').disabled);measure()}
+}
+draw()
+keyboard(false,true)
+</script>
+</body>
+</html>

@@ -149,6 +149,8 @@ python3 tools/prepare_atlas.py --check
 
 Windows PowerShell 使用 `python` 和 `.\gradlew.bat`。开发包输出在 `app/build/outputs/apk/debug/`。正式版打包、签名验证和设备测试见[开发指南](docs/development.md)。
 
+后续安排见[学习与 AI 问答迭代规划](docs/superpowers/specs/2026-12-18-learning-and-ai-roadmap.md)。[问答布局示意](design/tutor-preview.html)可在本地浏览器中打开，使用固定示例，不会请求 DeepSeek。
+
 [架构与版本](docs/architecture-and-releases.md) · [界面规范](docs/design-system.md) · [贡献指南](CONTRIBUTING.md) · [反馈问题](https://github.com/oungy/WordNest/issues/new/choose)
 
 ## 授权与致谢
