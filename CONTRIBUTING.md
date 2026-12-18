@@ -1,6 +1,6 @@
 # 参与拾词
 
-欢迎反馈学习时遇到的不便、词条问题和 Android 兼容性问题。可以先在 [Issues](https://github.com/oungy/WordNest/issues) 搜索相近情况。
+欢迎反馈学习时遇到的不便、词条问题和 Android 兼容性问题。可以先在 [Issues](https://github.com/oungy/word-nest/issues) 搜索相近情况。
 
 ## 反馈问题
 

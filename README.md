@@ -8,14 +8,14 @@
 <p align="center">离线优先的原生 Android 英语学习应用，支持每日背词、间隔复习、点词阅读和可选的 DeepSeek 问答。</p>
 
 <p align="center">
-  <a href="https://github.com/oungy/WordNest/releases/latest"><img alt="最新正式版" src="https://img.shields.io/github/v/release/oungy/WordNest?label=Release&amp;color=176B58&amp;style=flat-square"></a>
-  <a href="#安装"><img alt="Android 8.0 及以上" src="https://img.shields.io/badge/Android-8.0%2B-347B68?style=flat-square"></a>
-  <a href="https://github.com/oungy/WordNest/actions/workflows/android.yml"><img alt="Android 构建状态" src="https://github.com/oungy/WordNest/actions/workflows/android.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/oungy/word-nest/releases/latest"><img alt="最新正式版" src="https://img.shields.io/github/v/release/oungy/word-nest?label=Release&amp;color=245DE0&amp;style=flat-square"></a>
+  <a href="#安装"><img alt="Android 8.0 及以上" src="https://img.shields.io/badge/Android-8.0%2B-30435D?style=flat-square"></a>
+  <a href="https://github.com/oungy/word-nest/actions/workflows/android.yml"><img alt="Android 构建状态" src="https://github.com/oungy/word-nest/actions/workflows/android.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="代码许可 MIT" src="https://img.shields.io/badge/License-MIT-516C86?style=flat-square"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/oungy/WordNest/releases/latest"><strong>下载 Android 版</strong></a>
+  <a href="https://github.com/oungy/word-nest/releases/latest"><strong>下载 Android 版 · 1.0.3</strong></a>
   &nbsp; · &nbsp; <a href="#第一次使用">第一次使用</a>
   &nbsp; · &nbsp; <a href="#导入自己的词书">导入词书</a>
   &nbsp; · &nbsp; <a href="#从自用版迁移">旧版迁移</a>
@@ -24,30 +24,40 @@
 
 <p align="center">
   <a href="docs/images/today.png"><img src="docs/images/today.png" width="31%" alt="今日，新词进度与复习安排"></a>&nbsp;
-  <a href="docs/images/word.png"><img src="docs/images/word.png" width="31%" alt="学习卡，postpone 的双语释义、例句和复习间隔"></a>&nbsp;
+  <a href="docs/images/word.png"><img src="docs/images/word.png" width="31%" alt="学习卡，sour 的双语例句和固定评分按钮"></a>&nbsp;
   <a href="docs/images/reading.png"><img src="docs/images/reading.png" width="31%" alt="阅读，The Quiet Carriage 中的目标词高亮"></a>
 </p>
-<p align="center"><sub>1.0.0 公开版截图　 · 　今日计划　 · 　单词卡片　 · 　语境阅读</sub></p>
+<p align="center"><sub>1.0.3 正式版截图　 · 　今日计划　 · 　单词卡片　 · 　语境阅读</sub></p>
 
 <details>
 <summary><strong>再看看词书、深色模式和问答</strong></summary>
 
 <p align="center">
-  <a href="docs/images/library.png"><img src="docs/images/library.png" width="31%" alt="按 A1 至 C2 浏览分级词书"></a>&nbsp;
-  <a href="docs/images/night.png"><img src="docs/images/night.png" width="31%" alt="月光湖景与深色模式"></a>&nbsp;
+  <a href="docs/images/library.png"><img src="docs/images/library.png" width="31%" alt="在大学分类浏览 B1、B2、C1 词书"></a>&nbsp;
+  <a href="docs/images/night.png"><img src="docs/images/night.png" width="31%" alt="深色模式下的今日页"></a>&nbsp;
   <a href="docs/images/tutor.png"><img src="docs/images/tutor.png" width="31%" alt="把刚学过的词带进问答，发送前可检查上下文"></a>
 </p>
 
-以上均为原生 Android 应用实测截图，点击图片可放大。
+以上截图来自 Android 16 模拟器上的 1.0.3 正式包，点击可放大。问答示例展示发送前的页面，没有调用模型。
 
 </details>
 
+## 1.0.3 有哪些变化
+
+- **学习节奏由你决定。** 每日目标修改后立即生效。完成目标时会提示休息，也可以继续学。查看释义和评分按钮始终留在词卡底部。
+- **更容易找到合适的词书。** 「全部」展示六册分级书和个人导入书。「大学」推荐 B1、B2、C1，沿用同一份进度。新装使用黑白底色与蓝色强调色，升级保留已有外观偏好。
+- **问答留出更多阅读空间。** 从页头切换模型，输入框下单独显示核对提醒。收起键盘时四个导航入口随键盘退下出现。从词卡和文章临时提问后可以回到之前的位置。
+
+[完整更新记录](CHANGELOG.md) · [使用指南](docs/self-use.md)
+
 ## 安装
 
-从 [GitHub Releases](https://github.com/oungy/WordNest/releases/latest) 下载文件名以 **`-android-universal.apk`** 结尾的安装包。Android 8.0 及以上可用，手机和平板使用同一份 APK，无需判断处理器架构。
+[**下载 WordNest 1.0.3 通用 APK**](https://github.com/oungy/word-nest/releases/download/v1.0.3/WordNest-1.0.3-android-universal.apk)　·　[校验清单](https://github.com/oungy/word-nest/releases/download/v1.0.3/SHA256SUMS.txt)　·　[所有发行版](https://github.com/oungy/word-nest/releases)
+
+Android 8.0 及以上可用，手机和平板使用同一份 APK。
 
 - **新用户**　安装后就能选书、背词和阅读，无需注册账户，也无需配置 API Key。
-- **升级正式版**　直接安装更新的正式 APK，保留本机数据。建议先导出一份学习备份。
+- **升级正式版**　1.0.0、1.0.1 和 1.0.2 均可直接覆盖。保留原应用，打开安装包点「更新」即可。建议事先导出学习备份。若之前只选择了已下架的小词书，请在升级后重新选书。收藏、笔记与旧词复习仍保留。
 - **用过 alpha、beta 或 personal 版**　正式版采用独立签名和安装标识，可以与旧版并存。请先看[迁移步骤](#从自用版迁移)。
 
 <details>
@@ -56,7 +66,7 @@
 同一版本的附件中提供 `SHA256SUMS.txt`。在下载目录用 PowerShell 执行以下命令，将结果与清单中对应文件比较。
 
 ```powershell
-Get-FileHash .\WordNest-1.0.0-android-universal.apk -Algorithm SHA256
+Get-FileHash .\WordNest-1.0.3-android-universal.apk -Algorithm SHA256
 ```
 
 安装了 Android SDK Build Tools 时，可以进一步执行 `apksigner verify --print-certs 文件名.apk` 核对签名证书。
@@ -71,11 +81,9 @@ Get-FileHash .\WordNest-1.0.0-android-universal.apk -Algorithm SHA256
 
 ## 第一次使用
 
-**本地验收版 1.0.3** 沿用正式签名，可直接覆盖 1.0.0、1.0.1 和 1.0.2。下面按 1.0.3 说明。上方截图和下载链接对应公开版本。[查看版本变化](CHANGELOG.md)
-
 **从五个词开始。** 在「今日 → 选择词书」选一本适合自己的分级书。也可以在「词本 → 浏览词书 → 大学」预览 B1、B2、C1，选择「加入在学」。这些分级练习与「全部」里的同一册共用进度。新装不预选书。
 
-多本书共享每天 5 个新词的默认目标，可改为 1–200 个，立即生效。达标后可以继续学。中途换书，先完成已排词，再从新选书中取词。公开版 1.0.0 修改目标和换书都要等下一份计划生效。
+多本书共享每天 5 个新词的默认目标，可改为 1–200 个，立即生效。达标后可以继续学。中途换书，先完成已排词，再从新选书中取词。
 
 **先回想，再看例句。** 遇到 *postpone* 时，可以先看看这句话。
 
@@ -121,7 +129,7 @@ telescope,望远镜,We looked at the moon through a telescope.,我们用望远�
 
 联网功能完全可选。在「问答」页头点「配置 DeepSeek」，或进入「设置 → DeepSeek」，填入自己的 API Key，点「验证并获取模型」。请求直接发往 [DeepSeek 官方接口](https://api-docs.deepseek.com/zh-cn/)，可能产生费用。
 
-**切换模型**　点「问答」下方的模型名或「查看模型」，可查看完整名称并选择。新选择用于接下来的问答和生成阅读。旧消息保留当时使用的模型。输入框下方单独显示核对提醒。收起键盘时，输入框随键盘回落，四个导航入口从键盘后露出。详见 [1C 验收清单](docs/superpowers/plans/2026-12-18-learning-1c.md)。
+**切换模型**　点「问答」下方的模型名或「查看模型」，可查看完整名称并选择。新选择用于接下来的问答、重试和生成阅读。旧消息保留当时使用的模型。输入框下方单独显示核对提醒。收起键盘时，输入框随键盘回落，四个导航入口从键盘后露出。
 
 - **问用法**　在词卡点「问问这个词」，或在「问答」选词。比如问「postpone 和 put off 在工作邮件中有什么区别？」可以继续追问、停止生成或从本机会话历史重开。
 - **生成短文**　在「阅读」选 1–12 个目标词、难度和主题。保存的文章可以离线重读，阅读页会标出实际覆盖的词和遗漏的词。
@@ -153,7 +161,7 @@ Windows PowerShell 使用 `python` 和 `.\gradlew.bat`。开发包输出在 `app
 
 后续安排见[学习与 AI 问答迭代规划](docs/superpowers/specs/2026-12-18-learning-and-ai-roadmap.md)。[问答布局示意](design/tutor-preview.html)可在本地浏览器中打开，使用固定示例，不会请求 DeepSeek。
 
-[架构与版本](docs/architecture-and-releases.md) · [界面规范](docs/design-system.md) · [贡献指南](CONTRIBUTING.md) · [反馈问题](https://github.com/oungy/WordNest/issues/new/choose)
+[架构与版本](docs/architecture-and-releases.md) · [界面规范](docs/design-system.md) · [贡献指南](CONTRIBUTING.md) · [反馈问题](https://github.com/oungy/word-nest/issues/new/choose)
 
 ## 授权与致谢
 

@@ -2,7 +2,7 @@
 
 ## 本地与 GitHub
 
-远程仓库为 https://github.com/oungy/WordNest.git，默认分支为 main。正式 APK 和散列清单在 [Releases](https://github.com/oungy/WordNest/releases) 发布。当前本地目录名为 `wordnest`，Gradle 工程名为 WordNest，简体中文应用名为拾词。
+远程仓库为 https://github.com/oungy/word-nest.git，默认分支为 main。正式 APK 和散列清单在 [Releases](https://github.com/oungy/word-nest/releases) 发布。当前本地目录名为 `wordnest`，Gradle 工程名为 WordNest，简体中文应用名为拾词。
 
 ```powershell
 git status
@@ -64,7 +64,7 @@ python tools/check_release.py app/build/outputs/apk/release/app-release-unsigned
 1. 递增 `app/build.gradle.kts` 中的版本名和整数版本号，更新 [CHANGELOG](../CHANGELOG.md)。检查工作树和拟发布提交，确认不存在个人配置、备份和签名材料。
 2. 从发布提交构建并运行上面的检查。运行 `python tools/check_release.py` 前设置 `ANDROID_HOME`，并将 JDK 的 `java` 加入 PATH。检查会验证包名、版本号、CPU 架构、SDK、词书、许可、Baseline Profile、调试标志和 ZIP 对齐。生产包的 `assets/wordpacks/` 必须恰好包含 A1–C2 六份 TSV 与 `lookup.tsv`，逐份比对源码。
 3. 使用 Android Build Tools 的 [apksigner](https://developer.android.com/studio/command-line/apksigner) 和离线保存的发布密钥在仓库外签名。密码通过交互提示或受保护的进程环境传入，不写入脚本、Gradle、命令行参数或 Git。不得用调试证书替换发布证书。
-4. 以本地 1.0.3 为例，执行 `python tools/check_release.py /path/to/WordNest-1.0.3-android-universal.apk --official`。该模式会额外验证文件名、签名和固定的公开证书指纹。自行构建的衍生项目应使用自己的安装标识、证书和仓库链接。
+4. 以正式版 1.0.3 为例，执行 `python tools/check_release.py /path/to/WordNest-1.0.3-android-universal.apk --official`。该模式会额外验证文件名、签名和固定的公开证书指纹。自行构建的衍生项目应使用自己的安装标识、证书和仓库链接。
 5. 在测试设备进行首次安装和覆盖更新，验证旧版与正式版并存、学习备份可导入。保留私有的 R8 映射文件。经确认公开发布后，在对应提交建立版本标签，发布签名 APK 和 `SHA256SUMS.txt`，下载已发布的附件复核签名及完整性。
 
 ### 设备测试
