@@ -4,7 +4,6 @@
 
 <h1 align="center">WordNest · 拾词</h1>
 
-<p align="center"><strong>在句子里认识一个词，在下一次阅读里认出它。</strong></p>
 <p align="center">离线优先的原生 Android 英语学习应用，支持每日背词、间隔复习、点词阅读和可选的 DeepSeek 问答。</p>
 
 <p align="center">
