@@ -52,7 +52,7 @@
 
 ## 安装
 
-[**下载 WordNest 1.0.3 通用 APK**](https://github.com/oungy/word-nest/releases/download/v1.0.3/WordNest-1.0.3-android-universal.apk)　·　[校验清单](https://github.com/oungy/word-nest/releases/download/v1.0.3/SHA256SUMS.txt)　·　[所有发行版](https://github.com/oungy/word-nest/releases)
+[**下载 WordNest 1.0.3 **](https://github.com/oungy/word-nest/releases/download/v1.0.3/WordNest-1.0.3-android-universal.apk)　·　[校验清单](https://github.com/oungy/word-nest/releases/download/v1.0.3/SHA256SUMS.txt)　·　[所有发行版](https://github.com/oungy/word-nest/releases)
 
 Android 8.0 及以上可用，手机和平板使用同一份 APK。
 
